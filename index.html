@@ -3,754 +3,419 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hotel KIBOAS</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPERAÇÃO LISBOA - Mundo Aberto</title>
 <style>
-*{box-sizing:border-box}
-
-html,body{
- margin:0;width:100%;height:100%;
- overflow:hidden;background:#151a20;color:white;
- font-family:Arial,sans-serif;
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;background:#10151b;color:white;font-family:Arial,sans-serif}
+canvas{display:block}
+#game{width:100vw;height:100vh}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{
+ background:rgba(8,13,20,.83);
+ border:1px solid rgba(255,255,255,.13);
+ border-radius:12px;padding:12px;
+ box-shadow:0 5px 25px #0006;
+ backdrop-filter:blur(8px)
 }
-
-#game-wrap{position:fixed;inset:0}
-canvas{width:100%;height:100%;display:block}
-
-button{
- position:absolute;
- left:50%;
- transform:translateX(-50%);
- padding:16px 25px;
- border:0;border-radius:12px;
- font-weight:bold;font-size:18px;
- cursor:pointer;z-index:5;
-}
-
+#status{position:absolute;top:15px;left:15px;width:225px}
+#status h2{font-size:17px;letter-spacing:1px;color:#65d9ff;margin-bottom:9px}
+.stat{font-size:12px;margin:7px 0;color:#ddd}
+.bar{height:8px;background:#343a42;border-radius:8px;overflow:hidden;margin-top:4px}
+.fill{height:100%;width:100%;transition:width .2s}
+#health{background:#42dc75}
+#armor{background:#3c9fff}
+#mission{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:310px;text-align:center}
+#mission h3{font-size:13px;color:#ffc64a;margin-bottom:6px}
+#missionText{font-size:12px;color:#fff;line-height:1.5}
+#minimap{position:absolute;right:15px;top:15px;width:170px;height:170px;border-radius:12px;background:#111;border:2px solid #ffffff55}
+#rightInfo{position:absolute;right:15px;bottom:18px;text-align:right}
+#rightInfo strong{font-size:22px;color:#61e5ff}
+#hint{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);text-align:center;font-size:12px;color:#ddd}
+#dialog{position:absolute;bottom:85px;left:50%;transform:translateX(-50%);width:min(550px,90vw);display:none;text-align:center}
+#dialogText{font-size:14px;line-height:1.5}
 #start{
- top:50%;
- transform:translate(-50%,-50%);
- background:linear-gradient(135deg,#f4d18a,#d99d43);
+ position:fixed;inset:0;z-index:10;display:flex;align-items:center;
+ justify-content:center;background:linear-gradient(130deg,#101923,#172b35,#111);
 }
-
-#give-cigarette{
- bottom:3%;
- background:linear-gradient(135deg,#e5e5e5,#999);
- color:#222;
- display:none;
+#startBox{width:min(600px,92vw);text-align:center;padding:30px}
+#start h1{font-size:clamp(32px,7vw,65px);letter-spacing:3px;
+ color:#68dfff;text-shadow:0 0 25px #00bfff66}
+#start h2{font-size:15px;letter-spacing:5px;margin:12px;color:#fff}
+#start p{color:#b9c5ce;line-height:1.7;margin:20px 0;font-size:13px}
+button{
+ pointer-events:auto;border:0;padding:14px 32px;border-radius:8px;
+ background:linear-gradient(90deg,#00a9e9,#426cff);
+ color:white;font-size:15px;font-weight:bold;cursor:pointer;
 }
-
-#give-cigarette:disabled{
- opacity:.5;cursor:default;
+button:hover{filter:brightness(1.2)}
+#mobile{position:fixed;inset:0;pointer-events:none;display:none}
+.touch{
+ pointer-events:auto;position:absolute;width:55px;height:55px;
+ border-radius:50%;background:#ffffff27;border:1px solid #ffffff70;
+ color:white;font-size:20px;display:grid;place-items:center;
+ user-select:none;touch-action:none
+}
+#joy{position:absolute;left:25px;bottom:25px;width:145px;height:145px;
+ pointer-events:auto;border-radius:50%;background:#ffffff12;border:1px solid #ffffff44}
+#stick{position:absolute;left:45px;top:45px;width:55px;height:55px;
+ border-radius:50%;background:#ffffff66}
+@media(max-width:800px){
+ #mobile{display:block}#status{transform:scale(.8);transform-origin:top left}
+ #mission{top:150px;width:230px}#minimap{width:120px;height:120px}
+ #hint{display:none}
 }
 </style>
 </head>
-
 <body>
-<div id="game-wrap">
 <canvas id="game"></canvas>
 
-<button id="start">COMEÇAR CENA</button>
-<button id="give-cigarette">🚬 DAR CIGARRO</button>
+<div id="hud">
+ <div id="status" class="panel">
+  <h2>OPERAÇÃO LISBOA</h2>
+  <div class="stat">VIDA <span id="hpN">100</span>
+   <div class="bar"><div class="fill" id="health"></div></div>
+  </div>
+  <div class="stat">COLETE <span id="armorN">100</span>
+   <div class="bar"><div class="fill" id="armor"></div></div>
+  </div>
+  <div class="stat">PROCURADO: <span id="wanted">☆☆☆☆☆</span></div>
+  <div class="stat">DINHEIRO: <span id="money">€ 500</span></div>
+  <div class="stat">ARMA: <span id="weapon">Pistola</span></div>
+ </div>
+
+ <div id="mission" class="panel">
+  <h3>MISSÃO ATUAL</h3>
+  <div id="missionText">Explora a cidade e encontra o contacto.</div>
+ </div>
+
+ <canvas id="minimap" width="170" height="170"></canvas>
+
+ <div id="rightInfo" class="panel">
+  <strong id="speed">0 KM/H</strong>
+  <div style="font-size:11px;color:#bbb" id="vehicleName">A PÉ</div>
+  <div style="font-size:12px;margin-top:6px" id="ammo">MUNIÇÕES: ∞</div>
+ </div>
+
+ <div id="dialog" class="panel">
+  <div id="dialogText"></div>
+ </div>
+ <div id="hint">WASD: MOVER | E: ENTRAR/SAIR | RATO: APONTAR | CLIQUE: DISPARAR | SHIFT: CORRER | F: MISSÃO</div>
+</div>
+
+<div id="mobile">
+ <div id="joy"><div id="stick"></div></div>
+ <div class="touch" id="shoot" style="right:25px;bottom:35px">●</div>
+ <div class="touch" id="enter" style="right:95px;bottom:105px">E</div>
+ <div class="touch" id="run" style="right:25px;bottom:175px">⚡</div>
+</div>
+
+<div id="start">
+ <div id="startBox">
+  <h1>OPERAÇÃO</h1>
+  <h2>LISBOA</h2>
+  <p>
+   BEM-VINDO À CIDADE.<br>
+   Um mundo aberto espera por ti. Explora ruas, rouba veículos,
+   aceita contratos, enfrenta inimigos e escapa à polícia.
+   Conquista a cidade e constrói o teu império.
+  </p>
+  <button id="startButton">ENTRAR NO JOGO</button>
+  <p style="font-size:11px">Jogo original independente. Não afiliado com GTA ou Rockstar Games.</p>
+ </div>
 </div>
 
 <script>
-(()=>{
-'use strict';
+"use strict";
 
-const canvas=document.getElementById('game');
-const ctx=canvas.getContext('2d');
+// =============================================
+// OPERAÇÃO LISBOA - MOTOR DO JOGO
+// =============================================
 
-const start=document.getElementById('start');
-const giveButton=document.getElementById('give-cigarette');
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const mini=document.getElementById("minimap");
+const mctx=mini.getContext("2d");
 
-let W=0,H=0,frame=0;
-
-let running=false;
-let arrived=false;
-let smoking=false;
-let cigaretteTaken=false;
-
-let waiterX=-250;
-let bossX=0;
-let bossArrived=false;
-let bossComing=false;
-
-let smoke=[];
-let armLift=0;
-let conversationStarted=false;
-
-const image=new Image();
-image.src='recepcao-jogo.jpg';
-
-// VOZ PORTUGUESA
-function speak(text){
- return new Promise(resolve=>{
-  if(!('speechSynthesis' in window)){
-   resolve();
-   return;
-  }
-
-  const speech=new SpeechSynthesisUtterance(text);
-  speech.lang='pt-PT';
-  speech.rate=0.94;
-  speech.pitch=1;
-  speech.volume=1;
-
-  const voices=window.speechSynthesis.getVoices();
-  const voice=voices.find(v=>
-   v.lang.toLowerCase()==='pt-pt'
-  );
-
-  if(voice)speech.voice=voice;
-
-  speech.onend=resolve;
-  speech.onerror=resolve;
-
-  window.speechSynthesis.speak(speech);
- });
-}
-
+let W=innerWidth,H=innerHeight;
 function resize(){
- W=canvas.width=window.innerWidth;
- H=canvas.height=window.innerHeight;
+ W=canvas.width=innerWidth;
+ H=canvas.height=innerHeight;
+}
+addEventListener("resize",resize);resize();
+
+const TILE=520;
+const ROAD=130;
+const BLOCK=TILE-ROAD;
+
+const keys={};
+let mouse={x:W/2,y:H/2,down:false};
+let gameStarted=false;
+let last=0,dt=0;
+let camera={x:0,y:0};
+let money=500;
+let wanted=0;
+let gameTime=0;
+let dialogueTimer=0;
+let audioCtx=null;
+
+const player={
+ x:260,y:260,vx:0,vy:0,
+ angle:0,speed:3.1,
+ health:100,armor:100,
+ weapon:"Pistola",ammo:Infinity,
+ inVehicle:null,
+ alive:true,
+ cooldown:0
+};
+
+const vehicles=[];
+const buildings=[];
+const npcs=[];
+const bullets=[];
+const particles=[];
+const police=[];
+const pickups=[];
+const trafficLights=[];
+
+let helicopter=null;
+
+// =============================================
+// ÁUDIO E VOZ PORTUGUESA
+// =============================================
+
+function initAudio(){
+ if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==="suspended")audioCtx.resume();
 }
 
-window.addEventListener('resize',resize);
-resize();
-
-function background(){
- ctx.fillStyle='#29231e';
- ctx.fillRect(0,0,W,H);
-
- if(image.complete && image.naturalWidth){
-  const scale=Math.max(
-   W/image.naturalWidth,
-   H/image.naturalHeight
-  );
-
-  const sw=W/scale;
-  const sh=H/scale;
-
-  ctx.drawImage(
-   image,
-   (image.naturalWidth-sw)/2,
-   (image.naturalHeight-sh)/2,
-   sw,sh,0,0,W,H
-  );
- }else{
-  ctx.fillStyle='#65462f';
-  ctx.fillRect(0,0,W,H);
-
-  ctx.fillStyle='#e8bd72';
-  ctx.font='bold 30px Arial';
-  ctx.textAlign='center';
-  ctx.fillText('HOTEL KIBOAS',W/2,H*.2);
- }
-
- ctx.fillStyle='#0005';
- ctx.fillRect(0,0,W,H);
-
- // Balcão
- ctx.fillStyle='#4a3020';
- ctx.fillRect(W*.12,H*.69,W*.76,H*.17);
-
- ctx.fillStyle='#bd955d';
- ctx.fillRect(W*.12,H*.69,W*.76,9);
-
- ctx.fillStyle='#241914';
- ctx.fillRect(W*.12,H*.86,W*.76,H*.04);
-
- ctx.fillStyle='#f1d18b';
- ctx.font='bold 24px Georgia';
- ctx.textAlign='center';
- ctx.fillText('RECEPÇÃO — HOTEL KIBOAS',W*.5,H*.665);
+function tone(freq=440,duration=.12,type="sine",volume=.05){
+ if(!audioCtx)return;
+ const o=audioCtx.createOscillator();
+ const g=audioCtx.createGain();
+ o.type=type;o.frequency.value=freq;
+ g.gain.setValueAtTime(volume,audioCtx.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+ o.connect(g);g.connect(audioCtx.destination);
+ o.start();o.stop(audioCtx.currentTime+duration);
 }
 
-// FUMO
-function addSmoke(x,y){
- smoke.push({
-  x:x+(Math.random()-.5)*5,
-  y:y,
-  size:2+Math.random()*3,
-  life:1,
-  drift:(Math.random()-.5)*.7
- });
+function sound(name){
+ if(!audioCtx)return;
+ const sounds={
+  shoot:()=>{tone(110,.1,"sawtooth",.09);tone(55,.14,"square",.05)},
+  engine:()=>tone(75+Math.random()*25,.1,"sawtooth",.018),
+  enter:()=>{tone(300,.08);tone(500,.12)},
+  pickup:()=>{tone(600,.1);tone(900,.2)},
+  hit:()=>tone(90,.2,"square",.07),
+  siren:()=>tone(600+Math.sin(gameTime*8)*250,.18,"sawtooth",.025),
+  mission:()=>{tone(500,.12);tone(700,.12);tone(1000,.3)},
+  heli:()=>tone(80+Math.random()*20,.15,"sawtooth",.025)
+ };
+ if(sounds[name])sounds[name]();
 }
 
-function drawSmoke(){
- for(let i=smoke.length-1;i>=0;i--){
-  const p=smoke[i];
-
-  p.y-=.8;
-  p.x+=p.drift;
-  p.size+=.025;
-  p.life-=.012;
-
-  ctx.globalAlpha=Math.max(0,p.life)*.45;
-  ctx.fillStyle='#eeeeee';
-
-  ctx.beginPath();
-  ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.globalAlpha=1;
-
-  if(p.life<=0)smoke.splice(i,1);
- }
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.lang="pt-PT";
+ msg.rate=.95;
+ msg.pitch=1;
+ const voices=speechSynthesis.getVoices();
+ const voice=voices.find(v=>v.lang==="pt-PT")||
+             voices.find(v=>v.lang.startsWith("pt"));
+ if(voice)msg.voice=voice;
+ speechSynthesis.speak(msg);
 }
 
-// ALEX, O GARÇOM
-function drawWaiter(x,y){
- ctx.save();
- ctx.translate(x,y);
-
- const bob=Math.sin(frame*.06)*3;
- ctx.scale(10,10);
-
- // Sombra
- ctx.fillStyle='#0008';
- ctx.beginPath();
- ctx.ellipse(0,49,27,7,0,0,Math.PI*2);
- ctx.fill();
-
- // Pernas
- ctx.strokeStyle='#111316';
- ctx.lineWidth=12;
- ctx.lineCap='round';
-
- ctx.beginPath();
- ctx.moveTo(-7,14);
- ctx.lineTo(-9,43);
- ctx.moveTo(7,14);
- ctx.lineTo(9,43);
- ctx.stroke();
-
- // Sapatos
- ctx.strokeStyle='#08090a';
- ctx.lineWidth=7;
-
- ctx.beginPath();
- ctx.moveTo(-9,43);
- ctx.lineTo(-19,46);
- ctx.moveTo(9,43);
- ctx.lineTo(19,46);
- ctx.stroke();
-
- // Camisa
- ctx.fillStyle='#f7f5ee';
-
- ctx.beginPath();
- ctx.moveTo(-16,-22);
- ctx.lineTo(16,-22);
- ctx.lineTo(20,24);
- ctx.lineTo(-20,24);
- ctx.closePath();
- ctx.fill();
-
- // Gola
- ctx.fillStyle='#e4e0d8';
-
- ctx.beginPath();
- ctx.moveTo(-8,-22);
- ctx.lineTo(0,-11);
- ctx.lineTo(8,-22);
- ctx.closePath();
- ctx.fill();
-
- // Avental
- ctx.fillStyle='#efc52f';
- ctx.fillRect(-19,5,38,17);
-
- ctx.strokeStyle='#b98b17';
- ctx.lineWidth=1.5;
- ctx.strokeRect(-19,5,38,17);
-
- ctx.strokeStyle='#a77c16';
- ctx.strokeRect(-11,9,11,8);
-
- // Braço direito
- ctx.strokeStyle='#f7f5ee';
- ctx.lineWidth=9;
- ctx.lineCap='round';
-
- ctx.beginPath();
- ctx.moveTo(15,-14);
-
- if(cigaretteTaken){
-  ctx.lineTo(24,-24);
-  ctx.lineTo(10,-38+armLift);
- }else{
-  ctx.lineTo(29,-27);
-  ctx.lineTo(39,-37);
- }
-
- ctx.stroke();
-
- // Mão
- ctx.fillStyle='#d9a17e';
-
- ctx.beginPath();
- ctx.arc(
-  cigaretteTaken?10:40,
-  (cigaretteTaken?-38:-39)+bob+armLift,
-  6,0,Math.PI*2
- );
- ctx.fill();
-
- // Cigarro
- if(cigaretteTaken){
-  ctx.save();
-  ctx.translate(10,-39+bob+armLift);
-  ctx.rotate(-.25);
-
-  ctx.fillStyle='#f5f0df';
-  ctx.fillRect(-2,-2,13,3);
-
-  ctx.fillStyle='#e95c28';
-  ctx.fillRect(9,-2,3,3);
-
-  ctx.restore();
- }
-
- // Braço esquerdo
- ctx.strokeStyle='#f7f5ee';
- ctx.lineWidth=9;
-
- ctx.beginPath();
- ctx.moveTo(-15,-14);
- ctx.lineTo(-25,8);
- ctx.stroke();
-
- // Pescoço
- ctx.fillStyle='#d9a17e';
- ctx.fillRect(-5,-31,10,13);
-
- // Cabeça
- ctx.fillStyle='#d9a17e';
-
- ctx.beginPath();
- ctx.ellipse(0,-40+bob,14,17,0,0,Math.PI*2);
- ctx.fill();
-
- // Cabelo
- ctx.fillStyle='#29211d';
-
- ctx.beginPath();
- ctx.moveTo(-14,-43+bob);
- ctx.quadraticCurveTo(-12,-62+bob,5,-58+bob);
- ctx.quadraticCurveTo(17,-55+bob,13,-39+bob);
- ctx.quadraticCurveTo(4,-49+bob,-4,-47+bob);
- ctx.closePath();
- ctx.fill();
-
- // Olhos vermelhos enquanto fuma
- ctx.save();
-
- if(smoking){
-  ctx.shadowColor='#ff0000';
-  ctx.shadowBlur=14;
-  ctx.fillStyle='#ff1010';
- }else{
-  ctx.shadowBlur=0;
-  ctx.fillStyle='#25201d';
- }
-
- ctx.beginPath();
- ctx.arc(-5,-40+bob,2,0,Math.PI*2);
- ctx.arc(5,-40+bob,2,0,Math.PI*2);
- ctx.fill();
-
- if(smoking){
-  ctx.shadowBlur=0;
-  ctx.fillStyle='white';
-
-  ctx.beginPath();
-  ctx.arc(-5.5,-40.5+bob,.6,0,Math.PI*2);
-  ctx.arc(4.5,-40.5+bob,.6,0,Math.PI*2);
-  ctx.fill();
- }
-
- ctx.restore();
-
- // Boca
- ctx.strokeStyle='#80513f';
- ctx.lineWidth=1;
-
- ctx.beginPath();
-
- if(smoking){
-  ctx.arc(0,-33+bob,2,0,Math.PI*2);
- }else{
-  ctx.moveTo(-3,-33+bob);
-  ctx.quadraticCurveTo(0,-31+bob,3,-33+bob);
- }
-
- ctx.stroke();
-
- ctx.restore();
+function say(text){
+ const box=document.getElementById("dialog");
+ document.getElementById("dialogText").textContent=text;
+ box.style.display="block";
+ dialogueTimer=5;
+ speak(text);
 }
 
-// CHEFE CULTURISTA
-function drawBoss(x,y){
- ctx.save();
- ctx.translate(x,y);
+// =============================================
+// CIDADE PROCEDURAL - MUNDO ABERTO
+// =============================================
 
- const bob=Math.sin(frame*.045)*2;
-
- // Escala do chefe
- ctx.scale(8.5,8.5);
-
- // Sombra
- ctx.fillStyle='#0009';
- ctx.beginPath();
- ctx.ellipse(0,49,36,9,0,0,Math.PI*2);
- ctx.fill();
-
- // Pernas musculosas com calças
- ctx.fillStyle='#292a30';
-
- ctx.beginPath();
- ctx.moveTo(-18,12);
- ctx.lineTo(-20,43);
- ctx.lineTo(-3,43);
- ctx.lineTo(0,15);
- ctx.closePath();
- ctx.fill();
-
- ctx.beginPath();
- ctx.moveTo(3,15);
- ctx.lineTo(8,43);
- ctx.lineTo(25,43);
- ctx.lineTo(18,12);
- ctx.closePath();
- ctx.fill();
-
- // Sapatos
- ctx.fillStyle='#101114';
- ctx.beginPath();
- ctx.ellipse(-13,45,12,5,0,0,Math.PI*2);
- ctx.ellipse(17,45,12,5,0,0,Math.PI*2);
- ctx.fill();
-
- // Pescoço
- ctx.fillStyle='#d5a078';
- ctx.fillRect(-8,-32,16,17);
-
- // Corpo muito musculado
- ctx.fillStyle='#d5a078';
-
- // Tronco
- ctx.beginPath();
- ctx.moveTo(-13,-24);
- ctx.lineTo(-29,-17);
- ctx.lineTo(-34,7);
- ctx.lineTo(-22,17);
- ctx.lineTo(22,17);
- ctx.lineTo(34,7);
- ctx.lineTo(29,-17);
- ctx.lineTo(13,-24);
- ctx.closePath();
- ctx.fill();
-
- // Braços gigantes
- ctx.fillStyle='#d5a078';
-
- ctx.beginPath();
- ctx.ellipse(-34,-8,13,17,-.2,0,Math.PI*2);
- ctx.ellipse(34,-8,13,17,.2,0,Math.PI*2);
- ctx.fill();
-
- // Fato cinzento
- ctx.fillStyle='#777b82';
-
- ctx.beginPath();
- ctx.moveTo(-15,-25);
- ctx.lineTo(-28,-18);
- ctx.lineTo(-20,18);
- ctx.lineTo(20,18);
- ctx.lineTo(28,-18);
- ctx.lineTo(15,-25);
- ctx.lineTo(0,-14);
- ctx.closePath();
- ctx.fill();
-
- // Lapelas
- ctx.fillStyle='#b9bdc3';
-
- ctx.beginPath();
- ctx.moveTo(-15,-25);
- ctx.lineTo(-2,-13);
- ctx.lineTo(-10,1);
- ctx.lineTo(-24,-18);
- ctx.closePath();
- ctx.fill();
-
- ctx.beginPath();
- ctx.moveTo(15,-25);
- ctx.lineTo(2,-13);
- ctx.lineTo(10,1);
- ctx.lineTo(24,-18);
- ctx.closePath();
- ctx.fill();
-
- // Camisa branca
- ctx.fillStyle='#f5f3ed';
- ctx.beginPath();
- ctx.moveTo(-7,-23);
- ctx.lineTo(7,-23);
- ctx.lineTo(4,8);
- ctx.lineTo(-4,8);
- ctx.closePath();
- ctx.fill();
-
- // Gravata
- ctx.fillStyle='#242b38';
- ctx.beginPath();
- ctx.moveTo(-3,-19);
- ctx.lineTo(3,-19);
- ctx.lineTo(5,8);
- ctx.lineTo(0,14);
- ctx.lineTo(-5,8);
- ctx.closePath();
- ctx.fill();
-
- // Botões
- ctx.fillStyle='#292929';
- ctx.beginPath();
- ctx.arc(0,-5,1,0,Math.PI*2);
- ctx.arc(0,4,1,0,Math.PI*2);
- ctx.fill();
-
- // Braço esquerdo musculado
- ctx.fillStyle='#d5a078';
- ctx.beginPath();
- ctx.ellipse(-34,-7,12,16,-.3,0,Math.PI*2);
- ctx.fill();
-
- // Mão esquerda
- ctx.beginPath();
- ctx.arc(-36,9,7,0,Math.PI*2);
- ctx.fill();
-
- // Braço direito
- ctx.beginPath();
- ctx.ellipse(34,-7,12,16,.3,0,Math.PI*2);
- ctx.fill();
-
- // Mão direita com seringa
- ctx.beginPath();
- ctx.arc(39,12,7,0,Math.PI*2);
- ctx.fill();
-
- // SERINGA
- ctx.save();
- ctx.translate(42,5);
- ctx.rotate(-.65);
-
- // Corpo transparente
- ctx.fillStyle='#d9f0f5';
- ctx.strokeStyle='#526b75';
- ctx.lineWidth=1;
- ctx.fillRect(-3,-15,6,23);
- ctx.strokeRect(-3,-15,6,23);
-
- // Líquido
- ctx.fillStyle='#8ac7e8';
- ctx.fillRect(-2,-5,4,11);
-
- // Êmbolo
- ctx.fillStyle='#aaaaaa';
- ctx.fillRect(-5,-18,10,3);
- ctx.fillRect(-1,-23,2,5);
-
- // Agulha
- ctx.strokeStyle='#d9d9d9';
- ctx.lineWidth=.8;
- ctx.beginPath();
- ctx.moveTo(0,8);
- ctx.lineTo(0,15);
- ctx.stroke();
-
- ctx.restore();
-
- // Cabeça
- ctx.fillStyle='#d5a078';
-
- ctx.beginPath();
- ctx.ellipse(0,-39+bob,15,18,0,0,Math.PI*2);
- ctx.fill();
-
- // Cabelo preto alto estilo Johnny Bravo
- ctx.fillStyle='#090909';
-
- ctx.beginPath();
- ctx.moveTo(-14,-43+bob);
- ctx.quadraticCurveTo(-21,-57+bob,-12,-65+bob);
- ctx.quadraticCurveTo(-9,-82+bob,2,-79+bob);
- ctx.quadraticCurveTo(17,-79+bob,17,-62+bob);
- ctx.quadraticCurveTo(23,-53+bob,13,-43+bob);
- ctx.quadraticCurveTo(5,-52+bob,-4,-51+bob);
- ctx.closePath();
- ctx.fill();
-
- // Sobrancelhas fortes
- ctx.strokeStyle='#17110d';
- ctx.lineWidth=2.5;
- ctx.lineCap='round';
-
- ctx.beginPath();
- ctx.moveTo(-10,-43+bob);
- ctx.lineTo(-3,-45+bob);
- ctx.moveTo(3,-45+bob);
- ctx.lineTo(10,-43+bob);
- ctx.stroke();
-
- // Olhos
- ctx.fillStyle='#171717';
-
- ctx.beginPath();
- ctx.arc(-5,-39+bob,1.8,0,Math.PI*2);
- ctx.arc(5,-39+bob,1.8,0,Math.PI*2);
- ctx.fill();
-
- // Sorriso confiante
- ctx.strokeStyle='#70432f';
- ctx.lineWidth=1.5;
-
- ctx.beginPath();
- ctx.moveTo(-5,-31+bob);
- ctx.quadraticCurveTo(0,-27+bob,5,-31+bob);
- ctx.stroke();
-
- ctx.restore();
+function hash(x,y){
+ let n=Math.sin(x*127.1+y*311.7)*43758.5453;
+ return n-Math.floor(n);
 }
 
-// CONVERSA ENTRE OS DOIS
-async function bossConversation(){
- if(conversationStarted)return;
- conversationStarted=true;
-
- await speak('Então, Alex, já fumaste?');
-
- await new Promise(resolve=>setTimeout(resolve,400));
-
- await speak('Sim, chefe!');
-
- await new Promise(resolve=>setTimeout(resolve,500));
-
- await speak('Muito bem! Também me arranjas um cigarro?');
-
- await new Promise(resolve=>setTimeout(resolve,500));
-
- await speak('E despacha-te, que tenho uma reunião daqui a pouco!');
+function buildingAt(gx,gy){
+ const r=hash(gx,gy);
+ const bx=gx*TILE+ROAD/2+35;
+ const by=gy*TILE+ROAD/2+35;
+ const size=BLOCK-100;
+ const width=size*(.5+hash(gx+4,gy)*.45);
+ const height=size*(.5+hash(gx,gy+7)*.45);
+ return {
+  x:bx+(size-width)*hash(gx+3,gy),
+  y:by+(size-height)*hash(gx,gy+2),
+  w:width,h:height,
+  color:["#59636a","#777b80","#515e69","#827c70","#626b72"][Math.floor(r*5)],
+  roof:r>.45?"#343c43":"#444c50",
+  windows:Math.floor(2+r*5),
+  id:gx+","+gy
+ };
 }
 
-// ANIMAÇÃO
-function draw(){
- background();
-
- // Alex
- drawWaiter(waiterX,H*.57);
-
- // Chefe
- if(bossComing || bossArrived){
-  drawBoss(bossX,H*.57);
- }
-
- // Alex chega
- if(running && !arrived){
-  waiterX+=2.2;
-
-  if(waiterX>=W*.48){
-   waiterX=W*.48;
-   arrived=true;
-
-   speak('Bom dia! Pode tirar uma cópia para mim, por favor?');
-
-   giveButton.style.display='block';
+function ensureCity(){
+ const gx=Math.floor(player.x/TILE);
+ const gy=Math.floor(player.y/TILE);
+ for(let x=gx-3;x<=gx+3;x++){
+  for(let y=gy-3;y<=gy+3;y++){
+   const b=buildingAt(x,y);
+   if(!buildings.some(q=>q.id===b.id))buildings.push(b);
   }
  }
-
- // Chefe entra depois de Alex começar a fumar
- if(bossComing && !bossArrived){
-  bossX-=2.5;
-
-  if(bossX<=W*.78){
-   bossX=W*.78;
-   bossArrived=true;
-   bossComing=false;
-
-   bossConversation();
-  }
+ // Limitar elementos distantes para manter bom desempenho
+ for(let i=buildings.length-1;i>=0;i--){
+  if(Math.abs(buildings[i].x-player.x)>TILE*5||
+     Math.abs(buildings[i].y-player.y)>TILE*5)buildings.splice(i,1);
  }
-
- // Fumo
- if(smoking && frame%5===0){
-  addSmoke(waiterX+5,H*.57-400);
- }
-
- drawSmoke();
-
- // Braço de Alex
- if(cigaretteTaken){
-  armLift=smoking?Math.sin(frame*.12)*2:0;
- }
-
- frame++;
- requestAnimationFrame(draw);
 }
 
-// COMEÇAR
-start.addEventListener('click',()=>{
- window.speechSynthesis?.cancel();
+function isRoad(x,y){
+ const mx=((x%TILE)+TILE)%TILE;
+ const my=((y%TILE)+TILE)%TILE;
+ return mx<ROAD||my<ROAD;
+}
 
- running=true;
- arrived=false;
- smoking=false;
- cigaretteTaken=false;
+function collidesBuilding(x,y,r=12){
+ for(const b of buildings){
+  if(x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h)return true;
+ }
+ return false;
+}
 
- bossComing=false;
- bossArrived=false;
- conversationStarted=false;
+// =============================================
+// VEÍCULOS
+// =============================================
 
- smoke=[];
- armLift=0;
+const carColors=["#dc3030","#2687d8","#d7b52e","#eeeeee",
+ "#202329","#35a56a","#a45ad0","#e67e22"];
 
- waiterX=-250;
- bossX=W+350;
+function createCar(x,y,type="car"){
+ const car={
+  x,y,vx:0,vy:0,angle:Math.random()*6.28,
+  speed:0,maxSpeed:type==="heli"?5.5:7,
+  type,color:carColors[Math.floor(Math.random()*carColors.length)],
+  stolen:false,health:100,
+  name:type==="heli"?"Helicóptero": "Automóvel",
+  occupied:false
+ };
+ vehicles.push(car);
+ return car;
+}
 
- start.style.display='none';
- giveButton.style.display='none';
- giveButton.disabled=false;
- giveButton.textContent='🚬 DAR CIGARRO';
-});
+function populateCars(){
+ for(let gx=-3;gx<=3;gx++){
+  for(let gy=-3;gy<=3;gy++){
+   const x=gx*TILE+ROAD/2;
+   const y=gy*TILE+ROAD/2;
+   for(let i=0;i<4;i++){
+    createCar(x+(i-1.5)*28,y+ROAD*.3+(i%2)*35);
+    createCar(x+ROAD*.3+(i%2)*35,y+(i-1.5)*28);
+   }
+  }
+ }
+ helicopter={
+  x:400,y:400,z:0,vz:0,angle:0,speed:0,
+  health:100,occupied:false
+ };
+}
 
-// DAR CIGARRO A ALEX
-giveButton.addEventListener('click',async()=>{
- if(!arrived || cigaretteTaken)return;
+function updateVehicles(){
+ for(const c of vehicles){
+  if(c.occupied)continue;
+  c.x+=c.vx;c.y+=c.vy;
+  c.vx*=.96;c.vy*=.96;
+  if(collidesBuilding(c.x,c.y,17)){
+   c.vx*=-.4;c.vy*=-.4;
+  }
+ }
+}
 
- cigaretteTaken=true;
- smoking=true;
+function enterVehicle(){
+ if(player.inVehicle){
+  const c=player.inVehicle;
+  player.x=c.x+Math.cos(c.angle+1.5)*35;
+  player.y=c.y+Math.sin(c.angle+1.5)*35;
+  c.occupied=false;
+  player.inVehicle=null;
+  say("Saíste do veículo. Continua a tua missão.");
+  sound("enter");
+  return;
+ }
 
- giveButton.disabled=true;
- giveButton.textContent='🚬 ALEX ESTÁ A FUMAR...';
+ let closest=null,dist=65;
+ for(const c of vehicles){
+  const d=Math.hypot(c.x-player.x,c.y-player.y);
+  if(d<dist){dist=d;closest=c;}
+ }
+ if(helicopter&&!helicopter.occupied){
+  const d=Math.hypot(helicopter.x-player.x,helicopter.y-player.y);
+  if(d<dist){closest=helicopter;dist=d;}
+ }
+ if(closest){
+  if(closest===helicopter){
+   helicopter.occupied=true;
+   player.inVehicle=helicopter;
+   say("Helicóptero preparado. Usa W e S para controlar a altitude.");
+  }else{
+   closest.occupied=true;
+   closest.stolen=true;
+   player.inVehicle=closest;
+   wanted=Math.min(5,wanted+1);
+   say("Veículo adquirido. Cuidado com a polícia!");
+  }
+  sound("enter");
+ }
+}
 
- await speak('O quê?! Um cigarro? Muito obrigado! Vou fazer uma pausa rapidinha!');
+function updateDriving(){
+ const c=player.inVehicle;
+ if(!c)return;
+ if(c===helicopter){
+  if(keys["w"])c.vz=Math.min(1.8,c.vz+.025);
+  if(keys["s"])c.vz=Math.max(-1.8,c.vz-.025);
+  c.z=Math.max(0,Math.min(220,c.z+c.vz));
+  if(keys["a"])c.angle-=.045;
+  if(keys["d"])c.angle+=.045;
+  if(keys["arrowup"])c.speed=Math.min(8,c.speed+.08);
+  if(keys["arrowdown"])c.speed=Math.max(-4,c.speed-.08);
+  c.speed*=.992;
+  c.x+=Math.cos(c.angle)*c.speed;
+  c.y+=Math.sin(c.angle)*c.speed;
+  if(Math.random()<.08)sound("heli");
+  return;
+ }
 
- await new Promise(resolve=>setTimeout(resolve,1800));
-
- await speak('Ah, que maravilha!');
-
- // O chefe entra em cena
- bossX=W+350;
- bossComing=true;
-});
-
-draw();
-
-})();
+ if(keys["w"]||keys["arrowup"])c.speed=Math.min(c.maxSpeed,c.speed+.15);
+ if(keys["s"]||keys["arrowdown"])c.speed=Math.max(-3,c.speed-.17);
+ c.speed*=keys["w"]||keys["s"]? .985:.94;
+ if(Math.abs(c.speed)>.1){
+  const turn=(keys["a"]||keys["arrowleft"]?-1:0)+
+             (keys["d"]||keys["arrowright"]?1:0);
+  c.angle+=turn*.045*Math.sign(c.speed);
+ }
+ const nx=c.x+Math.cos(c.angle)*c.speed;
+ const ny=c.y+Math.sin(c.angle)*c.speed;
+ if(!collidesBuilding(nx,ny,17)){
+  c.x=nx;c.y=ny;
+ }else{
+  c.speed*=-.3;
+  c.health-=.5;
+  sound("hit");
+ }
+ if(Math.abs(c.speed)>2&&Math.random()<.02)sound("engine");
+ player.x=c.x;player.y=c.y;
+}
 </script>
 </body>
 </html>
