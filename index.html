@@ -404,31 +404,39 @@ function attachBall(p){
  enemy.hasBall=p.team===1;
 }
 
+
 function shoot(team){
  if(!running||paused||gameOver||ball.shooting)return;
  if(ball.owner!==team)return;
 
  const p=team===0?player:enemy;
- const targetX=team===0?1045:55;
+
+ const targetX=team===0?1068:32;
+ const targetY=310;
+
  const dx=targetX-p.x;
- const dy=310-p.y;
+ const dy=targetY-p.y;
  const distance=Math.hypot(dx,dy)||1;
 
  ball.shooter=team;
  ball.owner=null;
  ball.shooting=true;
+
  player.hasBall=false;
  enemy.hasBall=false;
 
- ball.x=p.x+p.dir*20;
+ ball.x=p.x;
  ball.y=p.y-20;
- ball.z=30;
- ball.vz=9;
- ball.vx=dx/distance*Math.min(12,6+distance*.008);
- ball.vy=dy/distance*Math.min(5,Math.abs(dy)*.025);
+ ball.z=35;
 
- say("LANÇAMENTO! 🏀");
+ // Trajetória do lançamento
+ ball.vx=dx/distance*8.5;
+ ball.vy=dy/distance*8.5;
+ ball.vz=13;
+
+ say("🏀 LANÇAMENTO AO CESTO!");
 }
+
 
 function steal(){
  if(!running||paused||ball.shooting)return;
@@ -527,65 +535,91 @@ function moveEnemy(dt){
  }
 }
 
+
 function updateBall(dt){
  if(!ball.shooting)return;
 
+ // Movimento físico da bola
  ball.x+=ball.vx*60*dt;
  ball.y+=ball.vy*60*dt;
  ball.z+=ball.vz*60*dt;
- ball.vz-=.28*60*dt;
+ ball.vz-=0.28*60*dt;
  ball.spin+=dt*14;
 
- const hoopX=ball.shooter===0?930:170;
- const d=Math.hypot(ball.x-hoopX,ball.y-310);
+ // Posição dos aros
+ const hoopX=ball.shooter===0?1045:55;
+ const rimX=ball.shooter===0?1068:32;
+ const hoopY=310;
 
- if(d<22&&ball.z<42&&ball.z>0){
-  if(ball.shooter===0)scoreBlue+=2;
-  else scoreRed+=2;
+ // A bola tem de atravessar o aro
+ // enquanto está a descer
+ const ballBottom=ball.z;
 
-  say(ball.shooter===0?"🏀 CESTO! +2 PONTOS!":"A CPU MARCOU! +2 PONTOS!");
-  updateScore();
+ if(
+   Math.abs(ball.x-rimX)<17 &&
+   Math.abs(ball.y-hoopY)<17 &&
+   ballBottom<35 &&
+   ballBottom> -2 &&
+   ball.vz<0
+ ){
+   // CESTO CONFIRMADO
+   if(ball.shooter===0) scoreBlue+=2;
+   else scoreRed+=2;
 
-  const scorer=ball.shooter;
-  ball.shooting=false;
-  ball.owner=null;
-  ball.z=0;
-  ball.vx=0;
-  ball.vy=0;
+   const scorer=ball.shooter;
 
-  setTimeout(()=>{
-   if(!gameOver){
-    if(scorer===0){
-     enemy.x=800;
-     enemy.y=310;
-     attachBall(enemy);
-    }else{
-     player.x=300;
-     player.y=310;
-     attachBall(player);
-    }
-   }
-  },700);
-  return;
- }
+   say(scorer===0?"🏀 CESTA! +2 PONTOS!":"A CPU MARCOU! +2 PONTOS!");
 
- if(ball.z<0){
-  ball.z=0;
-  ball.vz=Math.abs(ball.vz)*.55;
+   updateScore();
 
-  if(ball.vz<2){
    ball.shooting=false;
+   ball.owner=null;
    ball.vx=0;
    ball.vy=0;
-   attachBall(ball.shooter===0?enemy:player);
-   say("RESSALTO! BOLA RECUPERADA!");
-  }
+   ball.vz=0;
+   ball.z=0;
+
+   setTimeout(()=>{
+     if(!gameOver){
+       if(scorer===0){
+         enemy.x=800;
+         enemy.y=310;
+         attachBall(enemy);
+       }else{
+         player.x=300;
+         player.y=310;
+         attachBall(player);
+       }
+     }
+   },900);
+
+   return;
  }
 
- if(ball.x<20||ball.x>1080||ball.y<140||ball.y>480){
-  ball.shooting=false;
-  attachBall(ball.shooter===0?enemy:player);
+ // Bola a bater no chão e a saltar
+ if(ball.z<0){
+   ball.z=0;
+   ball.vz=Math.abs(ball.vz)*0.55;
+
+   if(ball.vz<2){
+     ball.shooting=false;
+     ball.vx=0;
+     ball.vy=0;
+
+     attachBall(ball.shooter===0?enemy:player);
+     say("RESSALTO! BOLA RECUPERADA!");
+   }
  }
+
+ // Bola fora do campo
+ if(
+   ball.x<15||ball.x>1085||
+   ball.y<135||ball.y>485
+ ){
+   ball.shooting=false;
+   attachBall(ball.shooter===0?enemy:player);
+ }
+
 }
 
 function updateClock(dt){
