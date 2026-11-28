@@ -532,20 +532,23 @@ h1{font-size:clamp(26px,4vw,43px);margin:7px 0;font-weight:850;letter-spacing:-1
 
 
 <script>
+
 (() => {
 "use strict";
 
-/* =========================================================
+/* =====================================================
    SEBIT MISSION CONTROL
-   Modelo visual educativo — não representa telemetria real.
-========================================================= */
+   Simulador visual educativo
+===================================================== */
 
 const $ = id => document.getElementById(id);
 
 const canvas = $("flightCanvas");
 const ctx = canvas.getContext("2d");
+
 const altCanvas = $("altChart");
 const velCanvas = $("velChart");
+
 const altCtx = altCanvas.getContext("2d");
 const velCtx = velCanvas.getContext("2d");
 
@@ -557,7 +560,7 @@ let running = false;
 let speedFactor = 1;
 let lastFrame = 0;
 let animationId = null;
-let history = [];
+
 let canvasWidth = 0;
 let canvasHeight = 0;
 let pixelRatio = 1;
@@ -565,61 +568,22 @@ let pixelRatio = 1;
 const stars = [];
 const particles = [];
 
-const phases = [
-  {
-    start: 0,
-    end: 0,
-    name: "Aguardando lançamento",
-    description: "O veículo está na plataforma. Inicie a simulação para acompanhar a missão."
-  },
-  {
-    start: 0,
-    end: 15,
-    name: "Decolagem",
-    description: "O veículo inicia a subida no modelo visual. A chama e a fumaça são efeitos gráficos."
-  },
-  {
-    start: 15,
-    end: 95,
-    name: "Subida atmosférica",
-    description: "O foguete percorre o perfil de ascensão ilustrativo em direção às regiões superiores da atmosfera."
-  },
-  {
-    start: 95,
-    end: 120,
-    name: "Apogeu",
-    description: "A simulação aproxima o veículo de sua altitude máxima ilustrativa de 100 km."
-  },
-  {
-    start: 120,
-    end: 239.99,
-    name: "Descida",
-    description: "O modelo representa o retorno em direção à superfície. Não representa um sistema real de recuperação."
-  },
-  {
-    start: 240,
-    end: 240,
-    name: "Simulação encerrada",
-    description: "O perfil visual chegou ao fim. Reinicie para executar novamente."
-  }
-];
-
 const atmosphere = [
   {
     name: "Troposfera",
-    description: "Região mais baixa da atmosfera, onde ocorre a maior parte dos fenômenos meteorológicos.",
+    description: "Região mais baixa da atmosfera, onde ocorrem os fenômenos meteorológicos.",
     min: 0,
     max: 12
   },
   {
     name: "Estratosfera",
-    description: "Camada acima da troposfera, onde se encontra a maior concentração de ozônio.",
+    description: "Camada atmosférica que contém a maior concentração de ozônio.",
     min: 12,
     max: 50
   },
   {
     name: "Mesosfera",
-    description: "Região de ar muito rarefeito, situada acima da estratosfera.",
+    description: "Região de ar muito rarefeito acima da estratosfera.",
     min: 50,
     max: 85
   },
@@ -631,83 +595,124 @@ const atmosphere = [
   },
   {
     name: "Região espacial",
-    description: "A simulação utiliza 100 km como referência visual da fronteira convencional do espaço.",
+    description: "Região acima dos 100 km, referência convencional da fronteira do espaço.",
     min: 100,
     max: Infinity
   }
 ];
 
-/* ---------- PERFIL MATEMÁTICO ILUSTRATIVO ---------- */
-
-function smoothStep(x) {
-  x = Math.max(0, Math.min(1, x));
-  return x * x * (3 - 2 * x);
-}
-
-function altitudeAt(t) {
-  t = Math.max(0, Math.min(DURATION, t));
-
-  if (t <= 0) return 0;
-
-  // Ascensão ilustrativa: 0 a 100 km.
-  if (t <= 105) {
-    return MAX_ALTITUDE * smoothStep(t / 105);
-  }
-
-  // Pequeno trecho próximo do apogeu.
-  if (t <= 120) {
-    return MAX_ALTITUDE;
-  }
-
-  // Descida visual até a superfície.
-  const descent = (t - 120) / 120;
-  return MAX_ALTITUDE * (1 - smoothStep(descent));
-}
-
-function velocityAt(t) {
-  const dt = 0.1;
-  const before = altitudeAt(Math.max(0, t - dt));
-  const after = altitudeAt(Math.min(DURATION, t + dt));
-
-  // km/s convertido para m/s.
-  return ((after - before) / (2 * dt)) * 1000;
-}
-
-function accelerationAt(t) {
-  const dt = 0.25;
-  const before = velocityAt(Math.max(0, t - dt));
-  const after = velocityAt(Math.min(DURATION, t + dt));
-  return (after - before) / (2 * dt);
-}
-
-function phaseAt(t) {
-  if (t >= DURATION) return phases[5];
-  if (t <= 0) return phases[0];
-  if (t <= 15) return phases[1];
-  if (t <= 95) return phases[2];
-  if (t <= 120) return phases[3];
-  return phases[4];
-}
-
-function layerAt(alt) {
-  return atmosphere.find(layer => alt >= layer.min && alt < layer.max)
-    || atmosphere[4];
-}
-
-function formatTime(seconds) {
-  const s = Math.floor(seconds);
-  const minutes = Math.floor(s / 60);
-  const remaining = s % 60;
-
-  return String(minutes).padStart(2, "0") + ":" +
-    String(remaining).padStart(2, "0");
-}
+/* =====================================================
+   PERFIL DE VOO ILUSTRATIVO
+===================================================== */
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
-/* ---------- DIMENSIONAMENTO DOS CANVASES ---------- */
+function smoothStep(value) {
+  const x = clamp(value, 0, 1);
+  return x * x * (3 - 2 * x);
+}
+
+function altitudeAt(time) {
+  const t = clamp(time, 0, DURATION);
+
+  if (t <= 0) return 0;
+
+  if (t <= 105) {
+    return MAX_ALTITUDE * smoothStep(t / 105);
+  }
+
+  if (t <= 120) {
+    return MAX_ALTITUDE;
+  }
+
+  const descent = (t - 120) / 120;
+
+  return MAX_ALTITUDE * (1 - smoothStep(descent));
+}
+
+function velocityAt(time) {
+  const dt = 0.1;
+
+  const before = altitudeAt(Math.max(0, time - dt));
+  const after = altitudeAt(Math.min(DURATION, time + dt));
+
+  return ((after - before) / (2 * dt)) * 1000;
+}
+
+function accelerationAt(time) {
+  const dt = 0.25;
+
+  const before = velocityAt(Math.max(0, time - dt));
+  const after = velocityAt(Math.min(DURATION, time + dt));
+
+  return (after - before) / (2 * dt);
+}
+
+function phaseAt(time) {
+  if (time >= DURATION) {
+    return {
+      name: "Simulação encerrada",
+      description: "O perfil visual chegou ao fim. Reinicie para executar novamente."
+    };
+  }
+
+  if (time <= 0) {
+    return {
+      name: "Aguardando lançamento",
+      description: "O veículo está na plataforma. Inicie a simulação para acompanhar a subida."
+    };
+  }
+
+  if (time <= 15) {
+    return {
+      name: "Decolagem",
+      description: "O veículo inicia a subida no modelo visual."
+    };
+  }
+
+  if (time <= 95) {
+    return {
+      name: "Subida atmosférica",
+      description: "O foguete percorre o perfil de ascensão ilustrativo."
+    };
+  }
+
+  if (time <= 120) {
+    return {
+      name: "Apogeu",
+      description: "A simulação aproxima o veículo de sua altitude máxima ilustrativa."
+    };
+  }
+
+  return {
+    name: "Descida",
+    description: "O modelo representa o retorno em direção à superfície. Não representa um sistema real de recuperação."
+  };
+}
+
+function layerAt(altitude) {
+  return atmosphere.find(layer =>
+    altitude >= layer.min && altitude < layer.max
+  ) || atmosphere[4];
+}
+
+function formatTime(seconds) {
+  const total = Math.floor(seconds);
+  const minutes = Math.floor(total / 60);
+  const remaining = total % 60;
+
+  return (
+    String(minutes).padStart(2, "0") +
+    ":" +
+    String(remaining).padStart(2, "0")
+  );
+}
+
+/* =====================================================
+   CANVAS E REDIMENSIONAMENTO
+===================================================== */
 
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
@@ -742,12 +747,16 @@ function resizeChart(element, context) {
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 }
 
-/* ---------- ESTRELAS ---------- */
+/* =====================================================
+   ESTRELAS
+===================================================== */
 
 function createStars() {
   stars.length = 0;
 
-  const count = Math.floor((canvasWidth * canvasHeight) / 5000);
+  const count = Math.floor(
+    (canvasWidth * canvasHeight) / 5000
+  );
 
   for (let i = 0; i < count; i++) {
     stars.push({
@@ -760,7 +769,9 @@ function createStars() {
   }
 }
 
-/* ---------- FUNDO E ATMOSFERA ---------- */
+/* =====================================================
+   FUNDO ESPACIAL
+===================================================== */
 
 function drawBackground(altitude) {
   const w = canvasWidth;
@@ -792,18 +803,31 @@ function drawBackground(altitude) {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
 
-  // Estrelas aparecem gradualmente conforme a altitude aumenta.
-  const starVisibility = clamp((progress - 0.15) / 0.65, 0, 1);
+  const visibility = clamp(
+    (progress - 0.15) / 0.65,
+    0,
+    1
+  );
 
-  if (starVisibility > 0) {
+  if (visibility > 0) {
     stars.forEach(star => {
-      const twinkle = 0.75 + 0.25 *
+      const twinkle =
+        0.75 + 0.25 *
         Math.sin(missionTime * 1.8 + star.phase);
 
-      ctx.globalAlpha = star.alpha * starVisibility * twinkle;
+      ctx.globalAlpha =
+        star.alpha * visibility * twinkle;
+
       ctx.fillStyle = "#e7f5ff";
+
       ctx.beginPath();
-      ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+      ctx.arc(
+        star.x,
+        star.y,
+        star.radius,
+        0,
+        Math.PI * 2
+      );
       ctx.fill();
     });
 
@@ -812,6 +836,10 @@ function drawBackground(altitude) {
 
   drawEarthHorizon(progress);
 }
+
+/* =====================================================
+   TERRA E HORIZONTE
+===================================================== */
 
 function drawEarthHorizon(progress) {
   const w = canvasWidth;
@@ -827,50 +855,61 @@ function drawEarthHorizon(progress) {
 
   ctx.save();
 
-  // Atmosfera luminosa na borda do planeta.
   ctx.beginPath();
+
   ctx.ellipse(
     w / 2,
     horizonY + earthRadius * 0.82,
     earthRadius * 1.04,
     earthRadius * 0.25,
-    0, Math.PI, Math.PI * 2
+    0,
+    Math.PI,
+    Math.PI * 2
   );
 
-  ctx.strokeStyle = "rgba(70,190,255," + (0.2 + progress * 0.45) + ")";
+  ctx.strokeStyle =
+    "rgba(70,190,255," + (0.2 + progress * 0.45) + ")";
+
   ctx.lineWidth = 15;
   ctx.stroke();
 
-  // Disco terrestre curvo.
-  const earthGradient = ctx.createLinearGradient(
-    0, horizonY, 0, h
+  const gradient = ctx.createLinearGradient(
+    0,
+    horizonY,
+    0,
+    h
   );
 
-  earthGradient.addColorStop(0, "#337eaa");
-  earthGradient.addColorStop(0.12, "#1b5b80");
-  earthGradient.addColorStop(0.45, "#103754");
-  earthGradient.addColorStop(1, "#071a30");
+  gradient.addColorStop(0, "#337eaa");
+  gradient.addColorStop(0.12, "#1b5b80");
+  gradient.addColorStop(0.45, "#103754");
+  gradient.addColorStop(1, "#071a30");
 
   ctx.beginPath();
+
   ctx.ellipse(
     w / 2,
     horizonY + earthRadius * 0.82,
     earthRadius,
     earthRadius * 0.25,
-    0, Math.PI, Math.PI * 2
+    0,
+    Math.PI,
+    Math.PI * 2
   );
 
-  ctx.fillStyle = earthGradient;
+  ctx.fillStyle = gradient;
   ctx.fill();
 
-  // Brilho na borda.
   ctx.beginPath();
+
   ctx.ellipse(
     w / 2,
     horizonY + earthRadius * 0.82,
     earthRadius,
     earthRadius * 0.25,
-    0, Math.PI, Math.PI * 2
+    0,
+    Math.PI,
+    Math.PI * 2
   );
 
   ctx.strokeStyle = "rgba(113,211,255,.55)";
@@ -889,8 +928,8 @@ function drawLaunchLandscape() {
   ctx.fillStyle = "#142c32";
   ctx.fillRect(0, groundY, w, h - groundY);
 
-  // Linha de horizonte.
   ctx.fillStyle = "#173e43";
+
   ctx.beginPath();
   ctx.moveTo(0, groundY);
   ctx.lineTo(w * 0.15, groundY - 30);
@@ -904,7 +943,6 @@ function drawLaunchLandscape() {
   ctx.closePath();
   ctx.fill();
 
-  // Plataforma de lançamento.
   const padX = w * 0.5;
 
   ctx.fillStyle = "#607181";
@@ -915,42 +953,46 @@ function drawLaunchLandscape() {
 
   ctx.strokeStyle = "#8ea5b5";
   ctx.lineWidth = 3;
+
   ctx.beginPath();
   ctx.moveTo(padX - 5, groundY - 82);
   ctx.lineTo(padX - 22, groundY - 62);
   ctx.moveTo(padX + 5, groundY - 82);
   ctx.lineTo(padX + 22, groundY - 62);
   ctx.stroke();
-
-  ctx.fillStyle = "#b8c5ce";
-  ctx.fillRect(padX - 18, groundY - 10, 36, 4);
 }
 
-/* ---------- FOGUETE ---------- */
+/* =====================================================
+   DESENHO DO FOGUETE
+===================================================== */
 
 function drawRocket(x, y, angle, flameOn) {
   ctx.save();
+
   ctx.translate(x, y);
   ctx.rotate(angle);
 
   const scale = clamp(canvasWidth / 700, 0.65, 1.15);
+
   ctx.scale(scale, scale);
 
-  // Sombra suave.
-  ctx.shadowColor = "rgba(0,0,0,.45)";
-  ctx.shadowBlur = 12;
-
-  // Chama.
   if (flameOn) {
     const flicker = 0.85 + Math.random() * 0.3;
 
-    const flameGradient = ctx.createLinearGradient(0, 30, 0, 100);
+    const flameGradient = ctx.createLinearGradient(
+      0,
+      30,
+      0,
+      100
+    );
+
     flameGradient.addColorStop(0, "#fff5b0");
     flameGradient.addColorStop(0.25, "#ffcb4b");
     flameGradient.addColorStop(0.65, "#ff702b");
     flameGradient.addColorStop(1, "rgba(255,66,20,0)");
 
     ctx.fillStyle = flameGradient;
+
     ctx.beginPath();
     ctx.moveTo(-9, 28);
     ctx.quadraticCurveTo(-15, 55, -7 * flicker, 90);
@@ -960,6 +1002,7 @@ function drawRocket(x, y, angle, flameOn) {
     ctx.fill();
 
     ctx.fillStyle = "rgba(255,245,190,.85)";
+
     ctx.beginPath();
     ctx.moveTo(-4, 29);
     ctx.quadraticCurveTo(-5, 58, 0, 76);
@@ -967,10 +1010,9 @@ function drawRocket(x, y, angle, flameOn) {
     ctx.fill();
   }
 
-  ctx.shadowBlur = 0;
-
-  // Aletas.
+  // Aletas
   ctx.fillStyle = "#c7d1dc";
+
   ctx.beginPath();
   ctx.moveTo(-10, 9);
   ctx.lineTo(-24, 31);
@@ -985,8 +1027,9 @@ function drawRocket(x, y, angle, flameOn) {
   ctx.closePath();
   ctx.fill();
 
-  // Corpo principal.
+  // Corpo
   const bodyGradient = ctx.createLinearGradient(-11, 0, 11, 0);
+
   bodyGradient.addColorStop(0, "#141c29");
   bodyGradient.addColorStop(0.35, "#b8c7d2");
   bodyGradient.addColorStop(0.55, "#f1f4f6");
@@ -994,6 +1037,7 @@ function drawRocket(x, y, angle, flameOn) {
   bodyGradient.addColorStop(1, "#18212c");
 
   ctx.fillStyle = bodyGradient;
+
   ctx.beginPath();
   ctx.moveTo(0, -49);
   ctx.quadraticCurveTo(-12, -38, -11, -18);
@@ -1008,37 +1052,39 @@ function drawRocket(x, y, angle, flameOn) {
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Faixa superior.
+  // Faixas
   ctx.fillStyle = "#e9eef2";
   ctx.fillRect(-10, -5, 20, 5);
-
-  // Faixa inferior.
-  ctx.fillStyle = "#d5e0e8";
   ctx.fillRect(-10, 12, 20, 3);
 
-  // Identificação.
+  // Nome
   ctx.fillStyle = "#142336";
   ctx.font = "bold 5px Arial";
   ctx.textAlign = "center";
   ctx.fillText("SEBIT", 0, 8);
 
-  // Bandeira estilizada.
+  // Identificação Brasil e Coreia
   ctx.fillStyle = "#159447";
   ctx.fillRect(-5, 17, 4, 3);
+
   ctx.fillStyle = "#e53c4e";
   ctx.fillRect(1, 17, 4, 3);
 
-  // Bocal.
+  // Bocal
   ctx.fillStyle = "#303b47";
   ctx.fillRect(-7, 27, 14, 5);
 
   ctx.restore();
 }
 
-/* ---------- PARTÍCULAS VISUAIS ---------- */
+/* =====================================================
+   PARTÍCULAS
+===================================================== */
 
 function createExhaustParticles(x, y) {
-  if (!running || missionTime > 105 || missionTime < 1) return;
+  if (!running || missionTime > 105 || missionTime < 1) {
+    return;
+  }
 
   for (let i = 0; i < 3; i++) {
     particles.push({
@@ -1059,31 +1105,48 @@ function createExhaustParticles(x, y) {
 
 function updateParticles(dt) {
   for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
+    const particle = particles[i];
 
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.life -= dt;
+    particle.x += particle.vx * dt;
+    particle.y += particle.vy * dt;
+    particle.life -= dt;
 
-    if (p.life <= 0) particles.splice(i, 1);
+    if (particle.life <= 0) {
+      particles.splice(i, 1);
+    }
   }
 }
 
 function drawParticles() {
-  particles.forEach(p => {
-    const alpha = clamp(p.life / p.maxLife, 0, 1);
+  particles.forEach(particle => {
+    const alpha = clamp(
+      particle.life / particle.maxLife,
+      0,
+      1
+    );
 
     ctx.globalAlpha = alpha * 0.55;
     ctx.fillStyle = "#c4d2dc";
+
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * (1.2 - alpha * 0.3), 0, Math.PI * 2);
+
+    ctx.arc(
+      particle.x,
+      particle.y,
+      particle.size * (1.2 - alpha * 0.3),
+      0,
+      Math.PI * 2
+    );
+
     ctx.fill();
   });
 
   ctx.globalAlpha = 1;
 }
 
-/* ---------- CENA DE VOO ---------- */
+/* =====================================================
+   CENA COMPLETA
+===================================================== */
 
 function drawFlight() {
   if (!canvasWidth || !canvasHeight) return;
@@ -1095,8 +1158,8 @@ function drawFlight() {
 
   const centerX = canvasWidth * 0.5;
 
-  // O foguete sobe visualmente na tela e permanece visível.
-  const rocketY = canvasHeight * (0.73 - progress * 0.52);
+  const rocketY =
+    canvasHeight * (0.73 - progress * 0.52);
 
   let angle = 0;
 
@@ -1104,32 +1167,49 @@ function drawFlight() {
     angle = 0.035;
   }
 
-  const flameOn = missionTime > 0 && missionTime < 100;
+  const flameOn =
+    missionTime > 0 && missionTime < 100;
 
   if (flameOn) {
     createExhaustParticles(centerX, rocketY);
   }
 
   drawParticles();
-  drawRocket(centerX, rocketY, angle, flameOn);
 
-  // Linha de altitude decorativa.
+  drawRocket(
+    centerX,
+    rocketY,
+    angle,
+    flameOn
+  );
+
   ctx.save();
+
   ctx.strokeStyle = "rgba(95,197,238,.18)";
   ctx.setLineDash([3, 7]);
+
   ctx.beginPath();
   ctx.moveTo(centerX + 40, 20);
   ctx.lineTo(centerX + 40, canvasHeight - 20);
   ctx.stroke();
+
   ctx.setLineDash([]);
 
   ctx.fillStyle = "rgba(205,230,245,.65)";
   ctx.font = "10px Arial";
-  ctx.fillText("TRAJETÓRIA VISUAL", centerX + 49, 35);
+
+  ctx.fillText(
+    "TRAJETÓRIA VISUAL",
+    centerX + 49,
+    35
+  );
+
   ctx.restore();
 }
 
-/* ---------- TELEMETRIA ---------- */
+/* =====================================================
+   TELEMETRIA
+===================================================== */
 
 function updateTelemetry() {
   const altitude = altitudeAt(missionTime);
@@ -1142,10 +1222,15 @@ function updateTelemetry() {
   $("altitude").textContent = altitude.toFixed(1);
   $("velocity").textContent = Math.round(Math.abs(velocity));
   $("acceleration").textContent = acceleration.toFixed(1);
-  $("missionTime").textContent = formatTime(missionTime);
 
-  $("overlayAltitude").textContent = altitude.toFixed(1) + " KM";
-  $("overlayPhase").textContent = phase.name.toUpperCase();
+  $("missionTime").textContent =
+    formatTime(missionTime);
+
+  $("overlayAltitude").textContent =
+    altitude.toFixed(1) + " KM";
+
+  $("overlayPhase").textContent =
+    phase.name.toUpperCase();
 
   $("phaseName").textContent = phase.name;
   $("phaseDescription").textContent = phase.description;
@@ -1153,19 +1238,24 @@ function updateTelemetry() {
   $("layerName").textContent = layer.name;
   $("layerDescription").textContent = layer.description;
 
-  $("progressFill").style.width =
-    (missionTime / DURATION * 100) + "%";
+  const percentage = missionTime / DURATION * 100;
 
-  $("progressText").textContent =
-    Math.floor(missionTime / DURATION * 100) + "%";
+  $("progressFill").style.width = percentage + "%";
+  $("progressText").textContent = Math.floor(percentage) + "%";
 
   $("altTrend").textContent =
-    missionTime < 105 ? "↑ Subindo" :
-    missionTime < 120 ? "Próximo do apogeu" : "↓ Descendo";
+    missionTime < 105
+      ? "↑ Subindo"
+      : missionTime < 120
+        ? "Próximo do apogeu"
+        : "↓ Descendo";
 
   $("velTrend").textContent =
-    velocity > 0.5 ? "Movimento de subida" :
-    velocity < -0.5 ? "Movimento de descida" : "Velocidade baixa";
+    velocity > 0.5
+      ? "Movimento de subida"
+      : velocity < -0.5
+        ? "Movimento de descida"
+        : "Velocidade baixa";
 
   document.querySelectorAll(".layer").forEach((element, index) => {
     element.classList.toggle(
@@ -1180,11 +1270,17 @@ function updateTelemetry() {
 function updateTimeline() {
   let activeIndex = 0;
 
-  if (missionTime > 0 && missionTime <= 15) activeIndex = 1;
-  else if (missionTime > 15 && missionTime <= 95) activeIndex = 2;
-  else if (missionTime > 95 && missionTime <= 120) activeIndex = 3;
-  else if (missionTime > 120 && missionTime < DURATION) activeIndex = 4;
-  else if (missionTime >= DURATION) activeIndex = 5;
+  if (missionTime > 0 && missionTime <= 15) {
+    activeIndex = 1;
+  } else if (missionTime > 15 && missionTime <= 95) {
+    activeIndex = 2;
+  } else if (missionTime > 95 && missionTime <= 120) {
+    activeIndex = 3;
+  } else if (missionTime > 120 && missionTime < DURATION) {
+    activeIndex = 4;
+  } else if (missionTime >= DURATION) {
+    activeIndex = 5;
+  }
 
   document.querySelectorAll(".timeline-item").forEach((item, index) => {
     item.classList.toggle("current", index === activeIndex);
@@ -1192,10 +1288,13 @@ function updateTimeline() {
   });
 }
 
-/* ---------- GRÁFICOS ---------- */
+/* =====================================================
+   GRÁFICOS
+===================================================== */
 
-function drawChart(element, context, data, color, maxValue, unit) {
+function drawChart(element, context, data, color, maxValue) {
   const rect = element.getBoundingClientRect();
+
   const w = rect.width;
   const h = rect.height;
 
@@ -1217,7 +1316,6 @@ function drawChart(element, context, data, color, maxValue, unit) {
   context.strokeStyle = "rgba(130,160,185,.16)";
   context.lineWidth = 1;
 
-  // Linhas horizontais e rótulos.
   for (let i = 0; i <= 4; i++) {
     const y = top + graphH * (i / 4);
     const value = maxValue * (1 - i / 4);
@@ -1234,28 +1332,24 @@ function drawChart(element, context, data, color, maxValue, unit) {
     );
   }
 
-  // Rótulos de tempo.
   context.textAlign = "center";
   context.fillStyle = "#829bb2";
 
   [0, 60, 120, 180, 240].forEach(t => {
     const x = left + graphW * (t / DURATION);
 
-    context.fillText(
-      t + "s",
-      x,
-      h - 7
-    );
+    context.fillText(t + "s", x, h - 7);
   });
 
   if (data.length < 2) return;
 
   const points = data.map(point => ({
     x: left + graphW * (point.t / DURATION),
-    y: top + graphH * (1 - clamp(point.value / maxValue, 0, 1))
+    y: top + graphH * (
+      1 - clamp(point.value / maxValue, 0, 1)
+    )
   }));
 
-  // Área sob a curva.
   context.beginPath();
   context.moveTo(points[0].x, top + graphH);
 
@@ -1263,22 +1357,34 @@ function drawChart(element, context, data, color, maxValue, unit) {
     context.lineTo(point.x, point.y);
   });
 
-  context.lineTo(points[points.length - 1].x, top + graphH);
+  context.lineTo(
+    points[points.length - 1].x,
+    top + graphH
+  );
+
   context.closePath();
 
-  const area = context.createLinearGradient(0, top, 0, top + graphH);
+  const area = context.createLinearGradient(
+    0,
+    top,
+    0,
+    top + graphH
+  );
+
   area.addColorStop(0, color + "45");
   area.addColorStop(1, color + "00");
 
   context.fillStyle = area;
   context.fill();
 
-  // Linha do gráfico.
   context.beginPath();
 
   points.forEach((point, index) => {
-    if (index === 0) context.moveTo(point.x, point.y);
-    else context.lineTo(point.x, point.y);
+    if (index === 0) {
+      context.moveTo(point.x, point.y);
+    } else {
+      context.lineTo(point.x, point.y);
+    }
   });
 
   context.strokeStyle = color;
@@ -1286,14 +1392,18 @@ function drawChart(element, context, data, color, maxValue, unit) {
   context.lineJoin = "round";
   context.stroke();
 
-  // Marcador da posição atual.
-  const currentX = left + graphW * (missionTime / DURATION);
-  const currentValue = element.id === "altChart"
-    ? altitudeAt(missionTime)
-    : Math.abs(velocityAt(missionTime));
+  const currentX =
+    left + graphW * (missionTime / DURATION);
 
-  const currentY = top + graphH *
-    (1 - clamp(currentValue / maxValue, 0, 1));
+  const currentValue =
+    element.id === "altChart"
+      ? altitudeAt(missionTime)
+      : Math.abs(velocityAt(missionTime));
+
+  const currentY =
+    top + graphH * (
+      1 - clamp(currentValue / maxValue, 0, 1)
+    );
 
   context.beginPath();
   context.arc(currentX, currentY, 4, 0, Math.PI * 2);
@@ -1314,16 +1424,16 @@ function updateCharts() {
   const maxTime = Math.max(1, missionTime);
 
   for (let i = 0; i <= steps; i++) {
-    const t = maxTime * (i / steps);
+    const time = maxTime * (i / steps);
 
     altitudeData.push({
-      t,
-      value: altitudeAt(t)
+      t: time,
+      value: altitudeAt(time)
     });
 
     velocityData.push({
-      t,
-      value: Math.abs(velocityAt(t))
+      t: time,
+      value: Math.abs(velocityAt(time))
     });
   }
 
@@ -1332,8 +1442,7 @@ function updateCharts() {
     altCtx,
     altitudeData,
     "#35d8f2",
-    100,
-    "km"
+    100
   );
 
   drawChart(
@@ -1341,12 +1450,13 @@ function updateCharts() {
     velCtx,
     velocityData,
     "#ad8cff",
-    1600,
-    "m/s"
+    1600
   );
 }
 
-/* ---------- DESENHO GERAL ---------- */
+/* =====================================================
+   ATUALIZAÇÃO GERAL
+===================================================== */
 
 function drawAll() {
   drawFlight();
@@ -1354,9 +1464,13 @@ function drawAll() {
   updateCharts();
 }
 
-/* ---------- CONTROLES ---------- */
+/* =====================================================
+   BOTÕES DE CONTROLE
+===================================================== */
 
 function startMission() {
+  if (running) return;
+
   if (missionTime >= DURATION) {
     resetMission();
   }
@@ -1366,14 +1480,29 @@ function startMission() {
 
   $("launchBtn").textContent = "▶ MISSÃO EM ANDAMENTO";
   $("launchBtn").disabled = true;
+
   $("pauseBtn").disabled = false;
+
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+  }
+
+  animationId = requestAnimationFrame(tick);
 }
 
 function pauseMission() {
+  if (!running) return;
+
   running = false;
+
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
 
   $("launchBtn").disabled = false;
   $("launchBtn").textContent = "▶ CONTINUAR";
+
   $("pauseBtn").disabled = true;
 
   drawAll();
@@ -1383,14 +1512,25 @@ function resetMission() {
   running = false;
   missionTime = 0;
   lastFrame = 0;
+
   particles.length = 0;
+
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
 
   $("launchBtn").disabled = false;
   $("launchBtn").textContent = "▶ INICIAR MISSÃO";
-  $("pauseBtn").disabled = false;
+
+  $("pauseBtn").disabled = true;
 
   drawAll();
 }
+
+/* =====================================================
+   EVENTOS DOS BOTÕES
+===================================================== */
 
 $("launchBtn").addEventListener("click", startMission);
 $("pauseBtn").addEventListener("click", pauseMission);
@@ -1406,7 +1546,9 @@ document.querySelectorAll("[data-speed]").forEach(button => {
   });
 });
 
-/* ---------- RELÓGIO ---------- */
+/* =====================================================
+   RELÓGIO
+===================================================== */
 
 function updateClock() {
   const now = new Date();
@@ -1415,14 +1557,22 @@ function updateClock() {
     now.toISOString().slice(11, 19) + " UTC";
 }
 
-/* ---------- LOOP DE ANIMAÇÃO ---------- */
+/* =====================================================
+   LOOP PRINCIPAL DA ANIMAÇÃO
+===================================================== */
 
 function tick(timestamp) {
   if (!running) return;
 
-  if (!lastFrame) lastFrame = timestamp;
+  if (!lastFrame) {
+    lastFrame = timestamp;
+  }
 
-  const elapsed = Math.min((timestamp - lastFrame) / 1000, 0.05);
+  const elapsed = Math.min(
+    (timestamp - lastFrame) / 1000,
+    0.05
+  );
+
   lastFrame = timestamp;
 
   missionTime += elapsed * speedFactor;
@@ -1431,8 +1581,11 @@ function tick(timestamp) {
     missionTime = DURATION;
     running = false;
 
+    animationId = null;
+
     $("launchBtn").disabled = false;
     $("launchBtn").textContent = "↺ EXECUTAR NOVAMENTE";
+
     $("pauseBtn").disabled = true;
   }
 
@@ -1444,12 +1597,17 @@ function tick(timestamp) {
   }
 }
 
-/* ---------- INICIALIZAÇÃO ---------- */
+/* =====================================================
+   INICIALIZAÇÃO
+===================================================== */
 
 function initialize() {
   resizeCanvas();
+
   updateClock();
   drawAll();
+
+  $("pauseBtn").disabled = true;
 
   setInterval(updateClock, 1000);
 
@@ -1464,20 +1622,12 @@ function initialize() {
   } else {
     window.addEventListener("resize", resizeCanvas);
   }
-
-  $("pauseBtn").disabled = true;
-
-  // Loop independente para iniciar a animação quando o usuário clicar.
-  $("launchBtn").addEventListener("click", () => {
-    if (running) return;
-    if (animationId) cancelAnimationFrame(animationId);
-    animationId = requestAnimationFrame(tick);
-  });
 }
 
 initialize();
 
 })();
+
 </script>
 </body>
 </html>
