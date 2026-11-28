@@ -1,819 +1,528 @@
 
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Basketball Arena</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEBIT #2 | Mission Control</title>
 <style>
+:root{
+ --bg:#050914;--panel:#0b1525;--line:#23364e;
+ --blue:#38bdf8;--green:#43e6a1;--orange:#ffab52;
+ --white:#eef6ff;--muted:#91a5bd;
+}
 *{box-sizing:border-box}
-body{
- margin:0;background:#080d1b;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-header{
- padding:15px;background:#101b31;
- border-bottom:3px solid orange;
-}
-h1{margin:5px;color:#ffb52e}
-#scoreboard{
- display:flex;justify-content:center;
- align-items:center;gap:35px;
- padding:12px;background:#17243a;
-}
-.points{font-size:36px;color:#ffb52e}
-#clock{font-size:27px;font-weight:bold}
-#game{width:100%;max-width:1100px;margin:auto}
-canvas{
- width:100%;height:auto;display:block;
- border:3px solid #e7b56e;
- background:#b87842;
- touch-action:none;
-}
-#message{
- padding:10px;color:#ffd16b;
- font-weight:bold;min-height:35px;
-}
-.controls{
- display:flex;justify-content:center;
- flex-wrap:wrap;gap:9px;padding:10px;
-}
-button{
- border:0;border-radius:9px;
- padding:14px 19px;font-weight:bold;
- font-size:15px;color:white;
- background:#263b60;cursor:pointer;
- touch-action:none;
-}
-button:active{background:#ffad25;color:black}
-.action{background:#e58c16;color:black}
-#help{
- padding:15px;color:#bbc9dd;
- font-size:13px;line-height:1.8;
+body{margin:0;background:var(--bg);color:var(--white);
+font-family:Arial,sans-serif}
+header{padding:18px 5%;background:#08111f;
+border-bottom:1px solid var(--line);display:flex;
+justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--blue)}
+.status{font-size:11px;color:var(--green)}
+main{max-width:1450px;margin:auto;padding:20px}
+h1{font-size:clamp(30px,5vw,55px);margin:10px 0}
+h2{font-size:21px}
+h3{font-size:15px}
+p{line-height:1.65}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.muted{color:var(--muted)}
+.tag{display:inline-block;border:1px solid #28516b;
+padding:6px 10px;border-radius:20px;font-size:10px;
+color:var(--blue);margin:3px}
+.section{margin:24px 0}
+.panel{background:var(--panel);border:1px solid var(--line);
+border-radius:13px;padding:18px;margin-bottom:15px}
+.heading{color:var(--blue);font-size:12px;
+font-weight:bold;letter-spacing:2px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{background:#102038;padding:15px;border-radius:9px;
+border:1px solid var(--line)}
+.metric small{display:block;color:var(--muted);font-size:10px}
+.metric strong{display:block;font-size:23px;margin-top:9px}
+.metric em{font-size:10px;color:var(--muted);font-style:normal}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.photo{overflow:hidden;background:#101d30;border-radius:10px;
+border:1px solid var(--line)}
+.photo img{width:100%;height:220px;object-fit:cover;display:block}
+.photo div{padding:13px}
+.photo b{font-size:13px}
+.photo p{font-size:11px;color:var(--muted)}
+.photo a{font-size:11px}
+.data{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.row{display:flex;justify-content:space-between;gap:12px;
+padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{text-align:right;font-weight:bold}
+.sim{position:relative;background:#020713;border:1px solid #25415c;
+border-radius:12px;overflow:hidden}
+canvas{width:100%;height:auto;display:block}
+.hud{position:absolute;top:15px;left:15px;
+padding:12px;background:#06101ddd;border:1px solid #31516b;
+border-radius:7px;font-size:11px;line-height:1.9}
+.hud b{color:var(--blue)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+button{background:#102b46;color:white;border:1px solid #35617e;
+padding:12px 18px;border-radius:7px;cursor:pointer;font-weight:bold}
+button.primary{background:#087eb0}
+button:hover{filter:brightness(1.3)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.progress{height:6px;background:#1a2c43;margin:15px 0;
+border-radius:10px;overflow:hidden}
+.progress div{height:100%;background:var(--blue);width:0}
+.timeline{border-left:2px solid #28516b;margin-left:10px;padding-left:20px}
+.event{padding:8px 0 15px}
+.event b{color:var(--blue);font-size:13px}
+.event p{font-size:12px;color:var(--muted);margin:5px 0}
+.warning{background:#291c10;border-left:3px solid var(--orange);
+padding:15px;color:#ffdbad;font-size:12px;line-height:1.7}
+iframe{width:100%;height:380px;border:0;border-radius:10px}
+.sources a{display:block;padding:11px 0;border-bottom:1px solid var(--line)}
+footer{text-align:center;padding:35px;color:var(--muted);font-size:11px}
+@media(max-width:750px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .gallery,.data{grid-template-columns:1fr}
+ main{padding:12px}
+ .photo img{height:200px}
+ iframe{height:300px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
-<h1>🏀 BASKETBALL ARENA</h1>
-<div>THE ULTIMATE BASKETBALL CHALLENGE</div>
+ <div class="logo">INNOSPACE <span>MISSION CONTROL</span></div>
+ <div class="status">● PAINEL EDUCACIONAL</div>
 </header>
 
-<section id="scoreboard">
- <div>🔵 BLUE
-  <div class="points" id="score1">0</div>
- </div>
+<main>
 
- <div>
-  <div id="clock">02:00</div>
-  <small id="period">1º TEMPO</small>
- </div>
-
- <div>🔴 RED
-  <div class="points" id="score2">0</div>
+<section class="section">
+ <span class="tag">BRASIL — MARANHÃO</span>
+ <span class="tag">SEBIT #2</span>
+ <span class="tag">VOO SUBORBITAL</span>
+ <h1>SEBIT <span style="color:#38bdf8">#2</span></h1>
+ <p class="muted">
+  Simulação independente da missão de teste da INNOSPACE.
+  Centro de Lançamento de Alcântara, Maranhão.
+ </p>
+ <div class="warning">
+  <b>ATENÇÃO:</b> Data-alvo divulgada: 29/11/2026.
+  Horário de 14h30 BRT divulgado pela imprensa.
+  A execução depende de autorização, meteorologia e prontidão operacional.
+  Este painel não recebe telemetria oficial.
  </div>
 </section>
 
-<div id="game">
- <canvas id="court" width="1100" height="620"></canvas>
+<section class="section">
+ <div class="heading">01 — TELEMETRIA VIRTUAL</div>
+ <div class="grid">
+  <div class="metric"><small>ALTITUDE ILUSTRATIVA</small>
+   <strong id="alt">0 km</strong><em>Modelo visual</em></div>
+  <div class="metric"><small>VELOCIDADE</small>
+   <strong id="vel">0 km/h</strong><em>Estimativa fictícia</em></div>
+  <div class="metric"><small>TEMPO DE SIMULAÇÃO</small>
+   <strong id="timer">00:00</strong><em>Relógio virtual</em></div>
+  <div class="metric"><small>FASE</small>
+   <strong id="phase" style="color:#43e6a1">SOLO</strong>
+   <em id="description">Aguardando início</em></div>
+ </div>
+</section>
+
+<section class="section panel">
+ <div class="heading">02 — SIMULADOR VISUAL DO VOO</div>
+ <div class="sim">
+  <canvas id="space" width="1200" height="650"></canvas>
+  <div class="hud">
+   <b>SEBIT FLIGHT VIEW</b><br>
+   ALTITUDE: <span id="hudAlt">0 km</span><br>
+   VELOCIDADE: <span id="hudVel">0 km/h</span><br>
+   FASE: <span id="hudPhase">SOLO</span><br>
+   MODO: SIMULAÇÃO
+  </div>
+ </div>
+ <div class="progress"><div id="bar"></div></div>
+ <div style="display:flex;justify-content:space-between;font-size:10px;color:#91a5bd">
+  <span>LANÇAMENTO</span><span>APOGEU</span><span>RETORNO</span>
+ </div>
+ <div class="controls">
+  <button class="primary" onclick="play()">▶ LANÇAR</button>
+  <button onclick="pause()">Ⅱ PAUSAR</button>
+  <button onclick="reset()">↺ REINICIAR</button>
+ </div>
+ <p class="muted" style="font-size:11px">
+  Use a barra para percorrer a animação. Os 240 segundos são
+  uma escala artística, não a duração real da missão.
+ </p>
+ <input id="seek" type="range" min="0" max="240" value="0"
+ oninput="setTime(this.value)">
+</section>
+
+<section class="section">
+ <div class="heading">03 — FOTOGRAFIAS REAIS</div>
+ <div class="gallery">
+  <div class="photo">
+   <a href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit/photo-innospace-team-members-assemble-and-inspect-the-sebit-rocket-at-the-alcantara-launch-center-in-brazil.jpg/@@images/8d37e751-8e03-41e2-b1a7-f13b4ce4c768.jpeg" target="_blank">
+    <img src="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit/photo-innospace-team-members-assemble-and-inspect-the-sebit-rocket-at-the-alcantara-launch-center-in-brazil.jpg/@@images/8d37e751-8e03-41e2-b1a7-f13b4ce4c768.jpeg" alt="SEBIT sendo preparado">
+   </a>
+   <div><b>Preparação do SEBIT</b>
+    <p>Equipe da INNOSPACE inspecionando o foguete em Alcântara.</p>
+    <a href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit" target="_blank">Fonte: Agência Espacial Brasileira ↗</a>
+   </div>
+  </div>
+  <div class="photo">
+   <a href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-realiza-primeiro-voo-de-teste-do-foguete-suborbital-sebit-no-cla/" target="_blank">
+    <img src="https://images.unsplash.com/photo-1517976487492-5750f3195933?w=1000" alt="Foguete em lançamento, imagem ilustrativa">
+   </a>
+   <div><b>Representação de lançamento</b>
+    <p>Imagem ilustrativa. Consulte a reportagem para as imagens reais do primeiro voo.</p>
+    <a href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-realiza-primeiro-voo-de-teste-do-foguete-suborbital-sebit-no-cla/" target="_blank">Ver primeiro voo oficial ↗</a>
+   </div>
+  </div>
+  <div class="photo">
+   <a href="https://www.innospc.com/en" target="_blank">
+    <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1000" alt="Terra vista do espaço">
+   </a>
+   <div><b>Terra e ambiente espacial</b>
+    <p>Imagem ilustrativa para contextualização da missão.</p>
+    <a href="https://www.innospc.com/en" target="_blank">Site oficial INNOSPACE ↗</a>
+   </div>
+  </div>
+  <div class="photo">
+   <a href="https://www.google.com/maps/search/?api=1&query=Centro+de+Lancamento+de+Alcantara" target="_blank">
+    <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1000" alt="Vista da Terra">
+   </a>
+   <div><b>Centro de Alcântara</b>
+    <p>Localização geográfica da base espacial brasileira.</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=Centro+de+Lancamento+de+Alcantara" target="_blank">Abrir mapa ↗</a>
+   </div>
+  </div>
+ </div>
+ <p class="muted" style="font-size:10px">
+  Fotografias ilustrativas de banco de imagens estão identificadas.
+  A fotografia de preparação é publicada pela AEB e creditada à INNOSPACE.
+ </p>
+</section>
+
+<section class="section panel">
+ <div class="heading">04 — FICHA TÉCNICA</div>
+ <div class="data">
+  <div>
+   <div class="row"><span>Fabricante</span><span>INNOSPACE</span></div>
+   <div class="row"><span>Modelo</span><span>SEBIT</span></div>
+   <div class="row"><span>Comprimento</span><span>8,7 metros</span></div>
+   <div class="row"><span>Diâmetro</span><span>0,7 metro</span></div>
+   <div class="row"><span>Configuração</span><span>1 estágio</span></div>
+   <div class="row"><span>Propulsão</span><span>Motor híbrido</span></div>
+  </div>
+  <div>
+   <div class="row"><span>Empuxo anunciado</span><span>Classe de 4 toneladas-força</span></div>
+   <div class="row"><span>Altitude de projeto</span><span>Até 100 km</span></div>
+   <div class="row"><span>Tipo de voo</span><span>Suborbital</span></div>
+   <div class="row"><span>Objetivo</span><span>Pesquisa e validação</span></div>
+   <div class="row"><span>Órbita</span><span>Não aplicável</span></div>
+   <div class="row"><span>Satélites</span><span>Não é seu objetivo nesta missão</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="section panel">
+ <div class="heading">05 — LOCALIZAÇÃO DA PLATAFORMA</div>
+ <h3>Centro de Lançamento de Alcântara</h3>
+ <div class="row"><span>Latitude</span><span>2°18'57,73" S</span></div>
+ <div class="row"><span>Longitude</span><span>44°22'02,49" W</span></div>
+ <div class="row"><span>Altitude</span><span>40 metros</span></div>
+ <div class="row"><span>Estado</span><span>Maranhão — Brasil</span></div>
+ <div class="row"><span>Área de impacto futuro</span><span>Não divulgada</span></div>
+ <p><a target="_blank" href="https://www.google.com/maps?q=-2.316036,-44.367358">Ver coordenadas no Google Maps ↗</a></p>
+ <iframe loading="lazy"
+ src="https://www.openstreetmap.org/export/embed.html?bbox=-44.43%2C-2.38%2C-44.30%2C-2.25&layer=mapnik&marker=-2.316036%2C-44.367358">
+ </iframe>
+</section>
+
+<section class="section panel">
+ <div class="heading">06 — COMO FUNCIONA O VOO</div>
+ <div class="timeline">
+  <div class="event"><b>01 — CONTAGEM REGRESSIVA</b>
+   <p>Verificações dos sistemas, plataforma e condições de segurança.</p></div>
+  <div class="event"><b>02 — IGNIÇÃO</b>
+   <p>Acionamento do motor híbrido e início da aceleração.</p></div>
+  <div class="event"><b>03 — ASCENSÃO</b>
+   <p>O foguete ganha altitude e utiliza seu sistema de controle de atitude.</p></div>
+  <div class="event"><b>04 — FIM DA PROPULSÃO</b>
+   <p>Transição para a fase de voo livre, conforme a trajetória da missão.</p></div>
+  <div class="event"><b>05 — APOGEU</b>
+   <p>Ponto de maior altitude da trajetória suborbital.</p></div>
+  <div class="event"><b>06 — DESCIDA</b>
+   <p>Retorno à atmosfera e progressiva desaceleração.</p></div>
+  <div class="event"><b>07 — RECUPERAÇÃO OU IMPACTO</b>
+   <p>O procedimento depende da configuração e dos protocolos da missão. Não há coordenadas públicas confirmadas.</p></div>
+ </div>
+</section>
+
+<section class="section panel">
+ <div class="heading">07 — HISTÓRICO DO PRIMEIRO VOO</div>
+ <div class="grid">
+  <div class="metric"><small>DATA</small><strong>19/08/26</strong><em>Primeiro teste</em></div>
+  <div class="metric"><small>VELOCIDADE</small><strong>168 m/s</strong><em>Valor aproximado registrado</em></div>
+  <div class="metric"><small>TERMINAÇÃO</small><strong>36,03 s</strong><em>Acionamento do FTS</em></div>
+  <div class="metric"><small>RESULTADO</small><strong>Interrompido</strong><em>Desvio de trajetória</em></div>
+ </div>
+ <p class="muted">
+  O primeiro voo foi encerrado antecipadamente por segurança.
+  O relatório do CENIPA descreve a investigação do incidente.
+  Os valores acima não são previsões do segundo voo.
+ </p>
+ <a href="https://sistema.cenipa.fab.mil.br/cenipa/paginas/relatorios/rf-espacial/pt/RF_Incidente_Espacial_SEBIT_19AGO2026.pdf" target="_blank">📄 Abrir relatório técnico completo do CENIPA (PDF) ↗</a>
+</section>
+
+<section class="section panel">
+ <div class="heading">08 — ÓRBITA, VELOCIDADE E FÍSICA</div>
+ <h3>Por que o SEBIT não entra em órbita?</h3>
+ <p class="muted">
+  Um veículo suborbital sobe até grande altitude, mas não adquire
+  a velocidade horizontal necessária para permanecer em órbita.
+  Ele retorna à Terra.
+ </p>
+ <div class="row"><span>Velocidade orbital baixa terrestre</span><span>~7,8 km/s</span></div>
+ <div class="row"><span>Altitude de referência orbital</span><span>~200 km</span></div>
+ <div class="row"><span>Linha de Kármán</span><span>100 km</span></div>
+ <div class="row"><span>Altitude anunciada do SEBIT</span><span>Até 100 km</span></div>
+ <div class="warning">
+  Os valores orbitais são referências físicas gerais. Não representam
+  velocidades ou metas operacionais divulgadas para o SEBIT.
+ </div>
+</section>
+
+<section class="section panel">
+ <div class="heading">09 — FONTES, NOTÍCIAS E DOCUMENTOS</div>
+ <div class="sources">
+  <a target="_blank" href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit">🇧🇷 Agência Espacial Brasileira — segundo voo</a>
+  <a target="_blank" href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-realiza-primeiro-voo-de-teste-do-foguete-suborbital-sebit-no-cla/">🚀 AEB — primeiro voo</a>
+  <a target="_blank" href="https://sistema.cenipa.fab.mil.br/cenipa/paginas/relatorios/rf-espacial/pt/RF_Incidente_Espacial_SEBIT_19AGO2026.pdf">📄 CENIPA — relatório da investigação</a>
+  <a target="_blank" href="https://www.innospc.com/en">🏢 INNOSPACE — fabricante</a>
+  <a target="_blank" href="https://www.cnnbrasil.com.br/ciencia/foguete-sul-coreano-deve-ser-lancado-de-alcantara-ma-neste-domingo-veja-detalhes/">📰 CNN Brasil — previsão do lançamento</a>
+  <a target="_blank" href="https://exame.com/tecnologia/como-funciona-foguete-sebit/">📰 Exame — tecnologia do foguete</a>
+  <a target="_blank" href="https://www.google.com/maps?q=-2.316036,-44.367358">📍 Mapa da plataforma</a>
+ </div>
+</section>
+
+<div class="warning">
+ <b>IMPORTANTE:</b> Este site é uma simulação educacional independente.
+ Não é um sistema oficial de acompanhamento da FAB ou da INNOSPACE.
+ O apogeu, duração, velocidade, trajetória, ponto de impacto e sistema
+ de recuperação reais não foram confirmados publicamente.
 </div>
 
-<div id="message">
-BEM-VINDO AO ESTÁDIO!
-</div>
+</main>
 
-<div class="controls">
-<button onclick="startGame()" class="action">▶ COMEÇAR</button>
-<button onclick="togglePause()">⏸ PAUSA</button>
-<button onclick="resetGame()">↻ REINICIAR</button>
-</div>
-
-<div class="controls">
-<button id="up">⬆</button>
-<button id="left">⬅</button>
-<button id="down">⬇</button>
-<button id="right">➡</button>
-<button id="shoot" class="action">🏀 LANÇAR</button>
-<button id="steal">✋ ROUBAR</button>
-</div>
-
-<div id="help">
-<b>CONTROLAR O JOGADOR</b><br>
-W A S D ou setas = movimentar<br>
-SHIFT = correr<br>
-ESPAÇO = lançar<br>
-E = roubar a bola<br>
-P = pausa
-</div>
+<footer>
+ INNOSPACE SEBIT #2 — SPACE MISSION SIMULATOR<br>
+ Projeto independente • Brasil • 2026<br>
+ Dados públicos e imagens com indicação de fonte.
+</footer>
 
 <script>
-
-const canvas=document.getElementById("court");
+const canvas=document.getElementById("space");
 const ctx=canvas.getContext("2d");
-const W=1100,H=620;
+const $=id=>document.getElementById(id);
+let t=0,playing=false,last=0,raf=null;
+const TOTAL=240;
 
-let scoreBlue=0,scoreRed=0;
-let time=120;
-let running=false,paused=false,gameOver=false;
-let halftime=false;
-let lastTime=0,clockAccumulator=0;
+const stars=Array.from({length:190},()=>({
+ x:Math.random()*1200,y:Math.random()*500,
+ r:Math.random()*1.5+.2
+}));
 
-const keys={};
-
-const player={
- x:260,y:310,vx:0,vy:0,
- shirt:"#2488ff",team:0,dir:1,
- hasBall:true,anim:0,name:"PLAYER"
-};
-
-const enemy={
- x:840,y:310,vx:0,vy:0,
- shirt:"#f04444",team:1,dir:-1,
- hasBall:false,anim:0,name:"CPU"
-};
-
-const ball={
- x:260,y:310,vx:0,vy:0,
- z:0,vz:0,owner:0,
- shooter:0,shooting:false,spin:0
-};
-
-function say(t){
- document.getElementById("message").textContent=t;
+function altitude(t){
+ if(t<65)return 100*(1-Math.pow(1-t/65,2));
+ if(t<110)return 100;
+ let x=(t-110)/130;
+ return Math.max(0,100*(1-x*x));
+}
+function phase(t){
+ if(t<1)return ["SOLO","Aguardando ignição"];
+ if(t<65)return ["ASCENSÃO","Subida ilustrativa"];
+ if(t<110)return ["APOGEU","Ponto máximo ilustrativo"];
+ if(t<225)return ["DESCIDA","Retorno ilustrativo"];
+ return ["FINALIZADO","Fim da animação"];
+}
+function speed(t){
+ return Math.abs(altitude(Math.min(240,t+1))-
+ altitude(Math.max(0,t-1)))*500;
+}
+function clock(t){
+ return String(Math.floor(t/60)).padStart(2,"0")+":"+
+ String(Math.floor(t%60)).padStart(2,"0");
 }
 
-function updateScore(){
- document.getElementById("score1").textContent=scoreBlue;
- document.getElementById("score2").textContent=scoreRed;
- document.getElementById("clock").textContent=
- String(Math.floor(time/60)).padStart(2,"0")+":"+
- String(time%60).padStart(2,"0");
+function drawEarth(){
+ let g=ctx.createLinearGradient(0,420,0,650);
+ g.addColorStop(0,"#1684a9");
+ g.addColorStop(.3,"#07517a");
+ g.addColorStop(1,"#041b36");
+ ctx.fillStyle=g;
+ ctx.beginPath();
+ ctx.moveTo(0,530);
+ ctx.quadraticCurveTo(600,380,1200,530);
+ ctx.lineTo(1200,650);ctx.lineTo(0,650);
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(0,530);
+ ctx.quadraticCurveTo(600,380,1200,530);
+ ctx.strokeStyle="#65d9ff";
+ ctx.lineWidth=5;ctx.shadowBlur=22;
+ ctx.shadowColor="#36bfff";ctx.stroke();
+ ctx.shadowBlur=0;
 }
 
-function drawStadium(){
- ctx.fillStyle="#101827";
- ctx.fillRect(0,0,W,H);
-
- for(let row=0;row<4;row++){
-  ctx.fillStyle=["#283a58","#354866","#263852","#192b43"][row];
-  ctx.fillRect(0,row*34,W,32);
-  ctx.fillRect(0,H-135+row*34,W,32);
- }
-
- for(let i=0;i<450;i++){
-  let x=(i*83)%W;
-  let y=i%2===0?8+(i%4)*29:H-130+(i%4)*29;
-  ctx.fillStyle=["#f3b34c","#efefef","#e34b4b","#3989ce","#42ad76"][i%5];
-  ctx.beginPath();
-  ctx.arc(x,y,2.5,0,Math.PI*2);
-  ctx.fill();
- }
-
- ctx.fillStyle="#090d19";
- ctx.fillRect(385,5,330,30);
- ctx.fillStyle="#ffcb4a";
- ctx.font="bold 19px Arial";
- ctx.textAlign="center";
- ctx.fillText("BASKETBALL ARENA",550,27);
-}
-
-function drawCourt(){
- ctx.fillStyle="#bd8049";
- ctx.fillRect(0,135,W,350);
-
- for(let x=0;x<W;x+=55){
-  ctx.fillStyle=x%110===0?"#c88a51":"#b87940";
-  ctx.fillRect(x,135,54,350);
- }
-
- ctx.strokeStyle="#fff0d4";
- ctx.lineWidth=4;
- ctx.strokeRect(55,155,990,310);
-
- ctx.beginPath();
- ctx.moveTo(550,155);
- ctx.lineTo(550,465);
- ctx.stroke();
-
- ctx.beginPath();
- ctx.arc(550,310,72,0,Math.PI*2);
- ctx.stroke();
-
- ctx.strokeRect(55,225,160,170);
- ctx.strokeRect(885,225,160,170);
-
- ctx.beginPath();
- ctx.arc(215,310,80,-Math.PI/2,Math.PI/2);
- ctx.stroke();
-
- ctx.beginPath();
- ctx.arc(885,310,80,Math.PI/2,Math.PI*1.5);
- ctx.stroke();
-
- ctx.beginPath();
- ctx.arc(55,310,230,-1.15,1.15);
- ctx.stroke();
-
- ctx.beginPath();
- ctx.arc(1045,310,230,Math.PI-1.15,Math.PI+1.15);
- ctx.stroke();
-
- ctx.fillStyle="white";
- ctx.font="bold 15px Arial";
- ctx.fillText("HOME",140,180);
- ctx.fillText("AWAY",960,180);
-}
-
-function drawHoop(x,side){
- ctx.strokeStyle="#303b48";
- ctx.lineWidth=9;
- ctx.beginPath();
- ctx.moveTo(x,270);
- ctx.lineTo(x,350);
- ctx.stroke();
-
- ctx.fillStyle="#edf4fa";
- ctx.fillRect(x-7,274,14,72);
-
- ctx.strokeStyle="#555";
- ctx.lineWidth=2;
- ctx.strokeRect(x-7,274,14,72);
-
- ctx.strokeStyle="#ff5d16";
- ctx.lineWidth=6;
- ctx.beginPath();
- ctx.ellipse(x+side*23,310,23,8,0,0,Math.PI*2);
- ctx.stroke();
-
- ctx.strokeStyle="white";
- ctx.lineWidth=1.5;
- for(let i=-2;i<=2;i++){
-  ctx.beginPath();
-  ctx.moveTo(x+side*23+i*7,315);
-  ctx.lineTo(x+side*23+i*5,344);
-  ctx.stroke();
- }
-}
-
-function drawPlayer(p){
- const runningAnim=Math.sin(p.anim)*5;
- const x=p.x,y=p.y;
-
+function drawRocket(x,y,angle,flame){
  ctx.save();
  ctx.translate(x,y);
+ ctx.rotate(angle);
 
- // Sombra
- ctx.fillStyle="rgba(0,0,0,.22)";
+ let g=ctx.createLinearGradient(-14,0,14,0);
+ g.addColorStop(0,"#45566b");
+ g.addColorStop(.4,"#f0f5fa");
+ g.addColorStop(1,"#566a7e");
+
+ ctx.fillStyle=g;
  ctx.beginPath();
- ctx.ellipse(0,4,24,9,0,0,Math.PI*2);
+ ctx.moveTo(0,-95);
+ ctx.quadraticCurveTo(15,-80,13,-55);
+ ctx.lineTo(13,60);ctx.lineTo(-13,60);
+ ctx.lineTo(-13,-55);
+ ctx.quadraticCurveTo(-15,-80,0,-95);
  ctx.fill();
 
- // Pernas animadas
- ctx.strokeStyle="#172238";
- ctx.lineWidth=9;
- ctx.lineCap="round";
-
- ctx.beginPath();
- ctx.moveTo(-7,25);
- ctx.lineTo(-9+runningAnim,46);
- ctx.lineTo(-13+runningAnim,55);
- ctx.stroke();
-
- ctx.beginPath();
- ctx.moveTo(7,25);
- ctx.lineTo(9-runningAnim,46);
- ctx.lineTo(13-runningAnim,55);
- ctx.stroke();
-
- // Sapatos
- ctx.fillStyle="#f6f6f6";
- ctx.fillRect(-23+runningAnim,51,19,8);
- ctx.fillRect(7-runningAnim,51,19,8);
-
- // Braços
- ctx.strokeStyle=p.shirt;
- ctx.lineWidth=11;
-
- ctx.beginPath();
- ctx.moveTo(-13,-9);
- ctx.lineTo(-25,8+runningAnim);
- ctx.lineTo(-27,20+runningAnim);
- ctx.stroke();
-
- ctx.beginPath();
- ctx.moveTo(13,-9);
- ctx.lineTo(25,8-runningAnim);
- ctx.lineTo(27,20-runningAnim);
- ctx.stroke();
-
- // Mãos
- ctx.fillStyle="#dca77d";
- ctx.beginPath();
- ctx.arc(-27,22+runningAnim,7,0,Math.PI*2);
- ctx.arc(27,22-runningAnim,7,0,Math.PI*2);
+ ctx.fillStyle="#f1f7ff";
+ ctx.beginPath();ctx.moveTo(0,-95);
+ ctx.lineTo(13,-58);ctx.lineTo(-13,-58);
  ctx.fill();
 
- // Camisola
- ctx.fillStyle=p.shirt;
- ctx.beginPath();
- ctx.roundRect(-19,-19,38,48,8);
- ctx.fill();
+ ctx.fillStyle="#168ec4";
+ ctx.fillRect(-13,-53,26,8);
+ ctx.fillRect(-13,15,26,5);
 
- ctx.fillStyle="white";
- ctx.font="bold 19px Arial";
- ctx.textAlign="center";
- ctx.fillText(p.team===0?"7":"23",0,9);
+ ctx.fillStyle="#153750";
+ ctx.font="bold 9px Arial";
+ ctx.textAlign="center";ctx.fillText("SEBIT",0,-5);
 
- // Pescoço
- ctx.fillStyle="#dca77d";
- ctx.fillRect(-6,-28,12,13);
+ ctx.fillStyle="#71859a";
+ ctx.beginPath();ctx.moveTo(-13,36);
+ ctx.lineTo(-25,62);ctx.lineTo(-13,56);ctx.fill();
+ ctx.beginPath();ctx.moveTo(13,36);
+ ctx.lineTo(25,62);ctx.lineTo(13,56);ctx.fill();
 
- // Cabeça
- ctx.beginPath();
- ctx.arc(0,-40,17,0,Math.PI*2);
- ctx.fill();
-
- // Cabelo
- ctx.fillStyle="#29201c";
- ctx.beginPath();
- ctx.arc(0,-47,16,Math.PI,Math.PI*2);
- ctx.fill();
-
- // Olhos
- ctx.fillStyle="white";
- ctx.beginPath();
- ctx.arc(-6,-42,4,0,Math.PI*2);
- ctx.arc(6,-42,4,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle="#111";
- ctx.beginPath();
- ctx.arc(-5,-42,2,0,Math.PI*2);
- ctx.arc(7,-42,2,0,Math.PI*2);
- ctx.fill();
-
- // Boca
- ctx.strokeStyle="#672d28";
- ctx.lineWidth=2;
- ctx.beginPath();
- ctx.arc(0,-34,5,0.1,Math.PI-0.1);
- ctx.stroke();
-
- ctx.fillStyle="white";
- ctx.font="bold 11px Arial";
- ctx.fillText(p.name,0,-67);
-
+ if(flame){
+  let f=ctx.createLinearGradient(0,65,0,130);
+  f.addColorStop(0,"#fff6bb");
+  f.addColorStop(.3,"#ffad38");
+  f.addColorStop(1,"#e8411c");
+  ctx.fillStyle=f;
+  ctx.beginPath();
+  ctx.moveTo(-7,65);
+  ctx.quadraticCurveTo(-17,96,0,130+Math.random()*12);
+  ctx.quadraticCurveTo(17,96,7,65);
+  ctx.fill();
+ }
  ctx.restore();
 }
-
-function drawBall(){
- ctx.save();
- ctx.translate(ball.x,ball.y-ball.z);
-
- ctx.fillStyle="rgba(0,0,0,.22)";
- ctx.beginPath();
- ctx.ellipse(0,ball.z+8,13,5,0,0,Math.PI*2);
- ctx.fill();
-
- ctx.rotate(ball.spin);
- ctx.fillStyle="#ed7620";
- ctx.beginPath();
- ctx.arc(0,0,12,0,Math.PI*2);
- ctx.fill();
-
- ctx.strokeStyle="#54250f";
- ctx.lineWidth=2;
- ctx.beginPath();
- ctx.arc(0,0,12,-Math.PI/2,Math.PI/2);
- ctx.moveTo(-12,0);
- ctx.lineTo(12,0);
- ctx.moveTo(0,-12);
- ctx.lineTo(0,12);
- ctx.stroke();
-
- ctx.restore();
-}
-
-function attachBall(p){
- ball.owner=p.team;
- ball.shooting=false;
- player.hasBall=p.team===0;
- enemy.hasBall=p.team===1;
-}
-
-
-function shoot(team){
- if(!running||paused||gameOver||ball.shooting)return;
- if(ball.owner!==team)return;
-
- const p=team===0?player:enemy;
-
- const targetX=team===0?1068:32;
- const targetY=310;
-
- const dx=targetX-p.x;
- const dy=targetY-p.y;
- const distance=Math.hypot(dx,dy)||1;
-
- ball.shooter=team;
- ball.owner=null;
- ball.shooting=true;
-
- player.hasBall=false;
- enemy.hasBall=false;
-
- ball.x=p.x;
- ball.y=p.y-20;
- ball.z=35;
-
- // Trajetória do lançamento
- ball.vx=dx/distance*8.5;
- ball.vy=dy/distance*8.5;
- ball.vz=13;
-
- say("🏀 LANÇAMENTO AO CESTO!");
-}
-
-
-function steal(){
- if(!running||paused||ball.shooting)return;
-
- if(ball.owner===1){
-  const d=Math.hypot(player.x-enemy.x,player.y-enemy.y);
-
-  if(d<65&&Math.random()<0.75){
-   attachBall(player);
-   say("ROUBASTE A BOLA!");
-  }else{
-   say("APROXIMA-TE DO ADVERSÁRIO!");
-  }
- }
-}
-
-function movePlayer(dt){
- let dx=0,dy=0;
-
- if(keys.w||keys.arrowup)dy--;
- if(keys.s||keys.arrowdown)dy++;
- if(keys.a||keys.arrowleft)dx--;
- if(keys.d||keys.arrowright)dx++;
-
- const length=Math.hypot(dx,dy)||1;
- const speed=keys.shift?310:220;
-
- player.vx=dx/length*speed;
- player.vy=dy/length*speed;
-
- player.x+=player.vx*dt;
- player.y+=player.vy*dt;
-
- if(dx!==0)player.dir=Math.sign(dx);
-
- player.anim+=Math.hypot(player.vx,player.vy)*dt*.035;
-
- player.x=Math.max(80,Math.min(1020,player.x));
- player.y=Math.max(175,Math.min(445,player.y));
-
- if(ball.owner===0&&!ball.shooting){
-  ball.x=player.x+player.dir*20;
-  ball.y=player.y-4;
-  ball.z=Math.abs(Math.sin(Date.now()*.012))*17;
-  ball.spin+=dt*7;
- }
-}
-
-function moveEnemy(dt){
- if(ball.owner===1){
-  let dx=55-enemy.x;
-  let dy=310-enemy.y;
-  let d=Math.hypot(dx,dy)||1;
-
-  enemy.vx=dx/d*145;
-  enemy.vy=dy/d*145;
-
-  enemy.x+=enemy.vx*dt;
-  enemy.y+=enemy.vy*dt;
-
-  if(enemy.x<340&&Math.random()<dt*.7){
-   shoot(1);
-  }
- }else{
-  const targetX=player.x+90;
-  const targetY=player.y;
-
-  let dx=targetX-enemy.x;
-  let dy=targetY-enemy.y;
-  let d=Math.hypot(dx,dy)||1;
-
-  enemy.vx=dx/d*145;
-  enemy.vy=dy/d*145;
-
-  enemy.x+=enemy.vx*dt;
-  enemy.y+=enemy.vy*dt;
-
-  if(d<44&&ball.owner===0&&Math.random()<dt*.65){
-   attachBall(enemy);
-   say("A CPU ROUBOU A BOLA!");
-  }
- }
-
- enemy.x=Math.max(80,Math.min(1020,enemy.x));
- enemy.y=Math.max(175,Math.min(445,enemy.y));
-
- if(Math.abs(enemy.vx)>1)enemy.dir=Math.sign(enemy.vx);
-
- enemy.anim+=Math.hypot(enemy.vx,enemy.vy)*dt*.035;
-
- if(ball.owner===1&&!ball.shooting){
-  ball.x=enemy.x+enemy.dir*20;
-  ball.y=enemy.y-4;
-  ball.z=Math.abs(Math.sin(Date.now()*.012))*17;
-  ball.spin+=dt*7;
- }
-}
-
-
-function updateBall(dt){
- if(!ball.shooting)return;
-
- // Movimento físico da bola
- ball.x+=ball.vx*60*dt;
- ball.y+=ball.vy*60*dt;
- ball.z+=ball.vz*60*dt;
- ball.vz-=0.28*60*dt;
- ball.spin+=dt*14;
-
- // Posição dos aros
- const hoopX=ball.shooter===0?1045:55;
- const rimX=ball.shooter===0?1068:32;
- const hoopY=310;
-
- // A bola tem de atravessar o aro
- // enquanto está a descer
- const ballBottom=ball.z;
-
- if(
-   Math.abs(ball.x-rimX)<17 &&
-   Math.abs(ball.y-hoopY)<17 &&
-   ballBottom<35 &&
-   ballBottom> -2 &&
-   ball.vz<0
- ){
-   // CESTO CONFIRMADO
-   if(ball.shooter===0) scoreBlue+=2;
-   else scoreRed+=2;
-
-   const scorer=ball.shooter;
-
-   say(scorer===0?"🏀 CESTA! +2 PONTOS!":"A CPU MARCOU! +2 PONTOS!");
-
-   updateScore();
-
-   ball.shooting=false;
-   ball.owner=null;
-   ball.vx=0;
-   ball.vy=0;
-   ball.vz=0;
-   ball.z=0;
-
-   setTimeout(()=>{
-     if(!gameOver){
-       if(scorer===0){
-         enemy.x=800;
-         enemy.y=310;
-         attachBall(enemy);
-       }else{
-         player.x=300;
-         player.y=310;
-         attachBall(player);
-       }
-     }
-   },900);
-
-   return;
- }
-
- // Bola a bater no chão e a saltar
- if(ball.z<0){
-   ball.z=0;
-   ball.vz=Math.abs(ball.vz)*0.55;
-
-   if(ball.vz<2){
-     ball.shooting=false;
-     ball.vx=0;
-     ball.vy=0;
-
-     attachBall(ball.shooter===0?enemy:player);
-     say("RESSALTO! BOLA RECUPERADA!");
-   }
- }
-
- // Bola fora do campo
- if(
-   ball.x<15||ball.x>1085||
-   ball.y<135||ball.y>485
- ){
-   ball.shooting=false;
-   attachBall(ball.shooter===0?enemy:player);
- }
-
-}
-
-function updateClock(dt){
- if(!running||paused||gameOver)return;
-
- clockAccumulator+=dt;
-
- if(clockAccumulator>=1){
-  clockAccumulator-=1;
-  time--;
-
-  if(time===60&&!halftime){
-   halftime=true;
-   running=false;
-   document.getElementById("period").textContent="INTERVALO";
-   say("🏟️ INTERVALO!");
-
-   setTimeout(()=>{
-    if(!gameOver){
-     running=true;
-     document.getElementById("period").textContent="2º TEMPO";
-     say("SEGUNDA PARTE! VAMOS JOGAR!");
-    }
-   },3000);
-  }
-
-  if(time<=0){
-   time=0;
-   gameOver=true;
-   running=false;
-
-   if(scoreBlue>scoreRed)say("🏆 VITÓRIA! GANHASTE!");
-   else if(scoreBlue<scoreRed)say("A CPU GANHOU!");
-   else say("EMPATE!");
-
-   document.getElementById("period").textContent="FINAL";
-  }
-
-  updateScore();
- }
-}
-
-function startGame(){
- if(gameOver)resetGame();
- running=true;
- paused=false;
- say("JOGO A DECORRER! MARCA PONTOS!");
-}
-
-function togglePause(){
- if(!running&&!paused)return;
- paused=!paused;
- say(paused?"JOGO EM PAUSA":"CONTINUA O JOGO!");
-}
-
-function resetGame(){
- scoreBlue=0;
- scoreRed=0;
- time=120;
- running=false;
- paused=false;
- gameOver=false;
- halftime=false;
- clockAccumulator=0;
-
- player.x=260;
- player.y=310;
- player.hasBall=true;
-
- enemy.x=840;
- enemy.y=310;
- enemy.hasBall=false;
-
- ball.owner=0;
- ball.shooting=false;
- ball.vx=0;
- ball.vy=0;
- ball.z=0;
- ball.vz=0;
-
- updateScore();
- say("NOVO JOGO! CARREGA EM COMEÇAR.");
- draw();
-}
-
-document.addEventListener("keydown",e=>{
- keys[e.key.toLowerCase()]=true;
-
- if([" ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
-  e.preventDefault();
- }
-
- if(e.repeat)return;
-
- if(e.key===" ")shoot(0);
- if(e.key.toLowerCase()==="e")steal();
- if(e.key.toLowerCase()==="p")togglePause();
- if(e.key==="Enter")startGame();
-});
-
-document.addEventListener("keyup",e=>{
- keys[e.key.toLowerCase()]=false;
-});
-
-function bindButton(id,key){
- const b=document.getElementById(id);
-
- b.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  keys[key]=true;
- });
-
- ["pointerup","pointercancel","pointerleave"].forEach(ev=>{
-  b.addEventListener(ev,()=>keys[key]=false);
- });
-}
-
-bindButton("up","arrowup");
-bindButton("down","arrowdown");
-bindButton("left","arrowleft");
-bindButton("right","arrowright");
-
-document.getElementById("shoot").onclick=()=>shoot(0);
-document.getElementById("steal").onclick=steal;
 
 function draw(){
- ctx.clearRect(0,0,W,H);
+ let g=ctx.createLinearGradient(0,0,0,650);
+ g.addColorStop(0,"#020611");
+ g.addColorStop(1,"#102d48");
+ ctx.fillStyle=g;ctx.fillRect(0,0,1200,650);
 
- drawStadium();
- drawCourt();
+ stars.forEach((s,i)=>{
+  ctx.globalAlpha=.5+.4*Math.sin(Date.now()/700+i);
+  ctx.fillStyle="white";
+  ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+ });
+ ctx.globalAlpha=1;
+ drawEarth();
 
- drawHoop(55,1);
- drawHoop(1045,-1);
+ let a=altitude(t);
+ let x=600;
+ let y=505-a*3.65;
 
- drawPlayer(player);
- drawPlayer(enemy);
- drawBall();
+ // Trajetória conceitual.
+ ctx.save();
+ ctx.setLineDash([8,8]);
+ ctx.strokeStyle="#3dbfff";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(600,500);
+ ctx.quadraticCurveTo(650,120,600,y);
+ ctx.stroke();
+ ctx.restore();
 
- ctx.fillStyle="rgba(0,0,0,.6)";
- ctx.fillRect(430,490,240,30);
+ let angle=t>110?.10:0;
+ drawRocket(x,y,angle,t<65);
 
- ctx.fillStyle="white";
- ctx.font="bold 14px Arial";
+ ctx.fillStyle="#fff";
+ ctx.font="bold 13px Arial";
  ctx.textAlign="center";
- ctx.fillText("🏀 BASKETBALL ARENA",550,510);
+ ctx.fillText("SEBIT #2 — SIMULAÇÃO",600,40);
 
- if(!running&&!gameOver){
-  ctx.fillStyle="rgba(0,0,0,.45)";
-  ctx.fillRect(300,235,500,115);
-
-  ctx.fillStyle="#ffbf39";
-  ctx.font="bold 34px Arial";
-  ctx.fillText(paused?"PAUSA":"BASKETBALL!",550,280);
-
-  ctx.fillStyle="white";
-  ctx.font="17px Arial";
-  ctx.fillText(
-   paused?"Carrega em pausa para continuar":"Carrega em COMEÇAR",
-   550,320
-  );
- }
-
- if(gameOver){
-  ctx.fillStyle="rgba(0,0,0,.65)";
-  ctx.fillRect(300,220,500,150);
-
-  ctx.fillStyle="#ffbf39";
-  ctx.font="bold 34px Arial";
-  ctx.fillText("FIM DO JOGO!",550,275);
-
-  ctx.fillStyle="white";
-  ctx.font="22px Arial";
-  ctx.fillText(scoreBlue+" - "+scoreRed,550,325);
+ if(t>=110){
+  ctx.fillStyle="#ffb24c";
+  ctx.font="12px Arial";
+  ctx.fillText("DESCIDA CONCEITUAL",600,75);
  }
 }
 
-function loop(timestamp){
- const dt=Math.min((timestamp-lastTime)/1000||0,.04);
- lastTime=timestamp;
+function update(){
+ const a=altitude(t);
+ const v=speed(t);
+ const p=phase(t);
 
- if(running&&!paused&&!gameOver){
-  movePlayer(dt);
-  moveEnemy(dt);
-  updateBall(dt);
-  updateClock(dt);
- }
+ $("alt").textContent=a.toFixed(1)+" km";
+ $("vel").textContent=Math.round(v)+" km/h";
+ $("timer").textContent=clock(t);
+ $("phase").textContent=p[0];
+ $("description").textContent=p[1];
 
+ $("hudAlt").textContent=a.toFixed(1)+" km";
+ $("hudVel").textContent=Math.round(v)+" km/h";
+ $("hudPhase").textContent=p[0];
+
+ $("bar").style.width=(t/TOTAL*100)+"%";
+ $("seek").value=t;
  draw();
- requestAnimationFrame(loop);
 }
 
-resetGame();
-requestAnimationFrame(loop);
+function frame(now){
+ if(!playing)return;
+ if(!last)last=now;
+ let dt=(now-last)/1000;
+ last=now;
+ t=Math.min(TOTAL,t+dt*5);
+ update();
+ if(t>=TOTAL){pause();return}
+ raf=requestAnimationFrame(frame);
+}
 
+function play(){
+ if(t>=TOTAL)t=0;
+ if(playing)return;
+ playing=true;last=0;
+ raf=requestAnimationFrame(frame);
+}
+function pause(){
+ playing=false;last=0;
+ if(raf)cancelAnimationFrame(raf);
+}
+function reset(){
+ pause();t=0;update();
+}
+function setTime(value){
+ pause();t=Number(value);update();
+}
+update();
 </script>
 </body>
 </html>
