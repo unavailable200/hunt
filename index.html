@@ -1,6738 +1,1893 @@
+
 <!DOCTYPE html>
-
-<html lang="pt-BR">
-
+<html lang="pt">
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <meta name="theme-color" content="#07101b">
+<title>SEBIT | Mission Control</title>
 
-<title>SEBIT | Mission Control Simulator</title>
-
-
-<link rel="stylesheet"
-
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-
 <style>
-
 :root{
-
---bg:#070d16;
-
---panel:#0d1724;
-
---panel2:#111f2e;
-
---border:#223449;
-
---text:#edf5fc;
-
---muted:#8da2b8;
-
---cyan:#4bdcff;
-
---blue:#398bff;
-
---green:#42dfa5;
-
---amber:#ffc16d;
-
---red:#ff667b;
-
---purple:#ad8cff;
-
+ --bg:#070d16;
+ --panel:#0d1724;
+ --panel2:#111f2e;
+ --border:#223449;
+ --text:#edf5fc;
+ --muted:#8da2b8;
+ --cyan:#4bdcff;
+ --blue:#398bff;
+ --green:#42dfa5;
+ --amber:#ffc16d;
+ --red:#ff667b;
 }
-
 *{box-sizing:border-box}
-
-
-html{
-
-scroll-behavior:smooth;
-
-}
-
-
+html{scroll-behavior:smooth}
 body{
-
-margin:0;
-
-background:
-
-radial-gradient(ellipse at 50% -20%,#19334c 0%,transparent 55%),
-
-var(--bg);
-
-color:var(--text);
-
-font-family:Inter,Segoe UI,Arial,sans-serif;
-
-overflow-x:hidden;
-
+ margin:0;
+ background:
+ radial-gradient(ellipse at 50% -20%,#19334c 0%,transparent 55%),
+ var(--bg);
+ color:var(--text);
+ font-family:Inter,Segoe UI,Arial,sans-serif;
 }
-
-
-button,select{
-
-font:inherit;
-
-}
-
-
-button{
-
-cursor:pointer;
-
-}
-
-
+button,select{font:inherit}
+button{cursor:pointer}
 .topbar{
-
-min-height:68px;
-
-padding:0 3%;
-
-display:flex;
-
-align-items:center;
-
-justify-content:space-between;
-
-gap:16px;
-
-position:sticky;
-
-top:0;
-
-z-index:1000;
-
-background:rgba(5,12,21,.96);
-
-border-bottom:1px solid var(--border);
-
-backdrop-filter:blur(16px);
-
+ height:68px;
+ padding:0 3%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:16px;
+ position:sticky;
+ top:0;
+ z-index:1000;
+ background:rgba(5,12,21,.94);
+ border-bottom:1px solid var(--border);
+ backdrop-filter:blur(16px);
 }
-
-
-.brand{
-
-display:flex;
-
-align-items:center;
-
-gap:12px;
-
-}
-
-
+.brand{display:flex;align-items:center;gap:12px}
 .logo{
-
-width:40px;
-
-height:40px;
-
-border-radius:11px;
-
-display:grid;
-
-place-items:center;
-
-color:#04111c;
-
-font-size:21px;
-
-font-weight:1000;
-
-background:linear-gradient(135deg,#52e0f6,#4389ff);
-
-box-shadow:0 0 24px #35c7ff44;
-
+ width:40px;height:40px;border-radius:11px;
+ display:grid;place-items:center;
+ color:#04111c;font-size:21px;font-weight:1000;
+ background:linear-gradient(135deg,#52e0f6,#4389ff);
+ box-shadow:0 0 24px #35c7ff44;
 }
-
-
-.brand-name{
-
-font-size:13px;
-
-font-weight:950;
-
-letter-spacing:2px;
-
-}
-
-
-.brand-sub{
-
-font-size:9px;
-
-color:var(--muted);
-
-letter-spacing:1.6px;
-
-margin-top:4px;
-
-}
-
-
-.header-right{
-
-display:flex;
-
-align-items:center;
-
-gap:17px;
-
-}
-
-
+.brand-name{font-size:13px;font-weight:950;letter-spacing:2px}
+.brand-sub{font-size:9px;color:var(--muted);letter-spacing:1.6px;margin-top:4px}
+.header-right{display:flex;align-items:center;gap:17px}
 .online{
-
-color:var(--green);
-
-font-size:9px;
-
-font-weight:900;
-
-letter-spacing:1.2px;
-
+ color:var(--green);font-size:9px;font-weight:900;letter-spacing:1.2px;
 }
-
-
 .online:before{
-
-content:"";
-
-display:inline-block;
-
-width:7px;
-
-height:7px;
-
-background:var(--green);
-
-border-radius:50%;
-
-margin-right:8px;
-
-box-shadow:0 0 12px var(--green);
-
+ content:"";display:inline-block;width:7px;height:7px;
+ background:var(--green);border-radius:50%;margin-right:8px;
+ box-shadow:0 0 12px var(--green);
 }
-
-
 .lang{
-
-display:flex;
-
-gap:3px;
-
-padding:4px;
-
-border:1px solid var(--border);
-
-border-radius:9px;
-
-background:var(--panel);
-
+ display:flex;gap:3px;padding:4px;border:1px solid var(--border);
+ border-radius:9px;background:var(--panel);
 }
-
-
 .lang button{
-
-border:0;
-
-background:transparent;
-
-color:var(--muted);
-
-padding:7px 10px;
-
-border-radius:6px;
-
-font-size:10px;
-
-font-weight:900;
-
+ border:0;background:transparent;color:var(--muted);
+ padding:7px 10px;border-radius:6px;font-size:10px;font-weight:900;
 }
-
-
-.lang button.active{
-
-background:#29445e;
-
-color:white;
-
-}
-
-
-main{
-
-max-width:1750px;
-
-margin:auto;
-
-padding:25px 3% 45px;
-
-}
-
-
+.lang button.active{background:#29445e;color:white}
+main{max-width:1750px;margin:auto;padding:25px 3% 45px}
 .heading{
-
-display:flex;
-
-justify-content:space-between;
-
-align-items:flex-end;
-
-gap:16px;
-
-flex-wrap:wrap;
-
-margin-bottom:18px;
-
+ display:flex;justify-content:space-between;align-items:flex-end;
+ gap:16px;flex-wrap:wrap;margin-bottom:18px;
 }
-
-
-.eyebrow{
-
-font-size:10px;
-
-letter-spacing:2.4px;
-
-color:var(--cyan);
-
-font-weight:900;
-
-}
-
-
-h1{
-
-font-size:clamp(25px,3vw,39px);
-
-margin:8px 0 5px;
-
-letter-spacing:-.7px;
-
-}
-
-
-.subtitle{
-
-font-size:12px;
-
-color:var(--muted);
-
-}
-
-
+.eyebrow{font-size:10px;letter-spacing:2.4px;color:var(--cyan);font-weight:900}
+h1{font-size:clamp(25px,3vw,39px);margin:8px 0 5px;letter-spacing:-.7px}
+.subtitle{font-size:12px;color:var(--muted)}
 .mission-id{
-
-background:var(--panel);
-
-border:1px solid var(--border);
-
-border-radius:9px;
-
-padding:11px 14px;
-
-font-size:9px;
-
-color:var(--muted);
-
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:9px;padding:11px 14px;font-size:9px;color:var(--muted);
 }
-
-
-.mission-id strong{
-
-display:block;
-
-color:var(--cyan);
-
-margin-top:5px;
-
-letter-spacing:1px;
-
-}
-
-
+.mission-id strong{display:block;color:var(--cyan);margin-top:5px;letter-spacing:1px}
 .status-grid{
-
-display:grid;
-
-grid-template-columns:repeat(4,1fr);
-
-gap:10px;
-
-margin-bottom:14px;
-
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:10px;margin-bottom:14px;
 }
-
-
 .status-card{
-
-min-height:67px;
-
-padding:12px 14px;
-
-display:flex;
-
-align-items:center;
-
-justify-content:space-between;
-
-background:linear-gradient(135deg,#101f30,#0a1420);
-
-border:1px solid var(--border);
-
-border-radius:11px;
-
+ min-height:67px;padding:12px 14px;
+ display:flex;align-items:center;justify-content:space-between;
+ background:linear-gradient(135deg,#101f30,#0a1420);
+ border:1px solid var(--border);border-radius:11px;
 }
-
-.status-label{
-
-font-size:9px;
-
-color:var(--muted);
-
-letter-spacing:1px;
-
-}
-
-
-.status-value{
-
-font-size:12px;
-
-font-weight:900;
-
-margin-top:7px;
-
-}
-
-
-.status-icon{
-
-font-size:19px;
-
-color:var(--cyan);
-
-}
-
-
+.status-label{font-size:9px;color:var(--muted);letter-spacing:1px}
+.status-value{font-size:12px;font-weight:900;margin-top:7px}
+.status-icon{font-size:19px;color:var(--cyan)}
 .main-grid{
-
-display:grid;
-
-grid-template-columns:minmax(0,1.55fr) minmax(310px,.8fr);
-
-gap:14px;
-
+ display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.8fr);
+ gap:14px;
 }
-
-
 .panel{
-
-min-width:0;
-
-background:linear-gradient(145deg,#0e1a29,#09131f);
-
-border:1px solid var(--border);
-
-border-radius:13px;
-
-overflow:hidden;
-
+ min-width:0;background:linear-gradient(145deg,#0e1a29,#09131f);
+ border:1px solid var(--border);border-radius:13px;overflow:hidden;
 }
-
 .panel-head{
-
-min-height:54px;
-
-padding:12px 15px;
-
-display:flex;
-
-align-items:center;
-
-justify-content:space-between;
-
-gap:12px;
-
-border-bottom:1px solid var(--border);
-
+ min-height:54px;padding:12px 15px;
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ border-bottom:1px solid var(--border);
 }
-
-
-.panel-title{
-
-font-size:10px;
-
-font-weight:950;
-
-letter-spacing:1.5px;
-
-}
-
-
-.panel-sub{
-
-font-size:9px;
-
-color:var(--muted);
-
-margin-top:5px;
-
-}
-
-
+.panel-title{font-size:10px;font-weight:950;letter-spacing:1.5px}
+.panel-sub{font-size:9px;color:var(--muted);margin-top:5px}
 .tag{
-
-padding:6px 8px;
-
-border:1px solid #28506a;
-
-border-radius:6px;
-
-color:var(--cyan);
-
-font-size:8px;
-
-letter-spacing:.8px;
-
-white-space:nowrap;
-
+ padding:6px 8px;border:1px solid #28506a;border-radius:6px;
+ color:var(--cyan);font-size:8px;letter-spacing:.8px;white-space:nowrap;
 }
-
-
 #rocket3d{
-
-width:100%;
-
-height:650px;
-
-display:block;
-
-overflow:hidden;
-
-position:relative;
-
-background:#7eb3d2;
-
+ width:100%;height:650px;display:block;overflow:hidden;
+ background:#7eb3d2;
 }
-
-
-#rocket3d canvas{
-
-display:block;
-
-width:100%;
-
-height:100%;
-
-}
-
-
-.scene-hud{
-
-position:absolute;
-
-z-index:4;
-
-top:12px;
-
-left:12px;
-
-right:12px;
-
-display:flex;
-
-justify-content:space-between;
-
-align-items:flex-start;
-
-pointer-events:none;
-
-gap:10px;
-
-}
-
-
-.hud-block{
-
-padding:9px 11px;
-
-background:rgba(4,12,22,.72);
-
-border:1px solid #8bc8e455;
-
-border-radius:7px;
-
-backdrop-filter:blur(8px);
-
-}
-
-
-.hud-label{
-
-color:#a9c5d8;
-
-font-size:8px;
-
-letter-spacing:1px;
-
-}
-
-
-.hud-value{
-
-color:#fff;
-
-font-size:13px;
-
-font-weight:900;
-
-margin-top:4px;
-
-}
-
-
-.hud-right{
-
-text-align:right;
-
-}
-
-
-.scene-crosshair{
-
-position:absolute;
-
-left:50%;
-
-top:50%;
-
-width:24px;
-
-height:24px;
-
-transform:translate(-50%,-50%);
-
-border:1px solid #ffffff44;
-
-border-radius:50%;
-
-pointer-events:none;
-
-}
-
-
-.scene-crosshair:before,
-
-.scene-crosshair:after{
-
-content:"";
-
-position:absolute;
-
-background:#ffffff55;
-
-}
-
-
-.scene-crosshair:before{
-
-width:34px;
-
-height:1px;
-
-left:-6px;
-
-top:11px;
-
-}
-
-
-.scene-crosshair:after{
-
-width:1px;
-
-height:34px;
-
-top:-6px;
-
-left:11px;
-
-}
-
-
+#rocket3d canvas{display:block;width:100%;height:100%}
 .scene-foot{
-
-min-height:27px;
-
-padding:7px 12px;
-
-display:flex;
-
-justify-content:space-between;
-
-gap:10px;
-
-background:#07111d;
-
-border-top:1px solid var(--border);
-
-color:var(--muted);
-
-font-size:8px;
-
-letter-spacing:.4px;
-
+ min-height:27px;padding:7px 12px;
+ display:flex;justify-content:space-between;gap:10px;
+ background:#07111d;border-top:1px solid var(--border);
+ color:var(--muted);font-size:8px;letter-spacing:.4px;
 }
-
-
 .controls{
-
-display:flex;
-
-align-items:center;
-
-gap:8px;
-
-flex-wrap:wrap;
-
-padding:12px;
-
-border-top:1px solid var(--border);
-
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+ padding:12px;border-top:1px solid var(--border);
 }
-
-
 .btn{
-
-padding:10px 13px;
-
-border-radius:7px;
-
-color:var(--text);
-
-background:#14273a;
-
-border:1px solid #2b465f;
-
-font-size:9px;
-
-font-weight:900;
-
-transition:.2s;
-
+ padding:10px 13px;border-radius:7px;
+ color:var(--text);background:#14273a;border:1px solid #2b465f;
+ font-size:9px;font-weight:900;
 }
-
-
-.btn:hover{
-
-border-color:var(--cyan);
-
-background:#1b344c;
-
-}
-
-
-.btn.primary{
-
-background:linear-gradient(120deg,#087fae,#2874d3);
-
-border:0;
-
-}
-
-
-.btn.danger{
-
-color:#ff9eaa;
-
-}
-
-
-.btn:disabled{
-
-opacity:.35;
-
-cursor:not-allowed;
-
-}
-
-
+.btn:hover{border-color:var(--cyan)}
+.btn.primary{background:linear-gradient(120deg,#087fae,#2874d3);border:0}
+.btn.danger{color:#ff9eaa}
+.btn:disabled{opacity:.35;cursor:not-allowed}
 .speed{
-
-margin-left:auto;
-
-display:flex;
-
-align-items:center;
-
-gap:7px;
-
-color:var(--muted);
-
-font-size:9px;
-
+ margin-left:auto;display:flex;align-items:center;gap:7px;
+ color:var(--muted);font-size:9px;
 }
-
-
 select{
-
-background:#14273a;
-
-color:white;
-
-border:1px solid #2b465f;
-
-border-radius:7px;
-
-padding:8px;
-
-font-size:10px;
-
+ background:#14273a;color:white;border:1px solid #2b465f;
+ border-radius:7px;padding:8px;font-size:10px;
 }
-
-
-.camera-panel{
-
-display:flex;
-
-align-items:center;
-
-flex-wrap:wrap;
-
-gap:7px;
-
-width:100%;
-
-padding-top:11px;
-
-margin-top:2px;
-
-border-top:1px solid var(--border);
-
-}
-
-
-.camera-title{
-
-width:100%;
-
-color:var(--cyan);
-
-font-size:9px;
-
-font-weight:950;
-
-letter-spacing:1.2px;
-
-margin-bottom:2px;
-
-}
-
-
-.camera-panel .btn{
-
-padding:8px 10px;
-
-font-size:8px;
-
-}
-
-
-.camera-help{
-
-width:100%;
-
-color:var(--muted);
-
-font-size:8px;
-
-line-height:1.6;
-
-}
-
-
-.body-pad{
-
-padding:13px;
-
-}
-
-
-.telemetry{
-
-display:grid;
-
-grid-template-columns:1fr 1fr;
-
-gap:9px;
-
-}
-
-
+.body-pad{padding:13px}
+.telemetry{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .metric{
-
-min-width:0;
-
-padding:12px;
-
-background:#0a1826;
-
-border:1px solid var(--border);
-
-border-radius:9px;
-
+ min-width:0;padding:12px;background:#0a1826;
+ border:1px solid var(--border);border-radius:9px;
 }
-
-
-.metric-label{
-
-font-size:8px;
-
-color:var(--muted);
-
-letter-spacing:1px;
-
-}
-
-
+.metric-label{font-size:8px;color:var(--muted);letter-spacing:1px}
 .metric-value{
-
-margin-top:8px;
-
-font-size:clamp(19px,2.1vw,27px);
-
-font-weight:950;
-
-white-space:nowrap;
-
+ margin-top:8px;font-size:clamp(19px,2.1vw,27px);
+ font-weight:950;white-space:nowrap;
 }
-
-
-.metric-value .unit{
-
-font-size:9px;
-
-color:var(--muted);
-
-font-weight:500;
-
-}
-
-
-.metric-note{
-
-font-size:8px;
-
-color:var(--green);
-
-margin-top:5px;
-
-}
-
-
+.metric-value .unit{font-size:9px;color:var(--muted);font-weight:500}
+.metric-note{font-size:8px;color:var(--green);margin-top:5px}
 .cyan{color:var(--cyan)}
-
-.amber{color:var(--amber)}
-
-.green{color:var(--green)}
-
-
-.progress-area{
-
-margin-top:15px;
-
-}
-
-
+.progress-area{margin-top:15px}
 .row-between{
-
-display:flex;
-
-justify-content:space-between;
-
-color:var(--muted);
-
-font-size:8px;
-
-margin-bottom:7px;
-
+ display:flex;justify-content:space-between;
+ color:var(--muted);font-size:8px;margin-bottom:7px;
 }
-
-.progress{
-
-height:6px;
-
-border-radius:20px;
-
-background:#1a2c3d;
-
-overflow:hidden;
-
-}
-
-
+.progress{height:6px;border-radius:20px;background:#1a2c3d;overflow:hidden}
 .progress>div{
-
-height:100%;
-
-width:0%;
-
-background:linear-gradient(90deg,#168eb9,var(--cyan));
-
-transition:width .2s;
-
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#168eb9,var(--cyan));
+ transition:width .2s;
 }
-
-
-.phases{
-
-margin-top:14px;
-
-}
-
-
+.phases{margin-top:14px}
 .phase{
-
-display:flex;
-
-align-items:center;
-
-gap:9px;
-
-padding:6px 0;
-
-color:var(--muted);
-
-font-size:9px;
-
+ display:flex;align-items:center;gap:9px;
+ padding:6px 0;color:var(--muted);font-size:9px;
 }
-
-
 .phase-dot{
-
-width:8px;
-
-height:8px;
-
-border:1px solid #627b92;
-
-border-radius:50%;
-
-flex:none;
-
+ width:8px;height:8px;border:1px solid #627b92;
+ border-radius:50%;flex:none;
 }
-
-
 .phase.done{color:#b4d7e6}
-
-.phase.done .phase-dot{
-
-background:var(--green);
-
-border-color:var(--green);
-
-}
-
-
-.phase.current{
-
-color:var(--cyan);
-
-font-weight:900;
-
-}
-
-
-.phase.current .phase-dot{
-
-background:var(--cyan);
-
-box-shadow:0 0 9px var(--cyan);
-
-}
-
-
+.phase.done .phase-dot{background:var(--green);border-color:var(--green)}
+.phase.current{color:var(--cyan);font-weight:900}
+.phase.current .phase-dot{background:var(--cyan);box-shadow:0 0 9px var(--cyan)}
 .lower-grid{
-
-display:grid;
-
-grid-template-columns:1.25fr 1fr;
-
-gap:14px;
-
-margin-top:14px;
-
+ display:grid;grid-template-columns:1.25fr 1fr;
+ gap:14px;margin-top:14px;
 }
-
-
-.chart-box{
-
-height:265px;
-
-padding:13px;
-
-}
-
-
-.spec-grid{
-
-display:grid;
-
-grid-template-columns:1fr 1fr;
-
-gap:8px;
-
-padding:13px;
-
-}
-
-
-.spec{
-
-padding:11px;
-
-background:#0a1826;
-
-border:1px solid var(--border);
-
-border-radius:8px;
-
-}
-
-
-.spec-label{
-
-font-size:8px;
-
-color:var(--muted);
-
-letter-spacing:.8px;
-
-}
-
-
-.spec-value{
-
-font-size:12px;
-
-font-weight:900;
-
-margin-top:7px;
-
-}
-
-
-#map{
-
-height:350px;
-
-width:100%;
-
-background:#102030;
-
-}
-
-
-.map-note{
-
-padding:10px 13px;
-
-color:var(--muted);
-
-font-size:9px;
-
-line-height:1.6;
-
-}
-
-
-.log{
-
-padding:10px 14px;
-
-max-height:210px;
-
-overflow:auto;
-
-}
-
-
+.chart-box{height:265px;padding:13px}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:13px}
+.spec{padding:11px;background:#0a1826;border:1px solid var(--border);border-radius:8px}
+.spec-label{font-size:8px;color:var(--muted);letter-spacing:.8px}
+.spec-value{font-size:12px;font-weight:900;margin-top:7px}
+#map{height:350px;width:100%;background:#102030}
+.map-note{padding:10px 13px;color:var(--muted);font-size:9px;line-height:1.6}
+.log{padding:10px 14px;max-height:210px;overflow:auto}
 .log-item{
-
-display:grid;
-
-grid-template-columns:65px 9px 1fr;
-
-gap:9px;
-
-padding:8px 0;
-
-border-bottom:1px solid #192a3a;
-
-font-size:9px;
-
+ display:grid;grid-template-columns:65px 9px 1fr;gap:9px;
+ padding:8px 0;border-bottom:1px solid #192a3a;font-size:9px;
 }
-
-
-.log-time{
-
-color:var(--muted);
-
-font-variant-numeric:tabular-nums;
-
-}
-
-
-.log-dot{
-
-width:7px;
-
-height:7px;
-
-border-radius:50%;
-
-background:var(--cyan);
-
-margin-top:2px;
-
-}
-
-
-.log-text{
-
-color:#c7d7e5;
-
-line-height:1.5;
-
-}
-
-
+.log-time{color:var(--muted);font-variant-numeric:tabular-nums}
+.log-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-top:2px}
+.log-text{color:#c7d7e5;line-height:1.5}
 .disclaimer{
-
-margin-top:14px;
-
-padding:12px 14px;
-
-border:1px solid #58482e;
-
-border-radius:9px;
-
-background:#211b12;
-
-color:#e8c28c;
-
-font-size:9px;
-
-line-height:1.7;
-
+ margin-top:14px;padding:12px 14px;border:1px solid #58482e;
+ border-radius:9px;background:#211b12;color:#e8c28c;
+ font-size:9px;line-height:1.7;
 }
-
-
 footer{
-
-display:flex;
-
-justify-content:space-between;
-
-flex-wrap:wrap;
-
-gap:10px;
-
-padding:17px 0;
-
-margin-top:20px;
-
-border-top:1px solid var(--border);
-
-color:#71869b;
-
-font-size:8px;
-
-letter-spacing:.7px;
-
+ display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+ padding:17px 0;margin-top:20px;border-top:1px solid var(--border);
+ color:#71869b;font-size:8px;letter-spacing:.7px;
 }
-
-
-.sound-toggle{
-
-display:flex;
-
-align-items:center;
-
-gap:7px;
-
-color:var(--muted);
-
-font-size:9px;
-
-padding:8px 10px;
-
-border:1px solid var(--border);
-
-border-radius:7px;
-
-background:#0a1826;
-
-}
-
-
-.sound-toggle input{
-
-accent-color:var(--cyan);
-
-}
-
-
 @media(max-width:950px){
-
-.main-grid,.lower-grid{grid-template-columns:1fr}
-
-#rocket3d{height:560px}
-
+ .main-grid,.lower-grid{grid-template-columns:1fr}
+ #rocket3d{height:560px}
 }
-
-
 @media(max-width:600px){
-
-main{padding:15px 10px}
-
-.topbar{padding:0 12px}
-
-.brand-sub,.online{display:none}
-
-.status-grid{grid-template-columns:1fr 1fr}
-
-#rocket3d{height:450px}
-
-.speed{
-
-    width:100%;
-
-    justify-content:flex-end;
-
-    margin-left:0;
-
+ main{padding:15px 10px}
+ .topbar{padding:0 12px}
+ .brand-sub,.online{display:none}
+ .status-grid{grid-template-columns:1fr 1fr}
+ #rocket3d{height:450px}
+ .speed{width:100%;justify-content:flex-end;margin-left:0}
+ .btn{padding:9px 10px}
 }
-
-.btn{padding:9px 10px}
-
-.camera-panel .btn{flex:1 1 27%}
-
-.scene-hud{top:7px;left:7px;right:7px}
-
-.hud-block{padding:7px}
-
-}
-
-
 </style>
-
 </head>
 
-
 <body>
-
-
 <header class="topbar">
-
-<div class="brand">
-
-    <div class="logo">S</div>
-
-    <div>
-
-    <div class="brand-name">SEBIT MISSION CONTROL</div>
-
-    <div class="brand-sub">SUPERSONIC RIDER 2 · INNOSPACE</div>
-
-    </div>
-
-</div>
-
-
-<div class="header-right">
-
-    <div class="online" data-i18n="online">SISTEMAS ONLINE</div>
-
-    <div class="lang">
-
-    <button id="ptBtn" class="active"
-
-     onclick="setLanguage('pt')">🇵🇹 PT</button>
-
- <button id="enBtn"
-
-  onclick="setLanguage('en')">🇬🇧 EN</button>
-
+ <div class="brand">
+  <div class="logo">S</div>
+  <div>
+   <div class="brand-name">SEBIT MISSION CONTROL</div>
+   <div class="brand-sub">SUPERSONIC RIDER 2 · INNOSPACE</div>
+  </div>
  </div>
-
-</div>
-
+ <div class="header-right">
+  <div class="online" data-i18n="online">SISTEMAS ONLINE</div>
+  <div class="lang">
+   <button id="ptBtn" class="active" onclick="setLanguage('pt')">🇵🇹 PT</button>
+   <button id="enBtn" onclick="setLanguage('en')">🇬🇧 EN</button>
+  </div>
+ </div>
 </header>
 
-
 <main>
-
-
-<div class="heading">
-
-<div>
-
- <div class="eyebrow" data-i18n="eyebrow">
-
- MISSÃO SUBORBITAL · BRASIL / COREIA DO SUL
-
- </div>
-
- <h1 data-i18n="title">
-
- SEBIT — Centro de Controlo de Missão
-
- </h1>
-
- <div class="subtitle" data-i18n="subtitle">
-
- Supersonic Rider 2 · Centro de Lançamento de Alcântara
-
- </div>
-
-</div>
-
-
-<div class="mission-id">
-
- <span data-i18n="mission">IDENTIFICAÇÃO DA MISSÃO</span>
-
- <strong>SEBIT · SR2 · 29 NOV 2026</strong>
-
- <span>14:30 · UTC−3 · ALCÂNTARA</span>
-
-</div>
-
-</div>
-
-
-<section class="status-grid">
-
-
-<div class="status-card">
-
-<div>
-
- <div class="status-label" data-i18n="status">ESTADO</div>
-
- <div class="status-value" id="status">PRONTA</div>
-
-</div>
-
-<div class="status-icon">◉</div>
-
-</div>
-
-
-<div class="status-card">
-
-<div>
-
- <div class="status-label" data-i18n="elapsed">TEMPO DECORRIDO</div>
-
- <div class="status-value" id="elapsed">T+00:00</div>
-
-</div>
-
-<div class="status-icon">◷</div>
-
-</div>
-
-
-<div class="status-card">
-
-<div>
-
- <div class="status-label" data-i18n="phase">FASE DE VOO</div>
-
- <div class="status-value" id="phase">PRÉ-LANÇAMENTO</div>
-
-</div>
-
-<div class="status-icon">⌁</div>
-
-</div>
-
-
-<div class="status-card">
-
-<div>
-
- <div class="status-label" data-i18n="vehicle">VEÍCULO</div>
-
- <div class="status-value">SEBIT · INNOSPACE</div>
-
-</div>
-
-<div class="status-icon">   </div>
-
-</div>
-
-</section>
-
-
-<div class="main-grid">
-
-
-<section class="panel">
-
-
- <div class="panel-head">
-
- <div>
-
-  <div class="panel-title" data-i18n="visual">
-
-  VISUALIZAÇÃO DO LANÇAMENTO
-
+ <div class="heading">
+  <div>
+   <div class="eyebrow" data-i18n="eyebrow">MISSÃO SUBORBITAL · BRASIL / COREIA DO SUL</div>
+   <h1 data-i18n="title">SEBIT — Centro de Controlo de Missão</h1>
+   <div class="subtitle" data-i18n="subtitle">Supersonic Rider 2 · Centro de Lançamento de Alcântara</div>
   </div>
-
-  <div class="panel-sub" data-i18n="visualSub">
-
-  Câmara 3D livre · Seguimento de voo
-
+  <div class="mission-id">
+   <span data-i18n="mission">IDENTIFICAÇÃO DA MISSÃO</span>
+   <strong>SEBIT · SR2 · 29 NOV 2026</strong>
   </div>
-
  </div>
 
- <div class="tag">3D FLIGHT VIEW</div>
-
- </div>
-
-
- <div id="rocket3d">
-
-
- <div class="scene-hud">
-
-  <div class="hud-block">
-
-  <div class="hud-label">ALTITUDE</div>
-
-  <div class="hud-value" id="hudAltitude">0.00 KM</div>
-
+ <section class="status-grid">
+  <div class="status-card">
+   <div><div class="status-label" data-i18n="status">ESTADO</div><div class="status-value" id="status">PRONTA</div></div>
+   <div class="status-icon">◉</div>
   </div>
-
-
-  <div class="hud-block hud-right">
-
-  <div class="hud-label">FLIGHT TIME</div>
-
-  <div class="hud-value" id="hudTime">T+00:00</div>
-
+  <div class="status-card">
+   <div><div class="status-label" data-i18n="elapsed">TEMPO DECORRIDO</div><div class="status-value" id="elapsed">T+00:00</div></div>
+   <div class="status-icon">◷</div>
   </div>
-
- </div>
-
-<div class="scene-crosshair"></div>
-
-
-</div>
-
-
-<div class="scene-foot">
-
-<span data-i18n="modelNote">MODELO 3D ILUSTRATIVO</span>
-
-<span id="sceneAlt">ALT 0.00 KM</span>
-
-</div>
-
-
-<div class="controls">
-
-
-<button class="btn primary" id="startBtn"
-
- onclick="startMission()">
-
- ▶ <span data-i18n="start">INICIAR LANÇAMENTO</span>
-
-</button>
-
-
-<button class="btn" id="pauseBtn"
-
- onclick="togglePause()" disabled>
-
- Ⅱ <span data-i18n="pause">PAUSAR</span>
-
-</button>
-
-
-<button class="btn danger" onclick="resetMission()">
-
- ↻ <span data-i18n="reset">REINICIAR</span>
-
-</button>
-
-
-<div class="speed">
-
- <span data-i18n="speed">VELOCIDADE</span>
-
- <select id="speedSelect"
-
- onchange="simSpeed=Number(this.value)">
-
- <option value="1">1×</option>
-
- <option value="2">2×</option>
-
- <option value="5">5×</option>
-
- <option value="10">10×</option>
-
-</select>
-
-</div>
-
-
-<label class="sound-toggle">
-
-<input type="checkbox" id="soundEnabled" checked>
-
-<span data-i18n="sound">SOM ATIVO</span>
-
-</label>
-
-
-<div class="camera-panel">
-
-
-<div class="camera-title" data-i18n="camera">
-
- CONTROLO DA CÂMARA
-
-</div>
-
-
-<button class="btn" onclick="setCameraView('front')"
-
- data-i18n="front">FRENTE</button>
-
-
-<button class="btn" onclick="setCameraView('left')"
-
- data-i18n="left">LADO</button>
-
-
-<button class="btn" onclick="setCameraView('top')"
-
- data-i18n="top">CIMA</button>
-
-
-<button class="btn" onclick="setCameraView('bottom')"
-
- data-i18n="bottom">BAIXO</button>
-
-
-<button class="btn" onclick="setCameraView('rear')"
-
- data-i18n="rear">TRÁS</button>
-
- <button class="btn" onclick="setCameraView('reset')"
-
-  data-i18n="cameraReset">REPOR</button>
-
-
- <div class="camera-help" data-i18n="cameraHelp">
-
-  SETAS: RODAR A CÂMARA · + / −: ZOOM ·
-
-  ARRASTAR COM O RATO: ORBITAR · RODA DO RATO: ZOOM
-
- </div>
-
-
- </div>
-
-
-</div>
-
-
-</section>
-
-
-<section class="panel">
-
-
-<div class="panel-head">
-
- <div>
-
- <div class="panel-title" data-i18n="telemetry">TELEMETRIA</div>
-
- <div class="panel-sub" data-i18n="telemetrySub">
-
-  Valores produzidos pela simulação
-
- </div>
-
- </div>
-
- <div class="tag">SIMULATED DATA</div>
-
-</div>
-
-
-<div class="body-pad">
-
-
- <div class="telemetry">
-
-<div class="metric">
-
-<div class="metric-label" data-i18n="altitude">ALTITUDE</div>
-
-<div class="metric-value cyan" id="altitude">
-
- 0.00 <span class="unit">km</span>
-
-</div>
-
-<div class="metric-note" data-i18n="altNote">
-
- ACIMA DO NÍVEL DO MAR
-
-</div>
-
-</div>
-
-
-<div class="metric">
-
-<div class="metric-label" data-i18n="velocity">VELOCIDADE</div>
-
-<div class="metric-value" id="velocity">
-
- 0 <span class="unit">m/s</span>
-
-</div>
-
-<div class="metric-note" id="velocityDirection">—</div>
-
-</div>
-
-
-<div class="metric">
-
-<div class="metric-label" data-i18n="mach">NÚMERO DE MACH</div>
-
-<div class="metric-value" id="mach">0.00</div>
-
-<div class="metric-note">MACH</div>
-
-</div>
-
-
-<div class="metric">
-
-<div class="metric-label" data-i18n="accel">ACELERAÇÃO</div>
-
-<div class="metric-value" id="accel">
-
- 0.00 <span class="unit">g</span>
-
-</div>
-
-<div class="metric-note" data-i18n="accelNote">
-
- ESTIMATIVA ILUSTRATIVA
-
-</div>
-
-</div>
-
-
-<div class="metric">
-
-<div class="metric-label" data-i18n="temperature">
-
- TEMPERATURA
-
-</div>
-
-<div class="metric-value" id="temperature">
-
- 27 <span class="unit">°C</span>
-
-</div>
-
-<div class="metric-note" data-i18n="atmosphere">
-
- MODELO ATMOSFÉRICO
-
-</div>
-
-</div>
-
-
-<div class="metric">
-
-<div class="metric-label" data-i18n="q">
-
- PRESSÃO DINÂMICA
-
-</div>
-
-<div class="metric-value" id="q">
-
- 0.00 <span class="unit">kPa</span>
-
-</div>
-
-<div class="metric-note" data-i18n="qNote">
-
- ESTIMATIVA TEÓRICA
-
-</div>
-
-</div>
-
-
-<div class="metric">
-
-<div class="metric-label" data-i18n="downrange">
-
- DISTÂNCIA HORIZONTAL
-
-</div>
-
- <div class="metric-value cyan" id="downrange">
-
- 0.00 <span class="unit">km</span>
-
- </div>
-
- <div class="metric-note" data-i18n="fromLaunch">
-
- DESDE O LANÇAMENTO
-
- </div>
-
-</div>
-
-
-<div class="metric">
-
- <div class="metric-label" data-i18n="parachute">
-
- PARAQUEDAS
-
- </div>
-
- <div class="metric-value amber" id="parachuteState">
-
- FECHADO
-
- </div>
-
- <div class="metric-note" data-i18n="parachuteNote">
-
- SISTEMA DE RECUPERAÇÃO
-
- </div>
-
-</div>
-
-
-</div>
-
-
-<div class="progress-area">
-
-<div class="row-between">
-
- <span data-i18n="progress">PROGRESSO DA SIMULAÇÃO</span>
-
- <strong id="progressText">0%</strong>
-
-</div>
-
-<div class="progress">
-
- <div id="progressBar"></div>
-
-</div>
-
-</div>
-
-<div class="phases" id="phaseList">
-
-
-<div class="phase current">
-
- <span class="phase-dot"></span>
-
- <span data-i18n="p0">Preparação</span>
-
-</div>
-
-
-<div class="phase">
-
- <span class="phase-dot"></span>
-
- <span data-i18n="p1">Ignição e descolagem</span>
-
-</div>
-
-
-<div class="phase">
-
- <span class="phase-dot"></span>
-
- <span data-i18n="p2">Subida propulsada</span>
-
-</div>
-
-
-<div class="phase">
-
- <span class="phase-dot"></span>
-
- <span data-i18n="p3">Grande altitude</span>
-
-</div>
-
-
-<div class="phase">
-
- <span class="phase-dot"></span>
-
- <span data-i18n="p4">Fase suborbital</span>
-
-</div>
-
-
-<div class="phase">
-
- <span class="phase-dot"></span>
-
- <span data-i18n="p5">Descida</span>
-
+  <div class="status-card">
+   <div><div class="status-label" data-i18n="phase">FASE DE VOO</div><div class="status-value" id="phase">PRÉ-LANÇAMENTO</div></div>
+   <div class="status-icon">⌁</div>
   </div>
-
-
-  <div class="phase">
-
-  <span class="phase-dot"></span>
-
-  <span data-i18n="p6">Abertura do paraquedas</span>
-
+  <div class="status-card">
+   <div><div class="status-label" data-i18n="vehicle">VEÍCULO</div><div class="status-value">SEBIT · INNOSPACE</div></div>
+   <div class="status-icon">🚀</div>
   </div>
+ </section>
 
+ <div class="main-grid">
+  <section class="panel">
+   <div class="panel-head">
+    <div>
+     <div class="panel-title" data-i18n="visual">VISUALIZAÇÃO DO LANÇAMENTO</div>
+     <div class="panel-sub" data-i18n="visualSub">Vista da plataforma · Seguimento vertical de voo</div>
+    </div>
+    <div class="tag">3D FLIGHT VIEW</div>
+   </div>
+   <div id="rocket3d"></div>
+   <div class="scene-foot">
+    <span data-i18n="modelNote">MODELO 3D ILUSTRATIVO</span>
+    <span id="sceneAlt">ALT 0.00 KM</span>
+   </div>
+   <div class="controls">
+    <button class="btn primary" id="startBtn" onclick="startMission()">▶ <span data-i18n="start">INICIAR LANÇAMENTO</span></button>
+    <button class="btn" id="pauseBtn" onclick="togglePause()" disabled>Ⅱ <span data-i18n="pause">PAUSAR</span></button>
+    <button class="btn danger" onclick="resetMission()">↻ <span data-i18n="reset">REINICIAR</span></button>
+    <div class="speed">
+     <span data-i18n="speed">VELOCIDADE</span>
+     <select id="speedSelect" onchange="simSpeed=Number(this.value)">
+      <option value="1">1×</option>
+      <option value="2">2×</option>
+      <option value="5">5×</option>
+      <option value="10">10×</option>
+     </select>
+    </div>
+   </div>
+  </section>
 
-  <div class="phase">
+  <section class="panel">
+   <div class="panel-head">
+    <div>
+     <div class="panel-title" data-i18n="telemetry">TELEMETRIA</div>
+     <div class="panel-sub" data-i18n="telemetrySub">Valores produzidos pela simulação</div>
+    </div>
+    <div class="tag">SIMULATED DATA</div>
+   </div>
+   <div class="body-pad">
+    <div class="telemetry">
+     <div class="metric">
+      <div class="metric-label" data-i18n="altitude">ALTITUDE</div>
+      <div class="metric-value cyan" id="altitude">0.00 <span class="unit">km</span></div>
+      <div class="metric-note" data-i18n="altNote">ACIMA DO NÍVEL DO MAR</div>
+     </div>
+     <div class="metric">
+      <div class="metric-label" data-i18n="velocity">VELOCIDADE</div>
+      <div class="metric-value" id="velocity">0 <span class="unit">m/s</span></div>
+      <div class="metric-note" id="velocityDirection">—</div>
+     </div>
+     <div class="metric">
+      <div class="metric-label" data-i18n="mach">NÚMERO DE MACH</div>
+      <div class="metric-value" id="mach">0.00</div>
+      <div class="metric-note">MACH</div>
+     </div>
+     <div class="metric">
+      <div class="metric-label" data-i18n="accel">ACELERAÇÃO</div>
+      <div class="metric-value" id="accel">0.00 <span class="unit">g</span></div>
+      <div class="metric-note" data-i18n="accelNote">ESTIMATIVA ILUSTRATIVA</div>
+     </div>
+     <div class="metric">
+      <div class="metric-label" data-i18n="temperature">TEMPERATURA</div>
+      <div class="metric-value" id="temperature">27 <span class="unit">°C</span></div>
+      <div class="metric-note" data-i18n="atmosphere">MODELO ATMOSFÉRICO</div>
+     </div>
+     <div class="metric">
+      <div class="metric-label" data-i18n="q">PRESSÃO DINÂMICA</div>
+      <div class="metric-value" id="q">0.00 <span class="unit">kPa</span></div>
+      <div class="metric-note" data-i18n="qNote">ESTIMATIVA TEÓRICA</div>
+     </div>
+    </div>
 
-  <span class="phase-dot"></span>
+    <div class="progress-area">
+     <div class="row-between">
+      <span data-i18n="progress">PROGRESSO DA SIMULAÇÃO</span>
+      <strong id="progressText">0%</strong>
+     </div>
+     <div class="progress"><div id="progressBar"></div></div>
+    </div>
 
-  <span data-i18n="p7">Aterragem</span>
+    <div class="phases" id="phaseList">
+     <div class="phase current"><span class="phase-dot"></span><span data-i18n="p0">Preparação</span></div>
+     <div class="phase"><span class="phase-dot"></span><span data-i18n="p1">Ignição e descolagem</span></div>
+     <div class="phase"><span class="phase-dot"></span><span data-i18n="p2">Subida propulsada</span></div>
+     <div class="phase"><span class="phase-dot"></span><span data-i18n="p3">Subida de grande altitude</span></div>
+     <div class="phase"><span class="phase-dot"></span><span data-i18n="p4">Fase suborbital</span></div>
+     <div class="phase"><span class="phase-dot"></span><span data-i18n="p5">Fim da simulação</span></div>
+    </div>
+   </div>
+  </section>
+ </div>
 
+ <div class="lower-grid">
+  <section class="panel">
+   <div class="panel-head">
+    <div>
+     <div class="panel-title" data-i18n="charts">GRÁFICOS DE TELEMETRIA</div>
+     <div class="panel-sub" data-i18n="chartsSub">Evolução calculada durante a simulação</div>
+    </div>
+    <div class="tag">LIVE PLOT</div>
+   </div>
+   <div class="chart-box"><canvas id="telemetryChart"></canvas></div>
+  </section>
+
+  <section class="panel">
+   <div class="panel-head">
+    <div>
+     <div class="panel-title" data-i18n="specs">ESPECIFICAÇÕES DO SEBIT</div>
+     <div class="panel-sub" data-i18n="specsSub">Dados públicos de referência</div>
+    </div>
+    <div class="tag">INNOSPACE</div>
+   </div>
+   <div class="spec-grid">
+    <div class="spec"><div class="spec-label" data-i18n="length">COMPRIMENTO</div><div class="spec-value">8,7 m</div></div>
+    <div class="spec"><div class="spec-label" data-i18n="diameter">DIÂMETRO</div><div class="spec-value">0,7 m</div></div>
+    <div class="spec"><div class="spec-label" data-i18n="stages">ESTÁGIOS</div><div class="spec-value" data-i18n="single">1 · ÚNICO</div></div>
+    <div class="spec"><div class="spec-label" data-i18n="engine">MOTOR</div><div class="spec-value" data-i18n="hybrid">HÍBRIDO</div></div>
+    <div class="spec"><div class="spec-label" data-i18n="thrust">CLASSE DE EMPUXO</div><div class="spec-value">4 tf</div></div>
+    <div class="spec"><div class="spec-label" data-i18n="missionType">TIPO DE MISSÃO</div><div class="spec-value" data-i18n="suborbital">SUBORBITAL</div></div>
+   </div>
+  </section>
+ </div>
+
+ <section class="panel" style="margin-top:14px">
+  <div class="panel-head">
+   <div>
+    <div class="panel-title" data-i18n="mapTitle">LOCALIZAÇÃO DO LANÇAMENTO</div>
+    <div class="panel-sub">Centro de Lançamento de Alcântara · Maranhão · Brasil</div>
+   </div>
+   <div class="tag">MAP VIEW</div>
   </div>
-
-
-  <div class="phase">
-
-  <span class="phase-dot"></span>
-
-  <span data-i18n="p8">Fim da simulação</span>
-
+  <div id="map"></div>
+  <div class="map-note" data-i18n="mapNote">
+   Localização geral do Centro de Lançamento de Alcântara. O marcador não representa a posição exata da plataforma.
   </div>
-
-
- </div>
-
-
- </div>
-
-</section>
-
-</div>
-
-
-<div class="lower-grid">
-
-
-<section class="panel">
-
- <div class="panel-head">
-
- <div>
-
-  <div class="panel-title" data-i18n="charts">
-
-  GRÁFICOS DE TELEMETRIA
-
- </div>
-
- <div class="panel-sub" data-i18n="chartsSub">
-
-  Evolução calculada durante a simulação
-
- </div>
-
- </div>
-
- <div class="tag">LIVE PLOT</div>
-
-</div>
-
-<div class="chart-box">
-
- <canvas id="telemetryChart"></canvas>
-
-</div>
-
-</section>
-
-
-<section class="panel">
-
-<div class="panel-head">
-
- <div>
-
- <div class="panel-title" data-i18n="specs">
-
-  PARÂMETROS DO MODELO
-
- </div>
-
- <div class="panel-sub" data-i18n="specsSub">
-
-  Referências visuais e parâmetros ilustrativos
-
- </div>
-
- </div>
-
- <div class="tag">MODEL DATA</div>
-
-</div>
-
-
-<div class="spec-grid">
-
- <div class="spec">
-
- <div class="spec-label" data-i18n="vehicleModel">
-
-  MODELO VISUAL
-
- </div>
-
- <div class="spec-value">SR2 / SEBIT</div>
-
-</div>
-
-
-<div class="spec">
-
-<div class="spec-label" data-i18n="bodyFinish">
-
- ACABAMENTO
-
-</div>
-
-<div class="spec-value" data-i18n="blackFinish">
-
- PRETO METÁLICO
-
-</div>
-
-</div>
-
-
-<div class="spec">
-
-<div class="spec-label" data-i18n="stages">
-
- ESTÁGIOS
-
-</div>
-
-<div class="spec-value" data-i18n="single">
-
- 1 · MODELO VISUAL
-
-</div>
-
-</div>
-
-
-<div class="spec">
-
-<div class="spec-label" data-i18n="engine">
-
- PROPULSÃO
-
-</div>
-
-<div class="spec-value" data-i18n="illustrative">
-
- ILUSTRATIVA
-
-</div>
-
-</div>
-
-
-<div class="spec">
-
-<div class="spec-label" data-i18n="peakAltitude">
-
-  ALTITUDE MÁXIMA DO MODELO
-
+ </section>
+
+ <section class="panel" style="margin-top:14px">
+  <div class="panel-head">
+   <div>
+    <div class="panel-title" data-i18n="log">REGISTO DE EVENTOS</div>
+    <div class="panel-sub" data-i18n="logSub">Eventos gerados pela simulação</div>
+   </div>
+   <div class="tag">EVENT LOG</div>
   </div>
+  <div class="log" id="eventLog"></div>
+ </section>
 
-  <div class="spec-value">105 km</div>
-
+ <div class="disclaimer" data-i18n="disclaimer">
+  AVISO: esta é uma simulação visual educativa, sem ligação aos sistemas da INNOSPACE, AEB ou Força Aérea Brasileira. A trajetória, a altitude, a velocidade e os restantes valores são ilustrativos, não são telemetria oficial nem previsão operacional do voo.
  </div>
-
-
- <div class="spec">
-
-  <div class="spec-label" data-i18n="landingDistance">
-
-  DISTÂNCIA DE ATERRAGEM
-
-  </div>
-
-  <div class="spec-value">4.0 km</div>
-
- </div>
-
-
- <div class="spec">
-
-  <div class="spec-label" data-i18n="launchTime">
-
-  HORA DE REFERÊNCIA
-
-  </div>
-
-  <div class="spec-value">14:30 · UTC−3</div>
-
- </div>
-
-
- <div class="spec">
-
-  <div class="spec-label" data-i18n="launchDate">
-
-  DATA DE REFERÊNCIA
-
-  </div>
-
-  <div class="spec-value">29 NOV 2026</div>
-
- </div>
-
- </div>
-
-</section>
-
-</div>
-
-
-<section class="panel" style="margin-top:14px">
-
-<div class="panel-head">
-
- <div>
-
- <div class="panel-title" data-i18n="mapTitle">
-
-  ROTA DE LANÇAMENTO E ATERRAGEM
-
- </div>
-
- <div class="panel-sub" data-i18n="mapSub">
-
-  Alcântara, Maranhão · Destino simulado a aproximadamente 160 km
-
- </div>
-
- </div>
-
- <div class="tag">FLIGHT MAP</div>
-
-</div>
-
-<div id="map"></div>
-
-<div class="map-note" data-i18n="mapNote">
-
- O ponto de lançamento representa uma localização geral da região de
-
- Alcântara. O local de aterragem é um destino simulado, aproximadamente
-
- 4 km a leste, e não corresponde a uma zona de recuperação autorizada.
-
-</div>
-
-</section>
-
-
-<section class="panel" style="margin-top:14px">
-
-<div class="panel-head">
-
- <div>
-
- <div class="panel-title" data-i18n="log">
-
-  REGISTO DE EVENTOS
-
- </div>
-
- <div class="panel-sub" data-i18n="logSub">
-
-  Eventos gerados pela simulação
-
- </div>
-
- </div>
-
- <div class="tag">EVENT LOG</div>
-
-</div>
-
-<div class="log" id="eventLog"></div>
-
-</section>
-
-
-<div class="disclaimer" data-i18n="disclaimer">
-
-AVISO: simulação visual educativa, sem ligação aos sistemas da
-
-INNOSPACE, AEB ou Força Aérea Brasileira. A trajetória, altitude,
-
-velocidade, condições atmosféricas e recuperação são valores
-
-ilustrativos. Não representam telemetria oficial, previsão operacional
-
-ou instruções para lançamento real.
-
-</div>
 
  <footer>
-
-<span>SEBIT MISSION CONTROL · EDUCATIONAL SIMULATOR</span>
-
-<span>SUPERSONIC RIDER 2 · VISUAL MODEL</span>
-
-<span id="clock">--:--:--</span>
-
-</footer>
-
-
+  <span>SEBIT MISSION CONTROL · EDUCATIONAL SIMULATOR</span>
+  <span>SUPERSONIC RIDER 2 · INNOSPACE</span>
+  <span id="clock">--:--:--</span>
+ </footer>
 </main>
-
 
 <script>
 
-"use strict";
-
-
 /* ==========================================================
-
- SEBIT MISSION CONTROL
-
- Parte 2: idioma, estado, voo, áudio, câmara e telemetria.
-
- A Parte 3 acrescenta o mundo 3D e termina o ficheiro.
-
- ========================================================== */
-
+   SEBIT MISSION CONTROL
+   3D launch scene + smoke + flame + clouds + telemetry
+   Educational simulation. Not official flight telemetry.
+   ========================================================== */
 
 const $ = id => document.getElementById(id);
 
-
 const TEXT = {
-
-pt:{
-
-online:"SISTEMAS ONLINE",
-
-eyebrow:"MISSÃO SUBORBITAL · BRASIL / COREIA DO SUL",
-
-title:"SEBIT — Centro de Controlo de Missão",
-
-subtitle:"Supersonic Rider 2 · Centro de Lançamento de Alcântara",
-
-mission:"IDENTIFICAÇÃO DA MISSÃO",
-
-status:"ESTADO",
-
-elapsed:"TEMPO DECORRIDO",
-
-phase:"FASE DE VOO",
-
-vehicle:"VEÍCULO",
-
-visual:"VISUALIZAÇÃO DO LANÇAMENTO",
-
-visualSub:"Câmara 3D livre · Seguimento de voo",
-
-modelNote:"MODELO 3D ILUSTRATIVO",
-
-start:"INICIAR LANÇAMENTO",
-
-pause:"PAUSAR",
-
-resume:"CONTINUAR",
-
-reset:"REINICIAR",
-
-speed:"VELOCIDADE",
-
-sound:"SOM ATIVO",
-
-camera:"CONTROLO DA CÂMARA",
-
-front:"FRENTE",
-
-left:"LADO",
-
-top:"CIMA",
-
-bottom:"BAIXO",
-
-rear:"TRÁS",
-
-cameraReset:"REPOR",
-
- cameraHelp:"SETAS: RODAR A CÂMARA · + / −: ZOOM · ARRASTAR COM O RATO: ORBITAR · RODA DO RATO: ZOOM",
-
-telemetry:"TELEMETRIA",
-
-telemetrySub:"Valores produzidos pela simulação",
-
-altitude:"ALTITUDE",
-
-velocity:"VELOCIDADE",
-
-mach:"NÚMERO DE MACH",
-
-accel:"ACELERAÇÃO",
-
-temperature:"TEMPERATURA",
-
-q:"PRESSÃO DINÂMICA",
-
-altNote:"ACIMA DO NÍVEL DO MAR",
-
-accelNote:"ESTIMATIVA ILUSTRATIVA",
-
-atmosphere:"MODELO ATMOSFÉRICO",
-
-qNote:"ESTIMATIVA TEÓRICA",
-
-downrange:"DISTÂNCIA HORIZONTAL",
-
-fromLaunch:"DESDE O LANÇAMENTO",
-
-parachute:"PARAQUEDAS",
-
-parachuteNote:"SISTEMA DE RECUPERAÇÃO",
-
-progress:"PROGRESSO DA SIMULAÇÃO",
-
-p0:"Preparação",
-
-p1:"Ignição e descolagem",
-
-p2:"Subida propulsada",
-
-p3:"Grande altitude",
-
-p4:"Fase suborbital",
-
-p5:"Descida",
-
-p6:"Abertura do paraquedas",
-
-p7:"Aterragem",
-
-p8:"Fim da simulação",
-
-charts:"GRÁFICOS DE TELEMETRIA",
-
-chartsSub:"Evolução calculada durante a simulação",
-
-specs:"PARÂMETROS DO MODELO",
-
-specsSub:"Referências visuais e parâmetros ilustrativos",
-
-vehicleModel:"MODELO VISUAL",
-
-bodyFinish:"ACABAMENTO",
-
-blackFinish:"PRETO METÁLICO",
-
-stages:"ESTÁGIOS",
-
-single:"1 · MODELO VISUAL",
-
- engine:"PROPULSÃO",
-
- illustrative:"ILUSTRATIVA",
-
- peakAltitude:"ALTITUDE MÁXIMA DO MODELO",
-
- landingDistance:"DISTÂNCIA DE ATERRAGEM",
-
- launchTime:"HORA DE REFERÊNCIA",
-
- launchDate:"DATA DE REFERÊNCIA",
-
- mapTitle:"ROTA DE LANÇAMENTO E ATERRAGEM",
-
- mapSub:"Alcântara, Maranhão · Destino simulado a aproximadamente 160 km",
-
- mapNote:"O ponto de lançamento representa uma localização geral da região de Alcântara. O local de aterragem é um destino simulado, aproximadamente 160 km ao longo da trajetória, e não corresponde a uma zona de recuperação autorizada.",
-
- log:"REGISTO DE EVENTOS",
-
- logSub:"Eventos gerados pela simulação",
-
- disclaimer:"AVISO: simulação visual educativa, sem ligação aos sistemas da INNOSPACE, AEB ou Força Aérea Brasileira. A trajetória, altitude, velocidade, condições atmosféricas e recuperação são valores ilustrativos. Não representam telemetria oficial, previsão operacional ou instruções para lançamento real.",
-
- ready:"PRONTA",
-
- running:"EM SIMULAÇÃO",
-
- paused:"EM PAUSA",
-
- complete:"SIMULAÇÃO TERMINADA",
-
- phase0:"PRÉ-LANÇAMENTO",
-
- phase1:"IGNIÇÃO",
-
- phase2:"SUBIDA PROPULSADA",
-
- phase3:"GRANDE ALTITUDE",
-
- phase4:"FASE SUBORBITAL",
-
- phase5:"DESCIDA",
-
- phase6:"PARAQUEDAS",
-
- phase7:"ATERRAGEM",
-
- phase8:"MISSÃO CONCLUÍDA",
-
- parachuteClosed:"FECHADO",
-
- parachuteOpening:"A ABRIR",
-
- parachuteOpen:"ABERTO",
-
-eventReady:"Sistemas visuais iniciados. À espera do lançamento.",
-
-eventStart:"Sequência de lançamento iniciada.",
-
-eventCountdown:"Contagem decrescente iniciada.",
-
-eventIgnition:"Ignição dos motores simulada.",
-
-eventLiftoff:"Descolagem vertical simulada.",
-
-eventClouds:"O veículo atravessou a camada de nuvens na simulação.",
-
-eventHigh:"O veículo atingiu a região de grande altitude simulada.",
-
-eventSpace:"O céu escureceu. As constelações aparecem no ambiente 3D.",
-
-eventApogee:"Altitude máxima simulada atingida.",
-
-eventDescent:"Início da descida simulada.",
-
-eventChute:"Sequência de abertura do paraquedas iniciada.",
-
-eventLanded:"O veículo chegou ao local de aterragem simulado.",
-
-eventPause:"Simulação em pausa.",
-
-eventResume:"Simulação retomada.",
-
-eventReset:"Simulação reiniciada.",
-
-directionUp:"SUBIDA",
-
-directionDown:"DESCIDA",
-
-altitudeChart:"Altitude (km)",
-
-speedChart:"Velocidade (m/s)",
-
-mapLaunch:"Local de lançamento (referência)",
-
-mapLanding:"Aterragem simulada · cerca de 160 km",
-
-mapRoute:"Percurso visual simulado",
-
-google:"ABRIR NO GOOGLE MAPS",
-
-skyGround:"SUPERFÍCIE · ALCÂNTARA",
-
-skyClouds:"CAMADA DE NUVENS",
-
-skyUpper:"ALTA ATMOSFERA",
-
-skySpace:"ESPAÇO · CONSTELAÇÕES"
-
-},
-
-en:{
-
-online:"SYSTEMS ONLINE",
-
-eyebrow:"SUBORBITAL MISSION · BRAZIL / SOUTH KOREA",
-
-title:"SEBIT — Mission Control",
-
-subtitle:"Supersonic Rider 2 · Alcântara Launch Center",
-
-mission:"MISSION IDENTIFICATION",
-
-status:"STATUS",
-
-elapsed:"ELAPSED TIME",
-
-phase:"FLIGHT PHASE",
-
-vehicle:"VEHICLE",
-
-visual:"LAUNCH VISUALIZATION",
-
-visualSub:"Free 3D camera · Flight tracking",
-
-modelNote:"ILLUSTRATIVE 3D MODEL",
-
-start:"START LAUNCH",
-
-pause:"PAUSE",
-
-resume:"RESUME",
-
-reset:"RESET",
-
-speed:"SPEED",
-
-sound:"SOUND ON",
-
-camera:"CAMERA CONTROLS",
-
-front:"FRONT",
-
-left:"SIDE",
-
-top:"TOP",
-
-bottom:"BOTTOM",
-
-rear:"REAR",
-
-cameraReset:"RESET",
-
- cameraHelp:"ARROWS: ROTATE CAMERA · + / −: ZOOM · DRAG MOUSE: ORBIT · MOUSE WHEEL: ZOOM",
-
-telemetry:"TELEMETRY",
-
-telemetrySub:"Values generated by the simulation",
-
-altitude:"ALTITUDE",
-
-velocity:"VELOCITY",
-
-mach:"MACH NUMBER",
-
-accel:"ACCELERATION",
-
-temperature:"TEMPERATURE",
-
-q:"DYNAMIC PRESSURE",
-
-altNote:"ABOVE SEA LEVEL",
-
-accelNote:"ILLUSTRATIVE ESTIMATE",
-
-atmosphere:"ATMOSPHERIC MODEL",
-
-qNote:"THEORETICAL ESTIMATE",
-
-downrange:"HORIZONTAL DISTANCE",
-
-fromLaunch:"FROM LAUNCH SITE",
-
-parachute:"PARACHUTE",
-
-parachuteNote:"RECOVERY SYSTEM",
-
-progress:"SIMULATION PROGRESS",
-
-p0:"Preparation",
-
-p1:"Ignition and liftoff",
-
-p2:"Powered ascent",
-
-p3:"High altitude",
-
-p4:"Suborbital phase",
-
-p5:"Descent",
-
-p6:"Parachute deployment",
-
-p7:"Landing",
-
-p8:"Simulation complete",
-
-charts:"TELEMETRY CHARTS",
-
-chartsSub:"Calculated evolution during simulation",
-
-specs:"MODEL PARAMETERS",
-
-specsSub:"Visual references and illustrative parameters",
-
-vehicleModel:"VISUAL MODEL",
-
-bodyFinish:"FINISH",
-
-blackFinish:"METALLIC BLACK",
-
-stages:"STAGES",
-
-single:"1 · VISUAL MODEL",
-
-engine:"PROPULSION",
-
-illustrative:"ILLUSTRATIVE",
-
- peakAltitude:"MODEL MAXIMUM ALTITUDE",
-
- landingDistance:"LANDING DISTANCE",
-
- launchTime:"REFERENCE TIME",
-
- launchDate:"REFERENCE DATE",
-
- mapTitle:"LAUNCH AND LANDING ROUTE",
-
- mapSub:"Alcântara, Maranhão · Simulated destination approximately 160 km away",
-
- mapNote:"The launch marker represents a general location in the Alcântara region. The landing point is a simulated destination approximately 160 km along the flight path and is not an authorized recovery zone.",
-
- log:"EVENT LOG",
-
- logSub:"Events generated by the simulation",
-
- disclaimer:"NOTICE: educational visual simulation, not connected to INNOSPACE, the Brazilian Space Agency or the Brazilian Air Force. Trajectory, altitude, speed, atmospheric conditions and recovery are illustrative values. They are not official telemetry, operational predictions or instructions for a real launch.",
-
- ready:"READY",
-
- running:"SIMULATING",
-
- paused:"PAUSED",
-
- complete:"SIMULATION COMPLETE",
-
- phase0:"PRE-LAUNCH",
-
- phase1:"IGNITION",
-
- phase2:"POWERED ASCENT",
-
- phase3:"HIGH ALTITUDE",
-
- phase4:"SUBORBITAL PHASE",
-
- phase5:"DESCENT",
-
- phase6:"PARACHUTE",
-
- phase7:"LANDING",
-
- phase8:"MISSION COMPLETE",
-
- parachuteClosed:"STOWED",
-
- parachuteOpening:"DEPLOYING",
-
- parachuteOpen:"OPEN",
-
- eventReady:"Visual systems initialized. Waiting for launch.",
-
- eventStart:"Launch sequence started.",
-
- eventCountdown:"Countdown started.",
-
- eventIgnition:"Simulated engine ignition.",
-
- eventLiftoff:"Simulated vertical liftoff.",
-
- eventClouds:"Vehicle passed through the cloud layer in the simulation.",
-
- eventHigh:"Vehicle reached the simulated high-altitude region.",
-
- eventSpace:"The sky darkened. Constellations appeared in the 3D environment.",
-
- eventApogee:"Simulated maximum altitude reached.",
-
- eventDescent:"Simulated descent started.",
-
- eventChute:"Parachute deployment sequence started.",
-
- eventLanded:"Vehicle reached the simulated landing location.",
-
- eventPause:"Simulation paused.",
-
- eventResume:"Simulation resumed.",
-
- eventReset:"Simulation reset.",
-
- directionUp:"ASCENT",
-
- directionDown:"DESCENT",
-
- altitudeChart:"Altitude (km)",
-
- speedChart:"Speed (m/s)",
-
- mapLaunch:"Launch site (reference)",
-
- mapLanding:"Simulated landing · about 160 km",
-
- mapRoute:"Simulated visual route",
-
- google:"OPEN IN GOOGLE MAPS",
-
- skyGround:"GROUND · ALCÂNTARA",
-
- skyClouds:"CLOUD LAYER",
-
- skyUpper:"UPPER ATMOSPHERE",
-
- skySpace:"SPACE · CONSTELLATIONS"
-
-}
-
+ pt:{
+  online:"SISTEMAS ONLINE",
+  eyebrow:"MISSÃO SUBORBITAL · BRASIL / COREIA DO SUL",
+  title:"SEBIT — Centro de Controlo de Missão",
+  subtitle:"Supersonic Rider 2 · Centro de Lançamento de Alcântara",
+  mission:"IDENTIFICAÇÃO DA MISSÃO",
+  status:"ESTADO",elapsed:"TEMPO DECORRIDO",phase:"FASE DE VOO",
+  vehicle:"VEÍCULO",visual:"VISUALIZAÇÃO DO LANÇAMENTO",
+  visualSub:"Vista da plataforma · Seguimento vertical de voo",
+  modelNote:"MODELO 3D ILUSTRATIVO",
+  start:"INICIAR LANÇAMENTO",pause:"PAUSAR",resume:"CONTINUAR",
+  reset:"REINICIAR",speed:"VELOCIDADE",
+  telemetry:"TELEMETRIA",telemetrySub:"Valores produzidos pela simulação",
+  altitude:"ALTITUDE",velocity:"VELOCIDADE",mach:"NÚMERO DE MACH",
+  accel:"ACELERAÇÃO",temperature:"TEMPERATURA",
+  q:"PRESSÃO DINÂMICA",altNote:"ACIMA DO NÍVEL DO MAR",
+  accelNote:"ESTIMATIVA ILUSTRATIVA",atmosphere:"MODELO ATMOSFÉRICO",
+  qNote:"ESTIMATIVA TEÓRICA",progress:"PROGRESSO DA SIMULAÇÃO",
+  p0:"Preparação",p1:"Ignição e descolagem",
+  p2:"Subida propulsada",p3:"Subida de grande altitude",
+  p4:"Fase suborbital",p5:"Fim da simulação",
+  charts:"GRÁFICOS DE TELEMETRIA",
+  chartsSub:"Evolução calculada durante a simulação",
+  specs:"ESPECIFICAÇÕES DO SEBIT",
+  specsSub:"Dados públicos de referência",
+  length:"COMPRIMENTO",diameter:"DIÂMETRO",stages:"ESTÁGIOS",
+  single:"1 · ÚNICO",engine:"MOTOR",hybrid:"HÍBRIDO",
+  thrust:"CLASSE DE EMPUXO",missionType:"TIPO DE MISSÃO",
+  suborbital:"SUBORBITAL",mapTitle:"LOCALIZAÇÃO DO LANÇAMENTO",
+  mapNote:"Localização geral do Centro de Lançamento de Alcântara. O marcador não representa a posição exata da plataforma.",
+  log:"REGISTO DE EVENTOS",
+  logSub:"Eventos gerados pela simulação",
+  disclaimer:"AVISO: esta é uma simulação visual educativa, sem ligação aos sistemas da INNOSPACE, AEB ou Força Aérea Brasileira. A trajetória, a altitude, a velocidade e os restantes valores são ilustrativos, não são telemetria oficial nem previsão operacional do voo.",
+  ready:"PRONTA",running:"EM SIMULAÇÃO",paused:"EM PAUSA",
+  complete:"SIMULAÇÃO TERMINADA",
+  phase0:"PRÉ-LANÇAMENTO",phase1:"IGNIÇÃO",
+  phase2:"SUBIDA PROPULSADA",phase3:"ALTA ATMOSFERA",
+  phase4:"FASE SUBORBITAL",phase5:"FIM DA SIMULAÇÃO",
+  eventReady:"Sistemas visuais iniciados. À espera do lançamento.",
+  eventStart:"Sequência de lançamento iniciada.",
+  eventIgnition:"Ignição dos motores simulada.",
+  eventLiftoff:"Descolagem vertical simulada.",
+  eventClouds:"O veículo atravessou a camada de nuvens na simulação.",
+  eventHigh:"O veículo atingiu a região de grande altitude simulada.",
+  eventApogee:"Fim da sequência de subida simulada.",
+  eventPause:"Simulação em pausa.",
+  eventResume:"Simulação retomada.",
+  eventReset:"Simulação reiniciada.",
+  directionUp:"SUBIDA",directionDown:"DESCIDA",
+  altitudeChart:"Altitude (km)",speedChart:"Velocidade (m/s)",
+  mapPopup:"Centro de Lançamento de Alcântara",
+  google:"ABRIR GOOGLE MAPS",
+  skyGround:"SUPERFÍCIE · ALCÂNTARA",
+  skyClouds:"CAMADA DE NUVENS",
+  skyUpper:"ALTA ATMOSFERA",
+  skySpace:"GRANDE ALTITUDE"
+ },
+ en:{
+  online:"SYSTEMS ONLINE",
+  eyebrow:"SUBORBITAL MISSION · BRAZIL / SOUTH KOREA",
+  title:"SEBIT — Mission Control",
+  subtitle:"Supersonic Rider 2 · Alcântara Launch Center",
+  mission:"MISSION IDENTIFICATION",
+  status:"STATUS",elapsed:"ELAPSED TIME",phase:"FLIGHT PHASE",
+  vehicle:"VEHICLE",visual:"LAUNCH VISUALIZATION",
+  visualSub:"Launch pad view · Vertical flight tracking",
+  modelNote:"ILLUSTRATIVE 3D MODEL",
+  start:"START LAUNCH",pause:"PAUSE",resume:"RESUME",
+  reset:"RESET",speed:"SPEED",
+  telemetry:"TELEMETRY",telemetrySub:"Values generated by the simulation",
+  altitude:"ALTITUDE",velocity:"VELOCITY",mach:"MACH NUMBER",
+  accel:"ACCELERATION",temperature:"TEMPERATURE",
+  q:"DYNAMIC PRESSURE",altNote:"ABOVE SEA LEVEL",
+  accelNote:"ILLUSTRATIVE ESTIMATE",atmosphere:"ATMOSPHERIC MODEL",
+  qNote:"THEORETICAL ESTIMATE",progress:"SIMULATION PROGRESS",
+  p0:"Preparation",p1:"Ignition and liftoff",
+  p2:"Powered ascent",p3:"High-altitude ascent",
+  p4:"Suborbital phase",p5:"Simulation complete",
+  charts:"TELEMETRY CHARTS",
+  chartsSub:"Calculated evolution during simulation",
+  specs:"SEBIT SPECIFICATIONS",
+  specsSub:"Public reference data",
+  length:"LENGTH",diameter:"DIAMETER",stages:"STAGES",
+  single:"1 · SINGLE",engine:"ENGINE",hybrid:"HYBRID",
+  thrust:"THRUST CLASS",missionType:"MISSION TYPE",
+  suborbital:"SUBORBITAL",mapTitle:"LAUNCH LOCATION",
+  mapNote:"General location of Alcântara Launch Center. The marker does not indicate the exact launch pad position.",
+  log:"EVENT LOG",logSub:"Events generated by the simulation",
+  disclaimer:"NOTICE: this is an educational visual simulation, not connected to INNOSPACE, the Brazilian Space Agency or the Brazilian Air Force. Trajectory, altitude, speed and other values are illustrative, not official telemetry or an operational flight prediction.",
+  ready:"READY",running:"SIMULATING",paused:"PAUSED",
+  complete:"SIMULATION COMPLETE",
+  phase0:"PRE-LAUNCH",phase1:"IGNITION",
+  phase2:"POWERED ASCENT",phase3:"UPPER ATMOSPHERE",
+  phase4:"SUBORBITAL PHASE",phase5:"SIMULATION END",
+  eventReady:"Visual systems initialized. Waiting for launch.",
+  eventStart:"Launch sequence started.",
+  eventIgnition:"Simulated engine ignition.",
+  eventLiftoff:"Simulated vertical liftoff.",
+  eventClouds:"Vehicle passed through the cloud layer in the simulation.",
+  eventHigh:"Vehicle reached the simulated high-altitude region.",
+  eventApogee:"End of the simulated ascent sequence.",
+  eventPause:"Simulation paused.",
+  eventResume:"Simulation resumed.",
+  eventReset:"Simulation reset.",
+  directionUp:"ASCENT",directionDown:"DESCENT",
+  altitudeChart:"Altitude (km)",speedChart:"Speed (m/s)",
+  mapPopup:"Alcântara Launch Center",
+  google:"OPEN GOOGLE MAPS",
+  skyGround:"GROUND · ALCÂNTARA",
+  skyClouds:"CLOUD LAYER",
+  skyUpper:"UPPER ATMOSPHERE",
+  skySpace:"HIGH ALTITUDE"
+ }
 };
 
+let language = "pt";
+let simTime = 0;
+let simSpeed = 1;
+let running = false;
+let paused = false;
+let finished = false;
+let lastFrame = 0;
+let current = {};
+let samples = [];
+let chart;
+let map;
 
-let language="pt";
+let scene, camera, renderer;
+let rocket, flame, flameCore, flameGlow;
+let launchTower, ground, smokePoints;
+let clouds = [], cloudMaterials = [];
+let stars, atmosphereGlow;
+let smokeData = [];
+let smokeGeometry;
+let sceneReady = false;
 
-let simTime=0;
+const TOTAL_TIME = 145;
+const MAX_ALTITUDE = 105000;
+const phases = [
+ "phase0","phase1","phase2","phase3","phase4","phase5"
+];
 
-let simSpeed=1;
+function t(key) {
+ return TEXT[language][key] || key;
+}
 
-let running=false;
+/* ==========================================================
+   LANGUAGE
+   ========================================================== */
 
-let paused=false;
+function setLanguage(next) {
+ language = next;
+ document.documentElement.lang = next;
 
-let finished=false;
+ $("ptBtn").classList.toggle("active",next === "pt");
+ $("enBtn").classList.toggle("active",next === "en");
 
-let lastFrame=0;
+ document.querySelectorAll("[data-i18n]").forEach(el => {
+  const key = el.dataset.i18n;
+  if (TEXT[next][key]) el.textContent = TEXT[next][key];
+ });
 
+ updateInterface();
+ refreshChart();
+ if (map) map.invalidateSize();
+}
 
-let current={};
+/* ==========================================================
+   FLIGHT PROFILE
+   Conceptual profile for visual demonstration only.
+   ========================================================== */
 
-let samples=[];
+function flightModel(time) {
+ const p = Math.max(0,Math.min(1,time/TOTAL_TIME));
 
-let chart=null;
+ let altitude = 0;
+ let velocity = 0;
+ let acceleration = 0;
 
-let map=null;
+ if (p < .06) {
+  altitude = 0;
+  velocity = 0;
+  acceleration = 0;
+ } else if (p < .18) {
+  const u = (p-.06)/.12;
+  altitude = 900*u*u;
+  velocity = 85*u;
+  acceleration = 2.4;
+ } else if (p < .72) {
+  const u = (p-.18)/.54;
+  altitude = 900 + (MAX_ALTITUDE-900)*Math.pow(u,1.38);
+  velocity = 85 + 2150*Math.pow(u,.82);
+  acceleration = 2.8 - 1.5*u;
+ } else if (p < .90) {
+  const u = (p-.72)/.18;
+  altitude = MAX_ALTITUDE - 1500*u;
+  velocity = 2235 - 500*u;
+  acceleration = .12;
+ } else {
+  const u = (p-.90)/.10;
+  altitude = MAX_ALTITUDE-1500 - 2000*u;
+  velocity = 1735-200*u;
+  acceleration = -.1;
+ }
 
+ const hKm = altitude/1000;
 
-let scene=null;
+ // Aproximação atmosférica simplificada.
+ const density = 1.225*Math.exp(-altitude/8500);
+ const temperature = hKm < 11
+  ? 27-6.5*hKm
+  : -44.5-Math.max(0,hKm-11)*.4;
 
-let camera=null;
+ const soundSpeed = Math.max(280,340-altitude*.00035);
+ const mach = Math.abs(velocity)/soundSpeed;
+ const dynamicPressure = .5*density*velocity*velocity/1000;
 
-let renderer=null;
+ return {
+  altitude,
+  velocity,
+  acceleration,
+  mach,
+  temperature,
+  dynamicPressure
+ };
+}
 
-let rocket=null;
+function getPhase(time) {
+ const p = time/TOTAL_TIME;
+ if (p < .06) return 0;
+ if (p < .18) return 1;
+ if (p < .42) return 2;
+ if (p < .72) return 3;
+ if (p < .90) return 4;
+ return 5;
+}
 
-let launchTower=null;
+/* ==========================================================
+   TIME AND INTERFACE
+   ========================================================== */
 
-let ground=null;
+function formatTime(seconds) {
+ const minutes = Math.floor(seconds/60);
+ const secs = Math.floor(seconds%60);
+ return "T+" + String(minutes).padStart(2,"0") +
+  ":" + String(secs).padStart(2,"0");
+}
 
-let clouds=[];
+function updateInterface() {
+ const phase = getPhase(simTime);
 
-let stars=null;
+ $("status").textContent = finished
+  ? t("complete")
+  : paused ? t("paused")
+  : running ? t("running")
+  : t("ready");
 
-let skyDome=null;
+ $("elapsed").textContent = formatTime(simTime);
+ $("phase").textContent = t(phases[phase]);
 
-let parachuteGroup=null;
+ $("altitude").innerHTML =
+  (current.altitude/1000).toFixed(2) +
+  ' <span class="unit">km</span>';
 
-let parachuteCanopy=null;
+ $("velocity").innerHTML =
+  Math.round(Math.abs(current.velocity)).toLocaleString(
+   language === "pt" ? "pt-PT" : "en-US"
+  ) + ' <span class="unit">m/s</span>';
 
-let parachuteLines=[];
+ $("mach").textContent = current.mach.toFixed(2);
 
-let landingBeacon=null;
+ $("accel").innerHTML =
+  current.acceleration.toFixed(2) +
+  ' <span class="unit">g</span>';
 
-let flame=null;
+ $("temperature").innerHTML =
+  current.temperature.toFixed(1) +
+  ' <span class="unit">°C</span>';
 
-let flameCore=null;
+ $("q").innerHTML =
+  current.dynamicPressure.toFixed(2) +
+  ' <span class="unit">kPa</span>';
 
-let flameGlow=null;
+ $("velocityDirection").textContent =
+  current.velocity >= 0 ? "↑ "+t("directionUp") : "↓ "+t("directionDown");
 
-let smokePoints=null;
+ const progress = Math.min(100,simTime/TOTAL_TIME*100);
 
-let smokeGeometry=null;
+ $("progressText").textContent = progress.toFixed(0)+"%";
+ $("progressBar").style.width = progress+"%";
+ $("sceneAlt").textContent =
+  "ALT "+(current.altitude/1000).toFixed(2)+" KM";
 
-let smokeData=[];
+ document.querySelectorAll(".phase").forEach((el,index) => {
+  el.classList.toggle("done",index < phase);
+  el.classList.toggle("current",index === phase);
+ });
+
+ $("startBtn").disabled = running || finished;
+ $("pauseBtn").disabled = !running && !paused;
+
+ $("pauseBtn").innerHTML = paused
+  ? "▶ "+t("resume")
+  : "Ⅱ "+t("pause");
+}
+
+function updateClock() {
+ $("clock").textContent = new Date().toLocaleTimeString(
+  language === "pt" ? "pt-PT" : "en-GB",
+  {hour12:false}
+ );
+}
+
+/* ==========================================================
+   EVENT LOG
+   ========================================================== */
+
+function addLog(key) {
+ const item = document.createElement("div");
+ item.className = "log-item";
+
+ const time = document.createElement("span");
+ time.className = "log-time";
+ time.textContent = formatTime(simTime);
+
+ const dot = document.createElement("span");
+ dot.className = "log-dot";
+
+ const message = document.createElement("span");
+ message.className = "log-text";
+ message.dataset.eventKey = key;
+ message.textContent = t(key);
+
+ item.append(time,dot,message);
+ $("eventLog").prepend(item);
+
+ while ($("eventLog").children.length > 14) {
+  $("eventLog").lastElementChild.remove();
+ }
+}
+
+function updateEventLanguage() {
+ document.querySelectorAll("[data-event-key]").forEach(el => {
+  el.textContent = t(el.dataset.eventKey);
+ });
+}
+
+/* ==========================================================
+   SIMULATION CONTROLS
+   ========================================================== */
+
+function startMission() {
+ if (finished || running) return;
+
+ if (paused) {
+  paused = false;
+  addLog("eventResume");
+ } else {
+  simTime = 0;
+  samples = [];
+  $("eventLog").innerHTML = "";
+  addLog("eventStart");
+ }
+
+ running = true;
+ lastFrame = 0;
+ updateInterface();
+}
+
+function togglePause() {
+ if (running) {
+  running = false;
+  paused = true;
+  addLog("eventPause");
+ } else if (paused) {
+  running = true;
+  paused = false;
+  lastFrame = 0;
+  addLog("eventResume");
+ }
+ updateInterface();
+}
+
+function resetMission() {
+ running = false;
+ paused = false;
+ finished = false;
+ simTime = 0;
+ samples = [];
+ current = flightModel(0);
+
+ $("eventLog").innerHTML = "";
+ addLog("eventReset");
+
+ smokeData = [];
+ updateInterface();
+ updateChart();
+ updateScenePosition();
+}
+
+/* ==========================================================
+   TEXTURES
+   ========================================================== */
+
+function flagTexture(type) {
+ const c = document.createElement("canvas");
+ c.width = 300;
+ c.height = 180;
+ const ctx = c.getContext("2d");
+
+ if (type === "br") {
+  ctx.fillStyle = "#159447";
+  ctx.fillRect(0,0,300,180);
+  ctx.fillStyle = "#ffdf32";
+  ctx.beginPath();
+  ctx.moveTo(150,15);
+  ctx.lineTo(285,90);
+  ctx.lineTo(150,165);
+  ctx.lineTo(15,90);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#1765a6";
+  ctx.beginPath();
+  ctx.arc(150,90,42,0,Math.PI*2);
+  ctx.fill();
+ } else {
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0,0,300,180);
+  ctx.fillStyle = "#c9273d";
+  ctx.beginPath();
+  ctx.ellipse(150,90,36,23,0,Math.PI,0);
+  ctx.fill();
+  ctx.fillStyle = "#1456a0";
+  ctx.beginPath();
+  ctx.ellipse(150,90,36,23,0,0,Math.PI);
+  ctx.fill();
+  ctx.fillStyle = "#111";
+  [[75,45],[225,45],[75,135],[225,135]].forEach(([x,y]) => {
+   ctx.fillRect(x-16,y-14,32,5);
+   ctx.fillRect(x-16,y-2,32,5);
+   ctx.fillRect(x-16,y+10,32,5);
+  });
+ }
+
+ const texture = new THREE.CanvasTexture(c);
+ texture.colorSpace = THREE.SRGBColorSpace;
+ return texture;
+}
+
+function textTexture(text) {
+ const c = document.createElement("canvas");
+ c.width = 512;
+ c.height = 128;
+ const ctx = c.getContext("2d");
+ ctx.clearRect(0,0,512,128);
+ ctx.font = "bold 62px Arial";
+ ctx.fillStyle = "#e7edf3";
+ ctx.textAlign = "center";
+ ctx.fillText(text,256,83);
+ const tex = new THREE.CanvasTexture(c);
+ tex.colorSpace = THREE.SRGBColorSpace;
+ return tex;
+}
+
+/* ==========================================================
+   ROCKET MODEL
+   Approximate exterior model, not an official CAD model.
+   Rocket base is at local y=0, nose at y=8.7.
+   ========================================================== */
+
+function buildRocket() {
+ const group = new THREE.Group();
+
+ const black = new THREE.MeshStandardMaterial({
+  color:0x10171e,metalness:.8,roughness:.29
+ });
+
+ const dark = new THREE.MeshStandardMaterial({
+  color:0x070b10,metalness:.75,roughness:.32
+ });
+
+ const steel = new THREE.MeshStandardMaterial({
+  color:0x82919c,metalness:.9,roughness:.22
+ });
+
+ const whiteMetal = new THREE.MeshStandardMaterial({
+  color:0xc2ccd4,metalness:.85,roughness:.22
+ });
+
+ // Corpo: comprimento visual aproximado de 6,3 m.
+ const body = new THREE.Mesh(
+  new THREE.CylinderGeometry(.35,.35,6.3,48),
+  black
+ );
+ body.position.y = 3.75;
+ group.add(body);
+
+ // Nariz cónico.
+ const nose = new THREE.Mesh(
+  new THREE.ConeGeometry(.35,1.4,48),
+  whiteMetal
+ );
+ nose.position.y = 7.6;
+ group.add(nose);
+
+ // Cone de transição.
+ const shoulder = new THREE.Mesh(
+  new THREE.CylinderGeometry(.35,.35,.15,48),
+  steel
+ );
+ shoulder.position.y = 6.9;
+ group.add(shoulder);
+
+ // Anéis metálicos.
+ for (let i=0;i<6;i++) {
+  const ring = new THREE.Mesh(
+   new THREE.TorusGeometry(.354,.018,8,48),
+   steel
+  );
+  ring.rotation.x = Math.PI/2;
+  ring.position.y = 1.1+i*.95;
+  group.add(ring);
+ }
+
+ // Faixa de identificação.
+ const band = new THREE.Mesh(
+  new THREE.CylinderGeometry(.357,.357,.22,48),
+  steel
+ );
+ band.position.y = 5.3;
+ group.add(band);
+
+ // Aletas de base.
+ for (let i=0;i<4;i++) {
+  const angle = i*Math.PI/2;
+  const fin = new THREE.Mesh(
+   new THREE.BoxGeometry(.09,1.15,.66),
+   dark
+  );
+  fin.position.set(
+   Math.sin(angle)*.48,
+   .8,
+   Math.cos(angle)*.48
+  );
+  fin.rotation.y = angle;
+  group.add(fin);
+ }
+
+ // Saia do motor.
+ const skirt = new THREE.Mesh(
+  new THREE.CylinderGeometry(.36,.48,.55,48),
+  dark
+ );
+ skirt.position.y = .3;
+ group.add(skirt);
+
+ // Bocal.
+ const nozzle = new THREE.Mesh(
+  new THREE.CylinderGeometry(.19,.32,.6,40,true),
+  steel
+ );
+ nozzle.position.y = -.25;
+ group.add(nozzle);
+
+ // Bandeiras na lateral frontal.
+ const br = new THREE.Mesh(
+  new THREE.PlaneGeometry(.46,.28),
+  new THREE.MeshBasicMaterial({
+   map:flagTexture("br"),side:THREE.DoubleSide
+  })
+ );
+ br.position.set(-.04,4.7,.355);
+ group.add(br);
+
+ const kr = new THREE.Mesh(
+  new THREE.PlaneGeometry(.46,.28),
+  new THREE.MeshBasicMaterial({
+   map:flagTexture("kr"),side:THREE.DoubleSide
+  })
+ );
+ kr.position.set(-.04,4.25,.355);
+ group.add(kr);
+
+ // Inscrição SEBIT.
+ const label = new THREE.Mesh(
+  new THREE.PlaneGeometry(.95,.23),
+  new THREE.MeshBasicMaterial({
+   map:textTexture("SEBIT"),
+   transparent:true,
+   side:THREE.DoubleSide
+  })
+ );
+ label.position.set(0,3.55,.356);
+ group.add(label);
+
+ // Detalhes longitudinais.
+ for (let i=0;i<8;i++) {
+  const angle = i*Math.PI/4;
+  const rail = new THREE.Mesh(
+   new THREE.BoxGeometry(.025,5.7,.025),
+   steel
+  );
+  rail.position.set(
+   Math.sin(angle)*.35,
+   3.7,
+   Math.cos(angle)*.35
+  );
+  group.add(rail);
+ }
+
+ // Chama principal.
+ flame = new THREE.Mesh(
+  new THREE.ConeGeometry(.35,3.5,32),
+  new THREE.MeshBasicMaterial({
+   color:0xff7b1b,
+   transparent:true,
+   opacity:.9
+  })
+ );
+ flame.rotation.x = Math.PI;
+ flame.position.y = -2.0;
+ group.add(flame);
+
+ // Núcleo branco/amarelo da chama.
+ flameCore = new THREE.Mesh(
+  new THREE.ConeGeometry(.17,2.7,24),
+  new THREE.MeshBasicMaterial({
+   color:0xffe6a3,
+   transparent:true,
+   opacity:.95
+  })
+ );
+ flameCore.rotation.x = Math.PI;
+ flameCore.position.y = -1.7;
+ group.add(flameCore);
+
+ // Halo de luz da chama.
+ flameGlow = new THREE.PointLight(0xff792a,0,13,2);
+ flameGlow.position.y = -1.2;
+ group.add(flameGlow);
+
+ flame.visible = false;
+ flameCore.visible = false;
+
+ group.scale.setScalar(1);
+ return group;
+}
+
+/* ==========================================================
+   LAUNCH TOWER AND PAD
+   ========================================================== */
+
+function buildLaunchPad() {
+ const group = new THREE.Group();
+
+ const concrete = new THREE.MeshStandardMaterial({
+  color:0x5b6268,roughness:.95
+ });
+
+ const darkMetal = new THREE.MeshStandardMaterial({
+  color:0x202a32,metalness:.7,roughness:.4
+ });
+
+ const warning = new THREE.MeshStandardMaterial({
+  color:0xd9a43c,metalness:.2,roughness:.7
+ });
+
+ // Plataforma de betão.
+ const pad = new THREE.Mesh(
+  new THREE.BoxGeometry(15,.45,15),
+  concrete
+ );
+ pad.position.y = -.23;
+ group.add(pad);
+
+ // Base de lançamento.
+ const base = new THREE.Mesh(
+  new THREE.CylinderGeometry(2.4,2.8,.65,48),
+  darkMetal
+ );
+ base.position.y = .15;
+ group.add(base);
+
+ // Trilhos de suporte.
+ for (let i=0;i<4;i++) {
+  const a = i*Math.PI/2;
+  const rail = new THREE.Mesh(
+   new THREE.BoxGeometry(.15,.55,2.3),
+   warning
+  );
+  rail.position.set(Math.sin(a)*1.3,.5,Math.cos(a)*1.3);
+  rail.rotation.y = a;
+  group.add(rail);
+ }
+
+ // Torre de serviço ao lado do foguete.
+ launchTower = new THREE.Group();
+
+ const towerMat = new THREE.MeshStandardMaterial({
+  color:0x596c78,metalness:.7,roughness:.4
+ });
+
+ const towerX = 3.5;
+ const towerZ = -.5;
+ const height = 13;
+
+ for (const x of [-.35,.35]) {
+  for (const z of [-.35,.35]) {
+   const beam = new THREE.Mesh(
+    new THREE.BoxGeometry(.12,height,.12),
+    towerMat
+   );
+   beam.position.set(towerX+x,height/2,towerZ+z);
+   launchTower.add(beam);
+  }
+ }
+
+ for (let y=1;y<height;y+=1.4) {
+  const bar1 = new THREE.Mesh(
+   new THREE.BoxGeometry(.8,.09,.09),towerMat
+  );
+  bar1.position.set(towerX,y,towerZ);
+  launchTower.add(bar1);
+
+  const bar2 = new THREE.Mesh(
+   new THREE.BoxGeometry(.09,.09,.8),towerMat
+  );
+  bar2.position.set(towerX,y,towerZ);
+  launchTower.add(bar2);
+ }
+
+ for (let y=1;y<height-1;y+=1.4) {
+  const brace = new THREE.Mesh(
+   new THREE.BoxGeometry(.09,1.5,.09),warning
+  );
+  brace.position.set(towerX,y+.7,towerZ);
+  brace.rotation.z=.45;
+  launchTower.add(brace);
+ }
+
+ group.add(launchTower);
+
+ // Cabos e equipamento na base.
+ for (let i=0;i<3;i++) {
+  const box = new THREE.Mesh(
+   new THREE.BoxGeometry(.8,.7,.8),
+   darkMetal
+  );
+  box.position.set(-3+i*1.1,.35,3);
+  group.add(box);
+ }
+
+ return group;
+}
+
+/* ==========================================================
+   SKY, GROUND, CLOUDS AND STARS
+   ========================================================== */
+
+function createSky() {
+ const geometry = new THREE.SphereGeometry(450,48,32);
+
+ const material = new THREE.ShaderMaterial({
+  side:THREE.BackSide,
+  uniforms:{
+   altitude:{value:0},
+   horizon:{value:new THREE.Color(0xc0e0ef)},
+   zenith:{value:new THREE.Color(0x397fb5)},
+   space:{value:new THREE.Color(0x020711)}
+  },
+  vertexShader:`
+   varying vec3 vWorld;
+   void main(){
+    vec4 worldPosition=modelMatrix*vec4(position,1.0);
+    vWorld=normalize(worldPosition.xyz);
+    gl_Position=projectionMatrix*viewMatrix*worldPosition;
+   }
+  `,
+  fragmentShader:`
+   uniform float altitude;
+   uniform vec3 horizon;
+   uniform vec3 zenith;
+   uniform vec3 space;
+   varying vec3 vWorld;
+   void main(){
+    float h=clamp(vWorld.y*.5+.5,0.0,1.0);
+    vec3 sky=mix(horizon,zenith,smoothstep(.15,.9,h));
+    float darken=smoothstep(18000.0,85000.0,altitude);
+    sky=mix(sky,space,darken);
+    gl_FragColor=vec4(sky,1.0);
+   }
+  `
+ });
+
+ const dome = new THREE.Mesh(geometry,material);
+ dome.name="skyDome";
+ scene.add(dome);
+ return dome;
+}
+
+function createGround() {
+ const groundGroup = new THREE.Group();
+
+ const groundMat = new THREE.MeshStandardMaterial({
+  color:0x3f5846,roughness:1
+ });
+
+ const plane = new THREE.Mesh(
+  new THREE.PlaneGeometry(800,800),
+  groundMat
+ );
+ plane.rotation.x=-Math.PI/2;
+ plane.position.y=-.55;
+ groundGroup.add(plane);
+
+ // Área de vegetação baixa.
+ for (let i=0;i<100;i++) {
+  const x=(Math.random()-.5)*180;
+  const z=(Math.random()-.5)*180;
+  if (Math.abs(x)<12 && Math.abs(z)<12) continue;
+
+  const bush = new THREE.Mesh(
+   new THREE.SphereGeometry(.5+Math.random()*1.3,7,5),
+   new THREE.MeshStandardMaterial({
+    color:Math.random()>.5?0x274a37:0x385c40,
+    roughness:1
+   })
+  );
+  bush.scale.y=.35;
+  bush.position.set(x,-.3,z);
+  groundGroup.add(bush);
+ }
+
+ scene.add(groundGroup);
+ ground=groundGroup;
+}
+
+function createCloudLayer(y,spread,amount) {
+ const group = new THREE.Group();
+
+ for (let i=0;i<amount;i++) {
+  const material = new THREE.MeshStandardMaterial({
+   color:0xf1f6fa,
+   roughness:1,
+   transparent:true,
+   opacity:.83,
+   depthWrite:false
+  });
+
+  const cloud = new THREE.Mesh(
+   new THREE.SphereGeometry(1,12,8),
+   material
+  );
+
+  cloud.scale.set(
+   4+Math.random()*8,
+   .7+Math.random()*1.4,
+   3+Math.random()*7
+  );
+
+  cloud.position.set(
+   (Math.random()-.5)*spread,
+   y+(Math.random()-.5)*3,
+   (Math.random()-.5)*spread
+  );
+
+  group.add(cloud);
+ }
+
+ scene.add(group);
+ clouds.push(group);
+}
+
+/* ==========================================================
+   SMOKE PARTICLE SYSTEM
+   ========================================================== */
+
+const SMOKE_COUNT=1800;
+
+function createSmokeSystem() {
+ smokeGeometry = new THREE.BufferGeometry();
+
+ const positions = new Float32Array(SMOKE_COUNT*3);
+ const colors = new Float32Array(SMOKE_COUNT*3);
+ const sizes = new Float32Array(SMOKE_COUNT);
+
+ for (let i=0;i<SMOKE_COUNT;i++) {
+  positions[i*3]=0;
+  positions[i*3+1]=-1000;
+  positions[i*3+2]=0;
+
+  colors[i*3]=.55;
+  colors[i*3+1]=.59;
+  colors[i*3+2]=.62;
+
+  sizes[i]=1;
+  smokeData.push({
+   active:false,
+   age:0,
+   life:1,
+   vx:0,vy:0,vz:0,
+   size:1
+  });
+ }
+
+ smokeGeometry.setAttribute(
+  "position",new THREE.BufferAttribute(positions,3)
+ );
+ smokeGeometry.setAttribute(
+  "color",new THREE.BufferAttribute(colors,3)
+ );
+ smokeGeometry.setAttribute(
+  "size",new THREE.BufferAttribute(sizes,1)
+ );
+
+ const material = new THREE.PointsMaterial({
+  size:1.5,
+  map:createSmokeTexture(),
+  transparent:true,
+  opacity:.65,
+  depthWrite:false,
+  vertexColors:true,
+  sizeAttenuation:true,
+  blending:THREE.NormalBlending
+ });
+
+ smokePoints = new THREE.Points(smokeGeometry,material);
+ scene.add(smokePoints);
+}
+
+function createSmokeTexture() {
+ const c=document.createElement("canvas");
+ c.width=64;c.height=64;
+ const ctx=c.getContext("2d");
+ const g=ctx.createRadialGradient(32,32,2,32,32,31);
+ g.addColorStop(0,"rgba(255,255,255,.9)");
+ g.addColorStop(.45,"rgba(230,235,240,.55)");
+ g.addColorStop(1,"rgba(200,210,220,0)");
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,64,64);
+ return new THREE.CanvasTexture(c);
+}
 
 let smokeCursor=0;
 
-let sceneReady=false;
+function emitSmoke(x,y,z,amount=10) {
+ for (let n=0;n<amount;n++) {
+  const i=smokeCursor++%SMOKE_COUNT;
+  const p=smokeData[i];
 
-let cameraYaw=.62;
+  p.active=true;
+  p.age=0;
+  p.life=3+Math.random()*5;
+  p.vx=(Math.random()-.5)*2.1;
+  p.vy=1.5+Math.random()*3.5;
+  p.vz=(Math.random()-.5)*2.1;
+  p.size=1.1+Math.random()*2.2;
 
-let cameraPitch=.08;
+  const pos=smokeGeometry.attributes.position;
+  pos.array[i*3]=x+(Math.random()-.5)*.8;
+  pos.array[i*3+1]=y;
+  pos.array[i*3+2]=z+(Math.random()-.5)*.8;
+ }
+}
 
-let cameraDistance=25;
+function updateSmoke(dt) {
+ if (!smokeGeometry) return;
 
-let targetYaw=.62;
+ const positions=smokeGeometry.attributes.position.array;
+ const sizes=smokeGeometry.attributes.size.array;
 
-let targetPitch=.08;
+ for (let i=0;i<SMOKE_COUNT;i++) {
+  const p=smokeData[i];
+  if (!p.active) continue;
 
-let targetDistance=25;
+  p.age+=dt;
+  if (p.age>=p.life) {
+   p.active=false;
+   positions[i*3+1]=-1000;
+   continue;
+  }
 
-let dragging=false;
+  p.vx*=1.001;
+  p.vy*=.99;
+  p.vz*=1.001;
 
-let dragX=0;
+  positions[i*3]+=p.vx*dt;
+  positions[i*3+1]+=p.vy*dt;
+  positions[i*3+2]+=p.vz*dt;
 
-let dragY=0;
+  sizes[i]=p.size*(1+p.age*.5);
+ }
 
-let pointerDown=false;
+ smokeGeometry.attributes.position.needsUpdate=true;
+ smokeGeometry.attributes.size.needsUpdate=true;
+}
 
+/* ==========================================================
+   INITIALIZE 3D WORLD
+   ========================================================== */
 
-let audioContext=null;
+function init3D() {
+ const host=$("rocket3d");
 
-let masterGain=null;
+ scene=new THREE.Scene();
+ scene.fog=new THREE.Fog(0x9bbdce,100,330);
 
-let engineOscillator=null;
+ camera=new THREE.PerspectiveCamera(
+  48,host.clientWidth/host.clientHeight,.1,1000
+ );
 
-let engineGain=null;
+ camera.position.set(19,11,26);
+ camera.lookAt(0,4,0);
 
-let audioReady=false;
+ renderer=new THREE.WebGLRenderer({
+  antialias:true,
+  alpha:false
+ });
 
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+ renderer.setSize(host.clientWidth,host.clientHeight);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.2;
+
+ host.innerHTML="";
+ host.appendChild(renderer.domElement);
+
+ scene.add(new THREE.HemisphereLight(0xd6edff,0x40513b,2.0));
+
+ const sun=new THREE.DirectionalLight(0xfff0d7,3.3);
+ sun.position.set(-30,60,35);
+ scene.add(sun);
+
+ const fill=new THREE.DirectionalLight(0x74c9ff,1.2);
+ fill.position.set(20,20,-30);
+ scene.add(fill);
+
+ createSky();
+ createGround();
+
+ const pad=buildLaunchPad();
+ scene.add(pad);
+
+ rocket=buildRocket();
+ rocket.position.set(0,0,0);
+ scene.add(rocket);
+
+ createCloudLayer(20,150,30);
+ createCloudLayer(28,220,36);
+ createCloudLayer(37,280,28);
+
+ // Estrelas aparecem gradualmente na alta atmosfera.
+ const starGeometry=new THREE.BufferGeometry();
+ const starPositions=[];
+
+ for(let i=0;i<1300;i++){
+  starPositions.push(
+   (Math.random()-.5)*500,
+   Math.random()*300+50,
+   (Math.random()-.5)*500
+  );
+ }
+
+ starGeometry.setAttribute(
+  "position",
+  new THREE.Float32BufferAttribute(starPositions,3)
+ );
+
+ stars=new THREE.Points(
+  starGeometry,
+  new THREE.PointsMaterial({
+   color:0xffffff,size:.75,transparent:true,opacity:0
+  })
+ );
+ scene.add(stars);
+
+ createSmokeSystem();
+
+ sceneReady=true;
+ updateScenePosition();
+ resize3D();
+}
+
+function resize3D() {
+ if(!renderer||!camera)return;
+ const host=$("rocket3d");
+ camera.aspect=host.clientWidth/host.clientHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(host.clientWidth,host.clientHeight);
+}
+
+/* ==========================================================
+   CAMERA TRACKING AND ROCKET ANIMATION
+   ========================================================== */
+
+function updateScenePosition() {
+ if(!sceneReady)return;
+
+ const altitude=current.altitude||0;
+ const p=Math.min(1,simTime/TOTAL_TIME);
+
+ // Escala de visualização: 100 km correspondem a 100 unidades.
+ const visualY=altitude*.001;
+
+ rocket.position.set(0,visualY,0);
+
+ // Câmara segue o foguete sem perder a referência vertical.
+ const targetY=visualY+4.2;
+ const cameraY=visualY+10.5;
+
+ camera.position.x=19;
+ camera.position.y=cameraY;
+ camera.position.z=26;
+
+ camera.lookAt(0,targetY,0);
+
+ // A câmara aproxima ligeiramente a vista durante a subida.
+ camera.fov=48-Math.min(5,p*5);
+ camera.updateProjectionMatrix();
+
+ // O céu escurece com a altitude.
+ const sky=scene.getObjectByName("skyDome");
+ if(sky) {
+  sky.material.uniforms.altitude.value=altitude;
+ }
+
+ // Estrelas aparecem em grande altitude.
+ if(stars) {
+  stars.material.opacity=THREE.MathUtils.smoothstep(
+   altitude,45000,90000
+  );
+ }
+
+ // Fumo e chama apenas na fase de propulsão.
+ const powered=simTime>5&&simTime<105&&running;
+
+ flame.visible=powered;
+ flameCore.visible=powered;
+ flameGlow.intensity=powered?5+Math.random()*3:0;
+
+ if(powered) {
+  const flicker=.8+Math.random()*.35;
+  flame.scale.set(1,flicker,1);
+  flameCore.scale.set(1,flicker*1.15,1);
+ }
+
+ // Emissão de fumo perto da plataforma no início.
+ if(simTime>5&&simTime<20&&running) {
+  emitSmoke(
+   (Math.random()-.5)*1.5,
+   1+Math.random()*1.5,
+   (Math.random()-.5)*1.5,
+   18
+  );
+ }
+
+ // Este rasto é visual e não representa uma pluma física calculada.
+ if(simTime>20&&simTime<70&&running&&Math.random()<.5) {
+  emitSmoke(
+   rocket.position.x,
+   rocket.position.y-2,
+   rocket.position.z,
+   2
+  );
+ }
+
+ // A torre deixa de ser visível quando a câmara acompanha a subida.
+ if(launchTower) {
+  launchTower.visible=altitude<10000;
+ }
+}
+
+/* ==========================================================
+   FLIGHT EVENTS
+   ========================================================== */
 
 let eventFlags={};
 
-let lastChartUpdate=0;
-
-
-const TOTAL_TIME=240;
-
-const MAX_ALTITUDE=105000;
-
-const LANDING_DISTANCE_KM=160;
-
-const LAUNCH_LAT=-2.3717;
-
-const LAUNCH_LON=-44.3908;
-
-
-const PHASE_KEYS=[
-
-"phase0","phase1","phase2","phase3","phase4",
-
-"phase5","phase6","phase7","phase8"
-
-];
-
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-
-const lerp=(a,b,t)=>a+(b-a)*t;
-
-const smooth=t=>t*t*(3-2*t);
-
-
-function t(key){
-
-return TEXT[language][key] || key;
-
-}
-
-
-function setLanguage(next){
-
-language=next;
-
-document.documentElement.lang=next==="pt"?"pt-BR":"en";
-
-
-$("ptBtn").classList.toggle("active",next==="pt");
-
-$("enBtn").classList.toggle("active",next==="en");
-
-
-document.querySelectorAll("[data-i18n]").forEach(el=>{
-
-    const key=el.dataset.i18n;
-
-    if(TEXT[next][key])el.textContent=TEXT[next][key];
-
-});
-
-
-document.querySelectorAll("[data-event-key]").forEach(el=>{
-
-    el.textContent=t(el.dataset.eventKey);
-
-});
-
-
-updateInterface();
-
-refreshChart();
-
-
-if(map){
-
-    map.invalidateSize();
-
-    refreshMapLabels();
-
-}
-
-}
-
-
-/* ==========================================================
-
-    PERFIL DE VOO
-
-    Perfil visual simplificado. Não é uma trajetória real.
-
-    ========================================================== */
-
-
-function flightModel(time){
-    const x = clamp(time, 0, TOTAL_TIME);
-    let altitude = 0, velocity = 0, acceleration = 0;
-    let downrange = 0, horizontalVelocity = 0, chute = 0;
-
-    // Perfil visual ilustrativo de voo suborbital parabólico.
-    // O veículo parte de Alcântara e termina longe do local de lançamento.
-    if (x < 8) {
-        altitude = 0;
-    } else if (x < 20) {
-        const u = (x - 8) / 12;
-        altitude = 1100 * u * u;
-        velocity = 183.3 * u;
-        acceleration = 2.2;
-        downrange = 0.3 * u;
-    } else if (x < 105) {
-        const u = (x - 20) / 85;
-        const s = Math.pow(u, 1.36);
-        altitude = 1100 + (MAX_ALTITUDE - 1100) * s;
-        velocity = (MAX_ALTITUDE - 1100) * 1.36 / 85 *
-            Math.pow(Math.max(u, 0.0001), 0.36);
-        acceleration = clamp(3.2 - 2.0 * u, 0.25, 3.2);
-        downrange = 0.3 + 39.7 * s;
-    } else if (x < 125) {
-        const u = (x - 105) / 20;
-        altitude = MAX_ALTITUDE - 800 * smooth(u);
-        velocity = -80 * (6 * u * (1-u)) / 20;
-        acceleration = -0.08;
-        downrange = 40 + 10 * smooth(u);
-    } else if (x < 195) {
-        const u = (x - 125) / 70;
-        const s = smooth(u);
-        altitude = (MAX_ALTITUDE - 800) * (1-s);
-        velocity = -(MAX_ALTITUDE - 800) * (6*u*(1-u)) / 70;
-        acceleration = -0.25;
-        downrange = 50 + 80 * s;
-    } else if (x < 205) {
-        const u = (x - 195) / 10;
-        const s = smooth(u);
-        chute = s;
-        altitude = 15000 - 3000 * s;
-        velocity = -300 * (1-s);
-        acceleration = -0.4;
-        downrange = 130 + 5*s;
-    } else if (x < 235) {
-        const u = (x - 205) / 30;
-        const s = smooth(u);
-        chute = 1;
-        altitude = 12000 * (1-s);
-        velocity = -12000 * (6*u*(1-u)) / 30;
-        acceleration = -0.15;
-        downrange = 135 + 25*s;
-    } else {
-        chute = 1;
-        altitude = 0;
-        velocity = 0;
-        acceleration = 0;
-        downrange = 160;
-    }
-
-    const hKm = altitude / 1000;
-    const density = 1.225 * Math.exp(-altitude / 8500);
-    let temperature;
-    if (hKm < 11) temperature = 27 - 6.5*hKm;
-    else if (hKm < 20) temperature = -44.5;
-    else temperature = -44.5 + Math.min(70, (hKm-20)*0.35);
-    const soundSpeed = Math.max(280, 340-altitude*0.00035);
-    const mach = Math.abs(velocity) / soundSpeed;
-    const dynamicPressure = 0.5*density*velocity*velocity/1000;
-    horizontalVelocity = (x >= 20 && x <= 235) ? 650 : 0;
-    return { altitude, velocity, acceleration, mach, temperature,
-        dynamicPressure, downrange, horizontalVelocity, chute };
-}
-
-function getPhase(time){
-
-if(time<8)return 0;
-
-if(time<20)return 1;
-
-if(time<65)return 2;
-
-if(time<105)return 3;
-
-if(time<125)return 4;
-
-if(time<195)return 5;
-
-if(time<205)return 6;
-
-if(time<235)return 7;
-
-return 8;
-
-}
-
-
-/* ==========================================================
-
-    RELÓGIO E INTERFACE
-
-    ========================================================== */
-
-
-function formatTime(seconds){
-
-const minutes=Math.floor(seconds/60);
-
-const secs=Math.floor(seconds%60);
-
-return "T+"+
-
-    String(minutes).padStart(2,"0")+":"+
-
-    String(secs).padStart(2,"0");
-
-}
-
-
-function updateInterface(){
-
-const phase=getPhase(simTime);
-
-
-$("status").textContent=finished?t("complete"):
-
-    paused?t("paused"):running?t("running"):t("ready");
-
-
-$("elapsed").textContent=formatTime(simTime);
-
-$("phase").textContent=t(PHASE_KEYS[phase]);
-
-
-$("altitude").innerHTML=
-
-    (current.altitude/1000).toFixed(2)+
-
-' <span class="unit">km</span>';
-
-
-$("velocity").innerHTML=
-
-Math.round(Math.abs(current.velocity)).toLocaleString(
-
- language==="pt"?"pt-PT":"en-US"
-
-)+' <span class="unit">m/s</span>';
-
-
-$("mach").textContent=current.mach.toFixed(2);
-
-
-$("accel").innerHTML=
-
-current.acceleration.toFixed(2)+
-
-' <span class="unit">g</span>';
-
-
-$("temperature").innerHTML=
-
-current.temperature.toFixed(1)+
-
-' <span class="unit">°C</span>';
-
-
-$("q").innerHTML=
-
-current.dynamicPressure.toFixed(2)+
-
-' <span class="unit">kPa</span>';
-
-
-$("downrange").innerHTML=
-
-current.downrange.toFixed(2)+
-
-' <span class="unit">km</span>';
-
-
-let chuteText=t("parachuteClosed");
-
-if(current.chute>.8)chuteText=t("parachuteOpen");
-
-else if(current.chute>.01)chuteText=t("parachuteOpening");
-
-
-$("parachuteState").textContent=chuteText;
-
-$("velocityDirection").textContent=
-
-    current.velocity>=0
-
-    ?"↑ "+t("directionUp")
-
-    :"↓ "+t("directionDown");
-
-
-const progress=Math.min(100,simTime/TOTAL_TIME*100);
-
-
-$("progressText").textContent=progress.toFixed(0)+"%";
-
-$("progressBar").style.width=progress+"%";
-
-
-$("sceneAlt").textContent=
-
-    "ALT "+(current.altitude/1000).toFixed(2)+" KM";
-
-
-$("hudAltitude").textContent=
-
-    (current.altitude/1000).toFixed(2)+" KM";
-
-
-$("hudTime").textContent=formatTime(simTime);
-
-
-document.querySelectorAll(".phase").forEach((el,index)=>{
-
-    el.classList.toggle("done",index<phase);
-
-    el.classList.toggle("current",index===phase);
-
-});
-
-
-$("startBtn").disabled=running||finished;
-
-$("pauseBtn").disabled=!running&&!paused;
-
-
-$("pauseBtn").innerHTML=paused
-
-    ?"▶ "+t("resume")
-
-    :"Ⅱ "+t("pause");
-
-}
-
-function updateClock(){
-
-$("clock").textContent=new Date().toLocaleTimeString(
-
-    language==="pt"?"pt-PT":"en-GB",
-
-    {hour12:false}
-
-);
-
-}
-
-
-/* ==========================================================
-
-    REGISTO DE EVENTOS
-
-    ========================================================== */
-
-
-function addLog(key){
-
-const item=document.createElement("div");
-
-item.className="log-item";
-
-
-const time=document.createElement("span");
-
-time.className="log-time";
-
-time.textContent=formatTime(simTime);
-
-
-const dot=document.createElement("span");
-
-dot.className="log-dot";
-
-
-const message=document.createElement("span");
-
-message.className="log-text";
-
-message.dataset.eventKey=key;
-
-message.textContent=t(key);
-
-
-item.append(time,dot,message);
-
-$("eventLog").prepend(item);
-
-
-while($("eventLog").children.length>24){
-
-    $("eventLog").lastElementChild.remove();
-
-}
-
-}
-
-
-/* ==========================================================
-
-    CONTROLOS DA SIMULAÇÃO
-
-    ========================================================== */
-
-
-function startMission(){
-
-if(finished||running)return;
-
-
-initializeAudio();
-
-
-if(paused){
-
-    paused=false;
-
-    addLog("eventResume");
-
-    soundTone(660,.12,"sine",.15);
-
-}else{
-
-    simTime=0;
-
-    samples=[];
-
-    eventFlags={};
-
-    $("eventLog").innerHTML="";
-
-    addLog("eventStart");
-
-    addLog("eventCountdown");
-
-    soundCountdown();
-
-}
-
-
-current=flightModel(simTime);
-
-running=true;
-
-lastFrame=0;
-
-updateInterface();
-
-updateChart();
-
-}
-
-
-function togglePause(){
-
-if(running){
-
-    running=false;
-
-    paused=true;
-
-    addLog("eventPause");
-
-    stopEngineSound();
-
-}else if(paused){
-
-    running=true;
-
-    paused=false;
-
-    lastFrame=0;
-
-    addLog("eventResume");
-
-}
-
-updateInterface();
-
-}
-
-
-function resetMission(){
-
-running=false;
-
-paused=false;
-
-finished=false;
-
-simTime=0;
-
-samples=[];
-
-eventFlags={};
-
-
-current=flightModel(0);
-
-$("eventLog").innerHTML="";
-
-addLog("eventReset");
-
-
-resetSmoke();
-
-stopEngineSound();
-
-
-if(parachuteGroup)parachuteGroup.visible=false;
-
-
-cameraYaw=.62;
-
-cameraPitch=.08;
-
-cameraDistance=25;
-
-targetYaw=.62;
-
-targetPitch=.08;
-
-targetDistance=25;
-
-
-updateInterface();
-
-updateChart();
-
-updateScenePosition();
-
-}
-
-
-function setSpeed(value){
-
-simSpeed=clamp(Number(value)||1,1,10);
-
-}
-
-
-/* ==========================================================
-
-    CÂMARA 3D — TECLADO, RATO E BOTÕES
-
-    ========================================================== */
-
-
-function setCameraView(view){
-
-const presets={
-    front:{yaw:0,pitch:.05,distance:24},
-    left:{yaw:Math.PI/2,pitch:.05,distance:26},
-    right:{yaw:-Math.PI/2,pitch:.05,distance:26},
-    rear:{yaw:Math.PI,pitch:.05,distance:26},
-    top:{yaw:0,pitch:.45,distance:25},
-    bottom:{yaw:0,pitch:-.08,distance:25},
-    reset:{yaw:.62,pitch:.08,distance:25}
-};
-
-
-const p=presets[view]||presets.reset;
-
-targetYaw=p.yaw;
-
-targetPitch=p.pitch;
-
-targetDistance=p.distance;
-
-}
-
-
-function handleCameraKey(event){
-
-const keys=[
-
-    "ArrowLeft","ArrowRight","ArrowUp","ArrowDown",
-
-    "+","=","-","_","0"
-
-];
-
-
-if(!keys.includes(event.key))return;
-
-
-const active=document.activeElement;
-
-if(active&&["INPUT","TEXTAREA","SELECT"].includes(active.tagName)){
-
-    return;
-
-}
-
-
-event.preventDefault();
-
-
-const turn=.09;
-
-
-switch(event.key){
-
-    case "ArrowLeft":
-
-    targetYaw-=turn;
-
-    break;
-
-    case "ArrowRight":
-
-    targetYaw+=turn;
-
-    break;
-
-    case "ArrowUp":
-
-    targetPitch=clamp(targetPitch+turn,-.08,.48);
-
-    break;
-
-    case "ArrowDown":
-
-    targetPitch=clamp(targetPitch-turn,-.08,.48);
-
-    break;
-
-    case "+":
-
-    case "=":
-
-    targetDistance=clamp(targetDistance-2,8,110);
-
-    break;
-
-    case "-":
-
-    case "_":
-
-    targetDistance=clamp(targetDistance+2,8,110);
-
-    break;
-
-    case "0":
-
-    setCameraView("reset");
-
-    break;
-
-}
-
-}
-
-
-window.addEventListener("keydown",handleCameraKey);
-
-
-function attachCameraMouseControls(){
-
-const host=$("rocket3d");
-
-
-host.addEventListener("pointerdown",event=>{
-
-    if(event.button!==0)return;
-
-    dragging=true;
-
-pointerDown=true;
-
-dragX=event.clientX;
-
-dragY=event.clientY;
-
-host.setPointerCapture(event.pointerId);
-
-});
-
-
-host.addEventListener("pointermove",event=>{
-
-if(!dragging)return;
-
-
-const dx=event.clientX-dragX;
-
-const dy=event.clientY-dragY;
-
-
-dragX=event.clientX;
-
-dragY=event.clientY;
-
-
-targetYaw-=dx*.006;
-
-targetPitch=clamp(targetPitch+dy*.003,-.08,.48);
-
-});
-
-
-function stopDrag(){
-
-dragging=false;
-
-pointerDown=false;
-
-}
-
-
-host.addEventListener("pointerup",stopDrag);
-
-host.addEventListener("pointercancel",stopDrag);
-
-
-host.addEventListener("wheel",event=>{
-
-event.preventDefault();
-
-targetDistance=clamp(
-
-    targetDistance+event.deltaY*.025,
-
-    8,
-
-    );
-
-},{passive:false});
-
-
-host.addEventListener("contextmenu",event=>event.preventDefault());
-
-}
-
-
-function updateInteractiveCamera(){
-    if (!camera || !rocket) return;
-    cameraYaw += (targetYaw-cameraYaw)*0.12;
-    cameraPitch += (targetPitch-cameraPitch)*0.12;
-    cameraDistance += (targetDistance-cameraDistance)*0.12;
-    const target = new THREE.Vector3(
-        rocket.position.x,
-        rocket.position.y + 2.0,
-        rocket.position.z
-    );
-    const horizontal = Math.cos(cameraPitch)*cameraDistance;
-    camera.position.set(
-        target.x + Math.sin(cameraYaw)*horizontal,
-        target.y + Math.sin(cameraPitch)*cameraDistance,
-        target.z + Math.cos(cameraYaw)*horizontal
-    );
-    camera.lookAt(target);
-}
-
-function soundIsEnabled(){
-
-return $("soundEnabled")&&$("soundEnabled").checked;
-
-}
-
-
-function initializeAudio(){
-
-if(audioReady)return;
-
-
-const AudioCtx=window.AudioContext||window.webkitAudioContext;
-
-if(!AudioCtx)return;
-
-
-audioContext=new AudioCtx();
-
-masterGain=audioContext.createGain();
-
-masterGain.gain.value=.45;
-
-masterGain.connect(audioContext.destination);
-
-
-audioReady=true;
-
-}
-
-
-function soundTone(freq,duration,type="sine",volume=.2){
-
-if(!soundIsEnabled())return;
-
-initializeAudio();
-
-if(!audioContext)return;
-
-
-if(audioContext.state==="suspended"){
-
-    audioContext.resume();
-
-}
-
-const osc=audioContext.createOscillator();
-
-const gain=audioContext.createGain();
-
-
-osc.type=type;
-
-osc.frequency.setValueAtTime(freq,audioContext.currentTime);
-
-
-gain.gain.setValueAtTime(.0001,audioContext.currentTime);
-
-gain.gain.exponentialRampToValueAtTime(
-
-    Math.max(.001,volume),
-
-    audioContext.currentTime+.015
-
-);
-
-gain.gain.exponentialRampToValueAtTime(
-
-    .0001,
-
-    audioContext.currentTime+duration
-
-);
-
-
-osc.connect(gain);
-
-gain.connect(masterGain);
-
-osc.start();
-
-osc.stop(audioContext.currentTime+duration+.03);
-
-}
-
-
-function soundCountdown(){
-
-if(!soundIsEnabled())return;
-
-soundTone(880,.16,"sine",.18);
-
-setTimeout(()=>soundTone(880,.16,"sine",.18),650);
-
-setTimeout(()=>soundTone(880,.16,"sine",.18),1300);
-
-setTimeout(()=>soundTone(1175,.42,"sine",.25),1950);
-
-}
-
-function startEngineSound(){
-
-if(!soundIsEnabled()||!audioContext||engineOscillator)return;
-
-
-engineOscillator=audioContext.createOscillator();
-
-engineGain=audioContext.createGain();
-
-
-const filter=audioContext.createBiquadFilter();
-
-filter.type="lowpass";
-
-filter.frequency.value=180;
-
-
-engineOscillator.type="sawtooth";
-
-engineOscillator.frequency.value=48;
-
-engineGain.gain.value=.0001;
-
-
-engineOscillator.connect(filter);
-
-filter.connect(engineGain);
-
-engineGain.connect(masterGain);
-
-
-engineGain.gain.setTargetAtTime(
-
-    .12,
-
-    audioContext.currentTime,
-
-    .8
-
-);
-
-
-engineOscillator.start();
-
-}
-
-
-function stopEngineSound(){
-
-if(!engineOscillator)return;
-
-
-try{
-
-    engineGain.gain.setTargetAtTime(
-
-    .0001,
-
-    audioContext.currentTime,
-
-    .2
-
-    );
-
-    engineOscillator.stop(audioContext.currentTime+.8);
-
-}catch(error){}
-
-
-engineOscillator=null;
-
-engineGain=null;
-
-}
-
-
-function updateEngineSound(){
-
-if(!audioReady||!soundIsEnabled())return;
-
-
-if(simTime>=8&&simTime<105&&running){
-
-    if(!engineOscillator)startEngineSound();
-
-}else{
-
-    stopEngineSound();
-
-}
-
-}
-
-
-/* ==========================================================
-
-    EVENTOS DE VOO
-
-    ========================================================== */
-
-
-function checkFlightEvents(){
-
-if(simTime>=6&&!eventFlags.ignition){
-
-    eventFlags.ignition=true;
-
-    addLog("eventIgnition");
-
-    soundTone(180,.7,"sawtooth",.24);
-
-}
-
-
-if(simTime>=8&&!eventFlags.liftoff){
-
-eventFlags.liftoff=true;
-
-addLog("eventLiftoff");
-
-soundTone(90,1.3,"sawtooth",.35);
-
-}
-
-
-if(current.altitude>=18000&&!eventFlags.clouds){
-
-eventFlags.clouds=true;
-
-addLog("eventClouds");
-
-}
-
-
-if(current.altitude>=80000&&!eventFlags.high){
-
-eventFlags.high=true;
-
-addLog("eventHigh");
-
-}
-
-
-if(current.altitude>=95000&&!eventFlags.space){
-
-eventFlags.space=true;
-
-addLog("eventSpace");
-
-soundTone(740,.8,"sine",.12);
-
-}
-
-
-if(simTime>=125&&!eventFlags.apogee){
-
-eventFlags.apogee=true;
-
-addLog("eventApogee");
-
-}
-
-
-if(simTime>=125&&!eventFlags.descent){
-
-eventFlags.descent=true;
-
-    addLog("eventDescent");
-
-}
-
-
-if(simTime>=195&&!eventFlags.chute){
-
-    eventFlags.chute=true;
-
-    addLog("eventChute");
-
-    soundTone(520,.25,"triangle",.25);
-
-    setTimeout(()=>soundTone(760,.5,"triangle",.18),240);
-
-}
-
-
-if(simTime>=235&&!eventFlags.landed){
-
-    eventFlags.landed=true;
-
-    addLog("eventLanded");
-
-    soundTone(160,.8,"sine",.25);
-
-    stopEngineSound();
-
-}
-
-}
-
-
-/* ==========================================================
-
-    GRÁFICOS DE TELEMETRIA
-
-    ========================================================== */
-
-
-function initChart(){
-
-const ctx=$("telemetryChart").getContext("2d");
-
-
-chart=new Chart(ctx,{
-
-    type:"line",
-
-    data:{
-
-    labels:[],
-
-    datasets:[
-
-     {
-
-     label:t("altitudeChart"),
-
-     data:[],
-
-     borderColor:"#4bdcff",
-
-     backgroundColor:"rgba(75,220,255,.10)",
-
-     borderWidth:2,
-
-     fill:true,
-
-     tension:.28,
-
-     pointRadius:0,
-
-     yAxisID:"y"
-
- },
-
- {
-
-     label:t("speedChart"),
-
-     data:[],
-
-     borderColor:"#ffc16d",
-
-     backgroundColor:"transparent",
-
-     borderWidth:2,
-
-     tension:.28,
-
-     pointRadius:0,
-
-     yAxisID:"y1"
-
+function checkFlightEvents() {
+ if(simTime>5&&!eventFlags.ignition) {
+  eventFlags.ignition=true;
+  addLog("eventIgnition");
  }
 
-]
-
-},
-
-options:{
-
-responsive:true,
-
-maintainAspectRatio:false,
-
-animation:false,
-
-interaction:{mode:"index",intersect:false},
-
-plugins:{
-
- legend:{
-
-     labels:{
-
-     color:"#c1d1df",
-
-     font:{size:10},
-
-     boxWidth:10
-
+ if(simTime>9&&!eventFlags.liftoff) {
+  eventFlags.liftoff=true;
+  addLog("eventLiftoff");
  }
 
-},
-
-tooltip:{
-
- backgroundColor:"#101e2d",
-
- borderColor:"#29445c",
-
- borderWidth:1
-
-}
-
-},
-
-scales:{
-
-x:{
-
- ticks:{color:"#8296aa",maxTicksLimit:8},
-
- grid:{color:"rgba(120,150,180,.12)"}
-
-},
-
-y:{
-
- min:0,
-
- max:110,
-
- title:{
-
-     display:true,
-
-     text:"Altitude (km)",
-
-     color:"#4bdcff"
-
- },
-
- ticks:{color:"#4bdcff"},
-
- grid:{color:"rgba(120,150,180,.12)"}
-
-},
-
-y1:{
-
- min:0,
-
- max:2500,
-
- position:"right",
-
- title:{
-
-            display:true,
-
-            text:"Speed (m/s)",
-
-            color:"#ffc16d"
-
-        },
-
-        ticks:{color:"#ffc16d"},
-
-        grid:{drawOnChartArea:false}
-
-        }
-
-    }
-
-    }
-
-});
-
-}
-
-
-function updateChart(){
-
-if(!chart)return;
-
-
-chart.data.labels=samples.map(s=>Math.round(s.time)+"s");
-
-chart.data.datasets[0].data=
-
-    samples.map(s=>s.altitude/1000);
-
-chart.data.datasets[1].data=
-
-    samples.map(s=>Math.abs(s.velocity));
-
-
-chart.update("none");
-
-}
-
-
-function refreshChart(){
-
-if(!chart)return;
-
-
-chart.data.datasets[0].label=t("altitudeChart");
-
-chart.data.datasets[1].label=t("speedChart");
-
-chart.update("none");
-
-}
-
-/* ==========================================================
-
-    MAPA E PONTO DE ATERRAGEM
-
-    ========================================================== */
-
-
-function destinationPoint(lat,lon,distanceKm,bearingDeg){
-
-const R=6371;
-
-const bearing=bearingDeg*Math.PI/180;
-
-const lat1=lat*Math.PI/180;
-
-const lon1=lon*Math.PI/180;
-
-const angular=distanceKm/R;
-
-
-const lat2=Math.asin(
-
-    Math.sin(lat1)*Math.cos(angular)+
-
-    Math.cos(lat1)*Math.sin(angular)*Math.cos(bearing)
-
-);
-
-
-const lon2=lon1+Math.atan2(
-
-    Math.sin(bearing)*Math.sin(angular)*Math.cos(lat1),
-
-    Math.cos(angular)-Math.sin(lat1)*Math.sin(lat2)
-
-);
-
-
-return[
-
-    lat2*180/Math.PI,
-
-    lon2*180/Math.PI
-
-];
-
-}
-
-
-const LANDING_COORDS=destinationPoint(
-
-LAUNCH_LAT,
-
-LAUNCH_LON,
-
-LANDING_DISTANCE_KM,
-
-);
-
-
-let launchMarker=null;
-
-let landingMarker=null;
-
-let routeLine=null;
-
-
-function initMap(){
-
-map=L.map("map").setView(
-
- [LAUNCH_LAT,LAUNCH_LON],
-
-);
-
-
-L.tileLayer(
-
- "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-
- {
-
-     maxZoom:19,
-
-     attribution:"&copy; OpenStreetMap contributors"
-
+ if(current.altitude>18000&&!eventFlags.clouds) {
+  eventFlags.clouds=true;
+  addLog("eventClouds");
  }
 
-).addTo(map);
-
-
-const launchIcon=L.divIcon({
-
- className:"",
-
- html:'<div style="width:34px;height:34px;border-radius:50%;background:#081522;border:2px solid #4bdcff;display:grid;place-items:center;font-size:17px;box-shadow:0 0 14px #4bdcff99"> </div>',
-
- iconSize:[34,34],
-
- iconAnchor:[17,17]
-
-});
-
-
-const landingIcon=L.divIcon({
-
- className:"",
-
- html:'<div style="width:32px;height:32px;border-radius:50%;background:#182315;border:2px solid #42dfa5;display:grid;place-items:center;font-size:16px;box-shadow:0 0 14px #42dfa599"> </div>',
-
- iconSize:[32,32],
-
- iconAnchor:[16,16]
-
-});
-
-
-launchMarker=L.marker(
-
- [LAUNCH_LAT,LAUNCH_LON],
-
- {icon:launchIcon}
-
-).addTo(map);
-
-
-landingMarker=L.marker(
-
- LANDING_COORDS,
-
- {icon:landingIcon}
-
-).addTo(map);
-
-
-routeLine=L.polyline(
-
- [
-
- [LAUNCH_LAT,LAUNCH_LON],
-
- LANDING_COORDS
-
- ],
-
- {
-
- color:"#4bdcff",
-
- weight:4,
-
- opacity:.9,
-
- dashArray:"8 8"
-
+ if(current.altitude>80000&&!eventFlags.high) {
+  eventFlags.high=true;
+  addLog("eventHigh");
  }
 
-).addTo(map);
-
-
-L.circle(
-
-[LAUNCH_LAT,LAUNCH_LON],
-
-{
-
- radius:500,
-
- color:"#4bdcff",
-
- weight:1,
-
- fillColor:"#4bdcff",
-
- fillOpacity:.06
-
+ if(simTime>=TOTAL_TIME&&!eventFlags.apogee) {
+  eventFlags.apogee=true;
+  addLog("eventApogee");
+ }
 }
-
-).addTo(map);
-
-
-L.circle(
-
-LANDING_COORDS,
-
-{
-
- radius:350,
-
- color:"#42dfa5",
-
- weight:1,
-
- fillColor:"#42dfa5",
-
- fillOpacity:.08
-
-}
-
-).addTo(map);
-
-
-launchMarker.bindPopup(t("mapLaunch"));
-
-landingMarker.bindPopup(t("mapLanding"));
-
-
-map.fitBounds(routeLine.getBounds(),{padding:[35,35]});
-
-
-const control=L.control({position:"topright"});
-
-
-control.onAdd=function(){
-
-const div=L.DomUtil.create("div");
-
-div.innerHTML=
-
-    '<a href="https://www.google.com/maps/search/?api=1&query='+
-
-    LANDING_COORDS[0]+','+LANDING_COORDS[1]+
-
-    '" target="_blank" rel="noopener" '+
-
- 'style="display:block;padding:8px 10px;background:white;color:#142536;font:bold 10px Arial;text-decoration:none;border-radius:4px">'+
-
-    t("google")+'</a>';
-
-
-    L.DomEvent.disableClickPropagation(div);
-
-    return div;
-
-};
-
-
-control.addTo(map);
-
-}
-
-
-function refreshMapLabels(){
-
-if(!launchMarker||!landingMarker)return;
-
-launchMarker.setPopupContent(t("mapLaunch"));
-
-landingMarker.setPopupContent(t("mapLanding"));
-
-}
-
 
 /* ==========================================================
-
-    ATUALIZAÇÃO DA SIMULAÇÃO
-
-    ========================================================== */
-
-
-function updateSimulation(delta){
-
-if(!running)return;
-
-
-simTime+=delta*simSpeed;
-
-
-if(simTime>=TOTAL_TIME){
-
-    simTime=TOTAL_TIME;
-
-    finished=true;
-
-    running=false;
-
-    stopEngineSound();
-
-}
-
-
-current=flightModel(simTime);
-
-
-checkFlightEvents();
-
-updateEngineSound();
-
-
-if(
-
-    samples.length===0||
-
-    simTime-samples[samples.length-1].time>=.65||
-
-    finished
-
-){
-
-    samples.push({time:simTime,...current});
-
-
-    if(samples.length>420)samples.shift();
-
-
-    updateChart();
-
-}
-
-
-updateInterface();
-
-}
-
-
-/* ==========================================================
-
-    TEXTURAS E MATERIAIS
-
-    ========================================================== */
-
-
-function makeCanvasTexture(canvas){
-
-const texture=new THREE.CanvasTexture(canvas);
-
-texture.colorSpace=THREE.SRGBColorSpace;
-
-return texture;
-
-}
-
-
-function createFlagTexture(country){
-
-const canvas=document.createElement("canvas");
-
-canvas.width=300;
-
-canvas.height=180;
-
-
-const ctx=canvas.getContext("2d");
-
-
-if(country==="br"){
-
-    ctx.fillStyle="#159447";
-
-    ctx.fillRect(0,0,300,180);
-
-
-    ctx.fillStyle="#ffdf32";
-
-    ctx.beginPath();
-
-    ctx.moveTo(150,15);
-
-    ctx.lineTo(285,90);
-
-    ctx.lineTo(150,165);
-
-    ctx.lineTo(15,90);
-
-    ctx.closePath();
-
-    ctx.fill();
-
-
-    ctx.fillStyle="#1765a6";
-
-    ctx.beginPath();
-
-    ctx.arc(150,90,42,0,Math.PI*2);
-
-    ctx.fill();
-
-
-    ctx.strokeStyle="#fff";
-
-ctx.lineWidth=5;
-ctx.beginPath();
-
-ctx.arc(150,90,39,Math.PI*1.08,Math.PI*1.92);
-
-ctx.stroke();
-
-}else{
-
-ctx.fillStyle="#fff";
-
-ctx.fillRect(0,0,300,180);
-
-
-ctx.fillStyle="#c9273d";
-
-ctx.beginPath();
-
-ctx.ellipse(150,90,38,25,0,Math.PI,0);
-
-ctx.fill();
-
-
-ctx.fillStyle="#1456a0";
-
-ctx.beginPath();
-
-ctx.ellipse(150,90,38,25,0,0,Math.PI);
-
-ctx.fill();
-
-
-ctx.fillStyle="#111";
-
-
-const bars=[
-
- [70,38],[230,38],[70,142],[230,142]
-
-];
-
-
-bars.forEach(([x,y])=>{
-
- ctx.save();
-
- ctx.translate(x,y);
-
- ctx.rotate(-.25);
-
- ctx.fillRect(-18,-12,36,5);
-
- ctx.fillRect(-18,-2,36,5);
-
- ctx.fillRect(-18,8,36,5);
-
-    ctx.restore();
-
-    });
-
-}
-
-
-return makeCanvasTexture(canvas);
-
-}
-
-
-function createTextTexture(text){
-
-const canvas=document.createElement("canvas");
-
-canvas.width=512;
-
-canvas.height=128;
-
-
-const ctx=canvas.getContext("2d");
-
-ctx.clearRect(0,0,512,128);
-
-ctx.font="900 66px Arial";
-
-ctx.fillStyle="#f1f5f9";
-
-ctx.textAlign="center";
-
-ctx.textBaseline="middle";
-
-ctx.shadowColor="#000";
-
-ctx.shadowBlur=8;
-
-ctx.fillText(text,256,64);
-
-
-return makeCanvasTexture(canvas);
-
-}
-
-
-function createCloudTexture(){
-
-const canvas=document.createElement("canvas");
-
-canvas.width=256;
-
-canvas.height=160;
-
-
-const ctx=canvas.getContext("2d");
-
-ctx.clearRect(0,0,256,160);
-
-
-const puff=(x,y,r,alpha)=>{
-
-const g=ctx.createRadialGradient(x,y,2,x,y,r);
-
-g.addColorStop(0,`rgba(255,255,255,${alpha})`);
-
-g.addColorStop(.45,`rgba(245,249,252,${alpha*.82})`);
-
-g.addColorStop(.75,`rgba(219,232,241,${alpha*.38})`);
-
-g.addColorStop(1,"rgba(210,225,236,0)");
-
-
-ctx.fillStyle=g;
-
-ctx.beginPath();
-
-ctx.arc(x,y,r,0,Math.PI*2);
-
-ctx.fill();
-
-};
-
-
-for(let i=0;i<36;i++){
-
-const x=25+Math.random()*206;
-
-const y=30+Math.random()*105;
-
-const r=15+Math.random()*45;
-
-puff(x,y,r,.24+Math.random()*.32);
-
-}
-
-
-const base=ctx.createLinearGradient(0,45,0,150);
-
-base.addColorStop(0,"rgba(255,255,255,0)");
-
-base.addColorStop(.55,"rgba(245,249,252,.42)");
-
-base.addColorStop(1,"rgba(218,231,240,0)");
-
-
-ctx.fillStyle=base;
-
-ctx.fillRect(0,40,256,120);
-
-
-return makeCanvasTexture(canvas);
-
-}
-
-
-function createSmokeTexture(){
-
-const canvas=document.createElement("canvas");
-
-canvas.width=64;
-
-canvas.height=64;
-
-
-const ctx=canvas.getContext("2d");
-
-const g=ctx.createRadialGradient(32,32,2,32,32,31);
-
-
-g.addColorStop(0,"rgba(255,255,255,.9)");
-
-g.addColorStop(.35,"rgba(235,240,244,.65)");
-
-g.addColorStop(.72,"rgba(210,220,228,.22)");
-
-g.addColorStop(1,"rgba(190,205,216,0)");
-
-
-ctx.fillStyle=g;
-
-ctx.fillRect(0,0,64,64);
-
-
-return makeCanvasTexture(canvas);
-
-}
-
-
-/* ==========================================================
-
-    FOGUETE
-
-    Corpo fino, preto e com acabamento metálico.
-
-    A geometria é ilustrativa, não é CAD oficial.
-
-    ========================================================== */
-
-
-function buildRocket(){
-
-const group=new THREE.Group();
-
-
-const black=new THREE.MeshStandardMaterial({
-
-color:0x101419,
-
-metalness:.86,
-
-roughness:.25
-
-});
-
-
-const blackMatte=new THREE.MeshStandardMaterial({
-
-color:0x05080c,
-
-metalness:.55,
-
-roughness:.42
-
-});
-
-
-const titanium=new THREE.MeshStandardMaterial({
-
-color:0x8997a2,
-
-metalness:.92,
-
-roughness:.2
-
-});
-
-
-const paleMetal=new THREE.MeshStandardMaterial({
-
-color:0xc2ccd4,
-
-metalness:.85,
-
-roughness:.22
-
-});
-
-
-const bodyRadius=.27;
-
-const bodyLength=7.25;
-
-
-// Corpo principal estreito e comprido.
-
-const body=new THREE.Mesh(
-
-new THREE.CylinderGeometry(
-
- bodyRadius,
-
- bodyRadius,
-
- bodyLength,
-
- 48,
-
- 1,
-
- false
-
-),
-
-black
-
-);
-
-body.position.y=4.05;
-
-group.add(body);
-
-
-// Nariz afilado.
-
-const nose=new THREE.Mesh(
-
-new THREE.ConeGeometry(bodyRadius,1.35,48),
-
-paleMetal
-
-);
-
-nose.position.y=8.35;
-
-group.add(nose);
-
-
-// União entre nariz e corpo.
-
-const shoulder=new THREE.Mesh(
-
-new THREE.CylinderGeometry(
-
- bodyRadius,
-
- bodyRadius,
-
- .12,
-
-),
-
-titanium
-
-);
-
-shoulder.position.y=7.42;
-
-group.add(shoulder);
-
-// Faixas estruturais discretas.
-
-for(let i=0;i<7;i++){
-
-const ring=new THREE.Mesh(
-
-    new THREE.TorusGeometry(bodyRadius+.006,.012,8,48),
-
-    titanium
-
-);
-
-ring.rotation.x=Math.PI/2;
-
-ring.position.y=1.05+i*.94;
-
-group.add(ring);
-
-}
-
-
-// Pequena faixa de identificação.
-
-const band=new THREE.Mesh(
-
-new THREE.CylinderGeometry(
-
-    bodyRadius+.012,
-
-    bodyRadius+.012,
-
-    .16,
-
-),
-
-titanium
-
-);
-
-band.position.y=5.8;
-
-group.add(band);
-
-
-// Aletas finas, quatro unidades.
-
-for(let i=0;i<4;i++){
-
-const angle=i*Math.PI/2;
-
-
-const shape=new THREE.Shape();
-
-shape.moveTo(0,0);
-
-shape.lineTo(.18,.12);
-
-shape.lineTo(.62,1.25);
-
-shape.lineTo(.42,1.34);
-
-shape.lineTo(.06,.68);
-
-shape.closePath();
-
-
-const geometry=new THREE.ExtrudeGeometry(shape,{
-
-    depth:.055,
-
-    bevelEnabled:true,
-
-    bevelSegments:2,
-
-    steps:1,
-
-    bevelSize:.025,
-
-    bevelThickness:.025
-
-});
-
-
-const fin=new THREE.Mesh(geometry,blackMatte);
-
-fin.position.set(0,.35,0);
-
-fin.rotation.y=angle;
-
-group.add(fin);
-
-}
-
-
-// Saia de motor.
-
-const skirt=new THREE.Mesh(
-
-new THREE.CylinderGeometry(.28,.37,.45,48),
-
-blackMatte
-
-);
-
-skirt.position.y=.48;
-
-group.add(skirt);
-
-
-// Bocal do motor.
-
-const nozzle=new THREE.Mesh(
-
-new THREE.CylinderGeometry(.18,.29,.62,40,true),
-
-titanium
-
-);
-
-nozzle.position.y=.02;
-
-group.add(nozzle);
-
-
-const nozzleLip=new THREE.Mesh(
-
-new THREE.TorusGeometry(.29,.035,10,40),
-
-titanium
-
-);
-
-nozzleLip.rotation.x=Math.PI/2;
-
-nozzleLip.position.y=-.29;
-
-group.add(nozzleLip);
-
-
-// Bandeira brasileira.
-
-const brazilFlag=new THREE.Mesh(
-
-new THREE.PlaneGeometry(.42,.25),
-
-new THREE.MeshBasicMaterial({
-
- map:createFlagTexture("br"),
-
- side:THREE.DoubleSide
-
-})
-
-);
-
-brazilFlag.position.set(0,5.25,.276);
-
-group.add(brazilFlag);
-
-
-// Bandeira sul-coreana.
-
-const koreaFlag=new THREE.Mesh(
-
-new THREE.PlaneGeometry(.42,.25),
-
-new THREE.MeshBasicMaterial({
-
- map:createFlagTexture("kr"),
-
- side:THREE.DoubleSide
-
-})
-
-);
-
-koreaFlag.position.set(0,4.78,.276);
-
-group.add(koreaFlag);
-
-
-// Identificação SEBIT.
-
-const logo=new THREE.Mesh(
-
-new THREE.PlaneGeometry(.76,.19),
-
-new THREE.MeshBasicMaterial({
-
- map:createTextTexture("SEBIT"),
-
- transparent:true,
-
- side:THREE.DoubleSide,
-
- depthWrite:false
-
-})
-
-);
-
-logo.position.set(0,3.75,.276);
-
-group.add(logo);
-
-
-// Linhas de reforço ao longo do corpo.
-
-for(let i=0;i<8;i++){
-
-const angle=i*Math.PI/4;
-
-
-const rail=new THREE.Mesh(
-
- new THREE.BoxGeometry(.012,6.6,.012),
-
- titanium
-
-);
-
-
-rail.position.set(
-
- Math.sin(angle)*bodyRadius,
-
- 4.0,
-
- Math.cos(angle)*bodyRadius
-
-);
-
-group.add(rail);
-
-}
-
-
-// Chama externa.
-
-flame=new THREE.Mesh(
-
-new THREE.ConeGeometry(.38,3.2,32),
-
-new THREE.MeshBasicMaterial({
-
-    color:0xff6a16,
-
-    transparent:true,
-
-    opacity:.88,
-
-    depthWrite:false
-
-})
-
-);
-
-flame.rotation.x=Math.PI;
-
-flame.position.y=-1.85;
-
-group.add(flame);
-
-
-// Núcleo claro da chama.
-
-flameCore=new THREE.Mesh(
-
-new THREE.ConeGeometry(.19,2.5,28),
-
-new THREE.MeshBasicMaterial({
-
-    color:0xffe6a3,
-
-    transparent:true,
-
-    opacity:.96,
-
-    depthWrite:false
-
-})
-
-);
-
-flameCore.rotation.x=Math.PI;
-
-flameCore.position.y=-1.45;
-
-group.add(flameCore);
-
-// Luz de propulsão.
-
-flameGlow=new THREE.PointLight(
-
-    0xff7629,
-
-    0,
-
-    17,
-
-);
-
-flameGlow.position.y=-1;
-
-group.add(flameGlow);
-
-
-flame.visible=false;
-
-flameCore.visible=false;
-
-
-// Escala compacta para a cena cinematográfica.
-
-group.scale.setScalar(.43);
-
-
-return group;
-
-}
-
-
-/* ==========================================================
-
-    PLATAFORMA E TORRE
-
-    ========================================================== */
-
-
-function buildLaunchPad(){
-
-const group=new THREE.Group();
-
-
-const concrete=new THREE.MeshStandardMaterial({
-
-    color:0x58636b,
-
-    roughness:.94
-
-});
-
-const metal=new THREE.MeshStandardMaterial({
-
-color:0x263541,
-
-metalness:.78,
-
-roughness:.36
-
-});
-
-
-const yellow=new THREE.MeshStandardMaterial({
-
-color:0xd9a43c,
-
-metalness:.35,
-
-roughness:.55
-
-});
-
-
-const slab=new THREE.Mesh(
-
-new THREE.BoxGeometry(18,.45,18),
-
-concrete
-
-);
-
-slab.position.y=-.23;
-
-group.add(slab);
-
-
-const base=new THREE.Mesh(
-
-new THREE.CylinderGeometry(1.7,2.05,.48,48),
-
-metal
-
-);
-
-base.position.y=.12;
-
-group.add(base);
-
-
-const innerPad=new THREE.Mesh(
-
-new THREE.CylinderGeometry(1.15,1.25,.16,48),
-
-yellow
-
-);
-
-innerPad.position.y=.42;
-
-group.add(innerPad);
-
-
-// Trilhos de fixação.
-
-for(let i=0;i<4;i++){
-
-const a=i*Math.PI/2;
-
-
-const rail=new THREE.Mesh(
-
-    new THREE.BoxGeometry(.11,.55,1.7),
-
-    yellow
-
-);
-
-
-rail.position.set(
-
-    Math.sin(a)*1.05,
-
-    .62,
-
-    Math.cos(a)*1.05
-
-);
-
-
-rail.rotation.y=a;
-
-group.add(rail);
-
-}
-
-
-// Torre de serviço.
-
-launchTower=new THREE.Group();
-
-
-const towerMat=new THREE.MeshStandardMaterial({
-
-color:0x647783,
-
-metalness:.75,
-
-roughness:.38
-
-});
-
-const tx=3.3;
-
-const tz=-.6;
-
-const h=12;
-
-
-for(const x of [-.32,.32]){
-
-for(const z of [-.32,.32]){
-
-    const beam=new THREE.Mesh(
-
-    new THREE.BoxGeometry(.11,h,.11),
-
-    towerMat
-
-    );
-
-    beam.position.set(tx+x,h/2,tz+z);
-
-    launchTower.add(beam);
-
-}
-
-}
-
-
-for(let y=1;y<h;y+=1.25){
-
-const cross1=new THREE.Mesh(
-
-    new THREE.BoxGeometry(.72,.075,.075),
-
-    towerMat
-
-);
-
-cross1.position.set(tx,y,tz);
-
-launchTower.add(cross1);
-
-
-const cross2=new THREE.Mesh(
-
-    new THREE.BoxGeometry(.075,.075,.72),
-
-    towerMat
-
-);
-
-cross2.position.set(tx,y,tz);
-
-launchTower.add(cross2);
-
-
-const diagonal=new THREE.Mesh(
-
-    new THREE.BoxGeometry(.075,1.25,.075),
-
-    yellow
-
-    );
-
-    diagonal.position.set(tx,y+.55,tz);
-
-    diagonal.rotation.z=.55;
-
-    launchTower.add(diagonal);
-
-}
-
-
-group.add(launchTower);
-
-
-// Equipamentos técnicos junto à base.
-
-for(let i=0;i<4;i++){
-
-    const box=new THREE.Mesh(
-
-    new THREE.BoxGeometry(.65,.62,.7),
-
-    metal
-
-    );
-
-    box.position.set(-3.2+i*.9,.32,3.1);
-
-    group.add(box);
-
-}
-
-
-scene.add(group);
-
-return group;
-
-}
-
-
-/* ==========================================================
-
-    SOLO, VEGETAÇÃO E HORIZONTE
-
-    ========================================================== */
-
-
-function createGround(){
-    const group = new THREE.Group();
-    const landMat = new THREE.MeshStandardMaterial({color:0x426746, roughness:1});
-    const distantMat = new THREE.MeshStandardMaterial({color:0x294b38, roughness:1});
-    const oceanMat = new THREE.MeshStandardMaterial({color:0x176c83, roughness:0.34, metalness:0.12});
-    const beachMat = new THREE.MeshStandardMaterial({color:0xc3aa78, roughness:1});
-
-    // Faixa continental tropical inspirada na costa de Alcântara, Maranhão.
-    const land = new THREE.Mesh(new THREE.PlaneGeometry(1100, 760), landMat);
-    land.rotation.x = -Math.PI/2;
-    land.position.set(0, -0.48, 180);
-    group.add(land);
-
-    // Oceano Atlântico e faixa de areia no horizonte costeiro.
-    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(1400, 650), oceanMat);
-    ocean.rotation.x = -Math.PI/2;
-    ocean.position.set(0, -0.54, -520);
-    group.add(ocean);
-    const beach = new THREE.Mesh(new THREE.PlaneGeometry(1100, 42), beachMat);
-    beach.rotation.x = -Math.PI/2;
-    beach.position.set(0, -0.46, -185);
-    group.add(beach);
-
-    // Vegetação baixa de restinga e mata costeira.
-    for (let i=0; i<300; i++) {
-        const x = (Math.random()-0.5)*520;
-        const z = (Math.random()-0.5)*520 + 150;
-        if (Math.abs(x)<14 && Math.abs(z)<14) continue;
-        const radius = 0.45 + Math.random()*1.35;
-        const bush = new THREE.Mesh(
-            new THREE.IcosahedronGeometry(radius,1),
-            Math.random()>0.35 ? landMat : distantMat
-        );
-        bush.scale.set(1.1+Math.random()*0.8, 0.35+Math.random()*0.35, 1.1+Math.random()*0.8);
-        bush.position.set(x,-0.25,z);
-        group.add(bush);
-    }
-
-    // Palmeiras esparsas para caracterizar o litoral maranhense.
-    const trunkMat = new THREE.MeshStandardMaterial({color:0x795b39});
-    const leafMat = new THREE.MeshStandardMaterial({color:0x285b36, roughness:1});
-    for (let i=0; i<28; i++) {
-        const px = (Math.random()-0.5)*420;
-        const pz = 25 + Math.random()*360;
-        const height = 5 + Math.random()*4;
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.24,height,7),trunkMat);
-        trunk.position.set(px,height/2,pz);
-        group.add(trunk);
-        for (let j=0; j<7; j++) {
-            const angle = j*Math.PI*2/7;
-            const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.65,5,5),leafMat);
-            leaf.position.set(px+Math.cos(angle)*1.6,height+0.7,pz+Math.sin(angle)*1.6);
-            leaf.rotation.z = -0.9;
-            leaf.rotation.y = -angle;
-            group.add(leaf);
-        }
-    }
-    scene.add(group);
-    ground = group;
-}
-
-function createSky(){
-
-const geometry=new THREE.SphereGeometry(480,48,32);
-
-
-const material=new THREE.ShaderMaterial({
-
-    side:THREE.BackSide,
-
-    uniforms:{
-
-    altitude:{value:0},
-
-    horizon:{value:new THREE.Color(0xc5e3f1)},
-
-    zenith:{value:new THREE.Color(0x397fb5)},
-
-    space:{value:new THREE.Color(0x020610)}
-
-    },
-
-    vertexShader:`
-
-    varying vec3 vWorld;
-
-    void main(){
-
-     vec4 worldPosition=modelMatrix*vec4(position,1.0);
-
-     vWorld=normalize(worldPosition.xyz);
-
-     gl_Position=projectionMatrix*viewMatrix*worldPosition;
-
-    }
-
-    `,
-
-    fragmentShader:`
-
-    uniform float altitude;
-
-    uniform vec3 horizon;
-
-    uniform vec3 zenith;
-
-    uniform vec3 space;
-
-    varying vec3 vWorld;
-
-
-    void main(){
-
-        float h=clamp(vWorld.y*.5+.5,0.0,1.0);
-
-        vec3 sky=mix(horizon,zenith,smoothstep(.15,.88,h));
-
-        float darkness=smoothstep(18000.0,90000.0,altitude);
-
-        sky=mix(sky,space,darkness);
-
-        gl_FragColor=vec4(sky,1.0);
-
-    }
-
-    `
-
-});
-
-
-skyDome=new THREE.Mesh(geometry,material);
-
-skyDome.name="skyDome";
-
-scene.add(skyDome);
-
-}
-
-
-/* ==========================================================
-
-    NUVENS DENSAS — VÁRIAS CAMADAS E SPRITES
-
-    ========================================================== */
-
-
-const cloudTexture=createCloudTexture();
-
-
-function createCloudLayer(y, spread, count, scaleFactor=1){
-    const group = new THREE.Group();
-    for (let i=0; i<count; i++) {
-        const material = new THREE.SpriteMaterial({
-            map:cloudTexture,
-            color:i%5===0 ? 0xdde8ef : 0xffffff,
-            transparent:true,
-            opacity:0.38 + Math.random()*0.09,
-            depthWrite:false,
-            fog:true
-        });
-        const sprite = new THREE.Sprite(material);
-        const sx = (10+Math.random()*19)*scaleFactor;
-        const sy = (5+Math.random()*9)*scaleFactor;
-        sprite.scale.set(sx,sy,1);
-        sprite.position.set(
-            (Math.random()-0.5)*spread,
-            y+(Math.random()-0.5)*4,
-            (Math.random()-0.5)*spread
-        );
-        group.add(sprite);
-    }
-    scene.add(group);
-    clouds.push(group);
-    return group;
-}
-
-function createDenseClouds(){
-    // Camadas espaçadas: aproximadamente metade da densidade original.
-    createCloudLayer(4,180,45,0.85);
-    createCloudLayer(9,260,50,0.95);
-    createCloudLayer(15,340,42,1.05);
-    createCloudLayer(21,440,35,1.15);
-}
-
-function createStarSprite(name,x,y,z,size,color=0xffffff){
-
-const geometry=new THREE.BufferGeometry();
-
-
-geometry.setAttribute(
-
-    "position",
-
-    new THREE.Float32BufferAttribute([x,y,z],3)
-
-);
-
-
-const material=new THREE.PointsMaterial({
-
-    color,
-
-    size,
-
-    sizeAttenuation:false,
-
-    transparent:true,
-
-    opacity:0,
-
-    depthWrite:false
-
-});
-
-
-const point=new THREE.Points(geometry,material);
-
-point.userData.starName=name;
-
-
-return point;
-
-}
-
-
-function createLabelSprite(text){
-
-const canvas=document.createElement("canvas");
-
-canvas.width=512;
-
-canvas.height=128;
-
-
-const ctx=canvas.getContext("2d");
-
-ctx.font="bold 44px Arial";
-
-ctx.textAlign="center";
-
-ctx.textBaseline="middle";
-
-ctx.fillStyle="#d8efff";
-
-ctx.shadowColor="#66cfff";
-
-ctx.shadowBlur=12;
-
-ctx.fillText(text,256,64);
-
-const texture=makeCanvasTexture(canvas);
-
-
-const sprite=new THREE.Sprite(
-
-    new THREE.SpriteMaterial({
-
-    map:texture,
-
-    transparent:true,
-
-    opacity:0,
-
-    depthWrite:false
-
-    })
-
-);
-
-
-sprite.scale.set(8,2,1);
-
-return sprite;
-
-}
-
-
-function createConstellations(){
-
-celestialGroup=new THREE.Group();
-
-
-/*
-
-    As figuras abaixo são representações esquemáticas de constelações.
-
-    O posicionamento é cenográfico, não um planetário astronómico exato.
-
-    */
-
-
-const definitions=[
-
+   CHARTS
+   ========================================================== */
+
+function initChart() {
+ const ctx=$("telemetryChart").getContext("2d");
+
+ chart=new Chart(ctx,{
+  type:"line",
+  data:{
+   labels:[],
+   datasets:[
     {
-
-    name:"ORION",
-
-    points:[
-
-        [-15,8,0],[-11,13,0],[-7,8,0],
-
-        [-13,3,0],[-10,1,0],[-7,-1,0],
-
-        [-16,-5,0],[-10,-7,0],[-5,-5,0]
-
-    ],
-
-lines:[
-
-    [0,1],[1,2],[0,3],[3,4],[4,5],
-
-    [5,2],[6,3],[5,8],[6,7],[7,8]
-
-],
-
-label:[-10,16,0]
-
-},
-
-{
-
-name:"CRUX",
-
-points:[
-
-    [13,12,0],[13,3,0],[8,8,0],[18,8,0]
-
-],
-
-lines:[[0,1],[2,3]],
-
-label:[14,16,0]
-
-},
-
-{
-
-name:"CANIS MAJOR",
-
-points:[
-
-    [-24,-5,0],[-20,-1,0],[-16,-7,0],
-
-    [-20,-12,0],[-27,-10,0]
-
-],
-
-lines:[[0,1],[1,2],[2,3],[3,4],[4,0]],
-
-label:[-22,-15,0]
-
-},
-
-{
-
-name:"TAURUS",
-
-points:[
-
-    [23,13,0],[19,8,0],[25,7,0],[28,2,0],[18,2,0]
-
-],
-
-lines:[[0,1],[1,2],[2,3],[1,4]],
-
-label:[24,17,0]
-
-}
-
-];
-
-
-definitions.forEach(def=>{
-
-const coords=[];
-
-
-def.lines.forEach(([a,b])=>{
-
- coords.push(...def.points[a],...def.points[b]);
-
-});
-
-
-const lineGeometry=new THREE.BufferGeometry();
-
-lineGeometry.setAttribute(
-
- "position",
-
- new THREE.Float32BufferAttribute(coords,3)
-
-);
-
-
-const lineMaterial=new THREE.LineBasicMaterial({
-
- color:0x68cfff,
-
- transparent:true,
-
- opacity:0,
-
- depthWrite:false
-
-});
-
-
-const lineSegments=new THREE.LineSegments(
-
- lineGeometry,
-
- lineMaterial
-
-);
-
-
-celestialGroup.add(lineSegments);
-
-constellationLines.push(lineMaterial);
-
-
-def.points.forEach((p,index)=>{
-
-    const star=createStarSprite(
-
-     def.name+" "+(index+1),
-
-     p[0],p[1],p[2],
-
-     index===0?5:3.4,
-
-     0xffffff
-
-    );
-
-
-    celestialGroup.add(star);
-
-    constellationStars.push(star);
-
-    });
-
-
-    const label=createLabelSprite(def.name);
-
-    label.position.set(...def.label);
-
-    celestialGroup.add(label);
-
-    constellationLabels.push(label);
-
-});
-
-
-scene.add(celestialGroup);
-
-}
-
-
-/* ==========================================================
-
-    ESTRELAS DE FUNDO
-
-    ========================================================== */
-
-
-function createBackgroundStars(){
-
-const geometry=new THREE.BufferGeometry();
-
-const positions=[];
-
-const colors=[];
-
-
-for(let i=0;i<2400;i++){
-
-    const x=(Math.random()-.5)*700;
-
-const y=(Math.random()-.5)*450;
-
-const z=(Math.random()-.5)*700;
-
-
-positions.push(x,y,z);
-
-
-const brightness=.65+Math.random()*.35;
-
-colors.push(brightness,brightness,1);
-
-}
-
-
-geometry.setAttribute(
-
-"position",
-
-new THREE.Float32BufferAttribute(positions,3)
-
-);
-
-
-geometry.setAttribute(
-
-"color",
-
-new THREE.Float32BufferAttribute(colors,3)
-
-);
-
-
-stars=new THREE.Points(
-
-geometry,
-
-new THREE.PointsMaterial({
-
-    size:1.1,
-
-    vertexColors:true,
-
-    transparent:true,
-
-    opacity:0,
-
-    sizeAttenuation:false,
-
-    depthWrite:false
-
-})
-
-);
-
-scene.add(stars);
-
-}
-
-
-/* ==========================================================
-
-    PARAQUEDAS DE RECUPERAÇÃO
-
-    ========================================================== */
-
-
-function buildParachute(){
-
-parachuteGroup=new THREE.Group();
-
-
-const canopyMaterial=new THREE.MeshStandardMaterial({
-
-    color:0xd93436,
-
-    roughness:.8,
-
-    side:THREE.DoubleSide,
-
-    transparent:true,
-
-    opacity:.96
-
-});
-
-
-const canopyGeometry=new THREE.SphereGeometry(
-
-    2.65,
-
-    32,
-
-    18,
-
-    0,
-
-    Math.PI*2,
-
-    0,
-
-    Math.PI/2
-
-);
-
-
-parachuteCanopy=new THREE.Mesh(
-
-    canopyGeometry,
-
-    canopyMaterial
-
-);
-
-
-parachuteCanopy.scale.y=.62;
-
-parachuteGroup.add(parachuteCanopy);
-
-
-// Painéis alternados do paraquedas.
-
-const panelColors=[
-
-0xe9e9e9,0xd72e34,0xe9e9e9,0xd72e34,
-
-0xe9e9e9,0xd72e34,0xe9e9e9,0xd72e34
-
-];
-
-
-panelColors.forEach((color,index)=>{
-
-const angle=index*Math.PI/4;
-
-
-const panel=new THREE.Mesh(
-
- new THREE.SphereGeometry(
-
-     2.67,
-
-     8,
-
-     10,
-
-     angle,
-
-     Math.PI/4,
-
-     0,
-
-     Math.PI/2
-
- ),
-
- new THREE.MeshStandardMaterial({
-
-     color,
-
-     side:THREE.DoubleSide,
-
-     roughness:.9
-
- })
-
-);
-
-panel.scale.y=.62;
-
-parachuteGroup.add(panel);
-
-});
-
-
-// Cordas de suspensão.
-
-const cordMaterial=new THREE.LineBasicMaterial({
-
-color:0xe9edf0,
-
-transparent:true,
-
-opacity:.9
-
-});
-
-
-for(let i=0;i<12;i++){
-
-const angle=i*Math.PI*2/12;
-
-
-const x=Math.cos(angle)*2.5;
-
-const z=Math.sin(angle)*2.5;
-
-
-const points=[
-
-    new THREE.Vector3(x,0,z),
-
-    new THREE.Vector3(0,-4.7,0)
-
-];
-
-
-const geometry=new THREE.BufferGeometry().setFromPoints(points);
-
-const line=new THREE.Line(geometry,cordMaterial);
-
-
-parachuteGroup.add(line);
-
-parachuteLines.push(line);
-
-}
-
-
-parachuteGroup.visible=false;
-
-scene.add(parachuteGroup);
-
-}
-
-
-function updateParachute(){
-
-if(!parachuteGroup||!rocket)return;
-
-
-const deploy=current.chute||0;
-
-parachuteGroup.visible=deploy>.01;
-
-
-if(deploy<=.01)return;
-
-
-const visualY=current.altitude*.00016;
-
-const rocketX=current.downrange*.9;
-
-
-parachuteGroup.position.set(
-
-    rocketX,
-
-    visualY+5.0+deploy*1.8,
-
-);
-
-
-const scale=.05+deploy*.95;
-
-parachuteGroup.scale.setScalar(scale);
-
-
-// Pequena oscilação do tecido aberto.
-
-if(deploy>.8){
-
-    parachuteGroup.rotation.z=Math.sin(simTime*1.4)*.035;
-
-    parachuteGroup.rotation.x=Math.cos(simTime*1.1)*.025;
-
-}else{
-
-    parachuteGroup.rotation.set(0,0,0);
-
-}
-
-}
-
-/* ==========================================================
-
- SINALIZADOR DO LOCAL DE ATERRAGEM
-
- ========================================================== */
-
-
-function createLandingBeacon(){
-
-const group=new THREE.Group();
-
-
-const base=new THREE.Mesh(
-
- new THREE.CylinderGeometry(.8,1,.2,24),
-
- new THREE.MeshStandardMaterial({
-
- color:0x183a2d,
-
- metalness:.5,
-
- roughness:.5
-
- })
-
-);
-
-base.position.y=.1;
-
-group.add(base);
-
-
-const light=new THREE.Mesh(
-
- new THREE.SphereGeometry(.28,16,12),
-
- new THREE.MeshBasicMaterial({color:0x42dfa5})
-
-);
-
-light.position.y=1.0;
-
-group.add(light);
-
-
-const beam=new THREE.PointLight(0x42dfa5,2,16);
-
-beam.position.y=1.3;
-
-group.add(beam);
-
-
-group.position.set(LANDING_DISTANCE_KM*.9,0,0);
-
-scene.add(group);
-
-landingBeacon=group;
-
-}
-
-
-/* ==========================================================
-
-    SISTEMA DE PARTÍCULAS DE FUMO
-
-    ========================================================== */
-
-
-const SMOKE_COUNT=2200;
-
-
-function createSmokeSystem(){
-
-smokeGeometry=new THREE.BufferGeometry();
-
-
-const positions=new Float32Array(SMOKE_COUNT*3);
-
-const sizes=new Float32Array(SMOKE_COUNT);
-
-
-for(let i=0;i<SMOKE_COUNT;i++){
-
-    positions[i*3]=0;
-
-    positions[i*3+1]=-1000;
-
-    positions[i*3+2]=0;
-
-
-    sizes[i]=1;
-
-
-    smokeData.push({
-
-    active:false,
-
-    age:0,
-
-    life:1,
-
-    vx:0,
-
-    vy:0,
-
-    vz:0,
-
-    size:1
-
-    });
-
-}
-
-
-smokeGeometry.setAttribute(
-
-    "position",
-
-    new THREE.BufferAttribute(positions,3)
-
-);
-
-
-smokeGeometry.setAttribute(
-
-    "size",
-
-    new THREE.BufferAttribute(sizes,1)
-
-);
-
-
-const material=new THREE.PointsMaterial({
-
-    size:2.2,
-
-    map:createSmokeTexture(),
-
-    transparent:true,
-
-    opacity:.62,
-
-    depthWrite:false,
-
-    color:0xe4e9ed,
-
-    sizeAttenuation:true
-
-});
-
-
-smokePoints=new THREE.Points(smokeGeometry,material);
-
-scene.add(smokePoints);
-
-}
-
-
-function emitSmoke(x,y,z,amount=10){
-
-if(!smokeGeometry)return;
-
-
-for(let n=0;n<amount;n++){
-
-    const i=smokeCursor++%SMOKE_COUNT;
-
-    const p=smokeData[i];
-
-
-    p.active=true;
-
-    p.age=0;
-
-    p.life=3+Math.random()*6;
-
-    p.vx=(Math.random()-.5)*1.8;
-
-    p.vy=.6+Math.random()*2.2;
-
-    p.vz=(Math.random()-.5)*1.8;
-
-    p.size=.8+Math.random()*2.5;
-
-
-    const positions=smokeGeometry.attributes.position.array;
-
-
-    positions[i*3]=x+(Math.random()-.5)*.8;
-
-    positions[i*3+1]=y;
-
-    positions[i*3+2]=z+(Math.random()-.5)*.8;
-
-}
-
-}
-
-
-function updateSmoke(delta){
-
-if(!smokeGeometry)return;
-
-
-const positions=smokeGeometry.attributes.position.array;
-
-const sizes=smokeGeometry.attributes.size.array;
-
-
-for(let i=0;i<SMOKE_COUNT;i++){
-
-    const p=smokeData[i];
-
-    if(!p.active)continue;
-
-
-    p.age+=delta;
-
-    if(p.age>=p.life){
-
-    p.active=false;
-
-    positions[i*3+1]=-1000;
-
-    continue;
-
+     label:t("altitudeChart"),
+     data:[],
+     borderColor:"#4bdcff",
+     backgroundColor:"rgba(75,220,255,.10)",
+     borderWidth:2,
+     fill:true,
+     tension:.28,
+     pointRadius:0,
+     yAxisID:"y"
+    },
+    {
+     label:t("speedChart"),
+     data:[],
+     borderColor:"#ffc16d",
+     backgroundColor:"transparent",
+     borderWidth:2,
+     tension:.28,
+     pointRadius:0,
+     yAxisID:"y1"
     }
-
-
-    p.vx*=1.001;
-
-    p.vy*=.994;
-
-    p.vz*=1.001;
-
-
-    positions[i*3]+=p.vx*delta;
-
-    positions[i*3+1]+=p.vy*delta;
-
-    positions[i*3+2]+=p.vz*delta;
-
-
-    sizes[i]=p.size*(1+p.age*.42);
-
+   ]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   animation:false,
+   interaction:{mode:"index",intersect:false},
+   plugins:{
+    legend:{
+     labels:{color:"#c1d1df",font:{size:10},boxWidth:10}
+    },
+    tooltip:{
+     backgroundColor:"#101e2d",
+     borderColor:"#29445c",
+     borderWidth:1
+    }
+   },
+   scales:{
+    x:{
+     ticks:{color:"#8296aa",maxTicksLimit:8},
+     grid:{color:"rgba(120,150,180,.12)"}
+    },
+    y:{
+     min:0,max:110,
+     title:{display:true,text:"Altitude (km)",color:"#4bdcff"},
+     ticks:{color:"#4bdcff"},
+     grid:{color:"rgba(120,150,180,.12)"}
+    },
+    y1:{
+     min:0,max:2500,
+     position:"right",
+     title:{display:true,text:"Speed (m/s)",color:"#ffc16d"},
+     ticks:{color:"#ffc16d"},
+     grid:{drawOnChartArea:false}
+    }
+   }
+  }
+ });
 }
 
+function updateChart() {
+ if(!chart)return;
 
-smokeGeometry.attributes.position.needsUpdate=true;
-
-smokeGeometry.attributes.size.needsUpdate=true;
-
+ chart.data.labels=samples.map(s=>Math.round(s.time)+"s");
+ chart.data.datasets[0].data=samples.map(s=>s.altitude/1000);
+ chart.data.datasets[1].data=samples.map(s=>Math.abs(s.velocity));
+ chart.update("none");
 }
 
-
-function resetSmoke(){
-
-if(!smokeGeometry)return;
-
-
-for(let i=0;i<SMOKE_COUNT;i++){
-
-    smokeData[i].active=false;
-
-    smokeGeometry.attributes.position.array[i*3+1]=-1000;
-
-}
-
-
-smokeGeometry.attributes.position.needsUpdate=true;
-
+function refreshChart() {
+ if(!chart)return;
+ chart.data.datasets[0].label=t("altitudeChart");
+ chart.data.datasets[1].label=t("speedChart");
+ chart.update("none");
 }
 
 /* ==========================================================
-
- INICIALIZAÇÃO DA CENA 3D
-
- ========================================================== */
-
-
-function init3D(){
-
-const host=$("rocket3d");
-
-
-scene=new THREE.Scene();
-
-scene.fog=new THREE.Fog(0x9bbdce,100,340);
-
-
-camera=new THREE.PerspectiveCamera(
-
- 48,
-
- host.clientWidth/host.clientHeight,
-
- .1,
-
- 1200
-
-);
-
-
-renderer=new THREE.WebGLRenderer({
-
- antialias:true,
-
- alpha:false,
-
- powerPreference:"high-performance"
-
-});
-
-
-renderer.setPixelRatio(
-
- Math.min(window.devicePixelRatio||1,2)
-
-);
-
-
-renderer.setSize(host.clientWidth,host.clientHeight);
-
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-
-renderer.toneMappingExposure=1.15;
-
-
-host.querySelectorAll("canvas").forEach(el=>el.remove());
-
-host.insertBefore(renderer.domElement,host.firstChild);
-
-
-const hemi=new THREE.HemisphereLight(
-
-0xd8efff,
-
-0x43523c,
-
-2.1
-
-);
-
-scene.add(hemi);
-
-
-const sun=new THREE.DirectionalLight(
-
-0xfff0d7,
-
-3.2
-
-);
-
-sun.position.set(-35,65,35);
-
-scene.add(sun);
-
-
-const fill=new THREE.DirectionalLight(
-
-0x70c9ff,
-
-1.15
-
-);
-
-fill.position.set(20,25,-30);
-
-scene.add(fill);
-
-
-createSky();
-
-createGround();
-
-buildLaunchPad();
-
-
-rocket=buildRocket();
-
-rocket.position.set(0,0,0);
-
-scene.add(rocket);
-
-
-createDenseClouds();
-
-createBackgroundStars();
-
-createConstellations();
-
-buildParachute();
-
-createLandingBeacon();
-
-createSmokeSystem();
-
-
-attachCameraMouseControls();
-
-
-sceneReady=true;
-
-
-updateScenePosition();
-
-updateInteractiveCamera();
-
-resize3D();
-
+   MAP
+   ========================================================== */
+
+function initMap() {
+ const lat=-2.3717;
+ const lon=-44.3908;
+
+ map=L.map("map").setView([lat,lon],11);
+
+ L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+   maxZoom:19,
+   attribution:'&copy; OpenStreetMap contributors'
+  }
+ ).addTo(map);
+
+ const icon=L.divIcon({
+  className:"",
+  html:'<div style="width:34px;height:34px;border-radius:50%;background:#081522;border:2px solid #4bdcff;display:grid;place-items:center;font-size:17px;box-shadow:0 0 14px #4bdcff99">🚀</div>',
+  iconSize:[34,34],
+  iconAnchor:[17,17]
+ });
+
+ L.marker([lat,lon],{icon})
+  .addTo(map)
+  .bindPopup(t("mapPopup"))
+  .openPopup();
+
+ L.circle([lat,lon],{
+  radius:3500,
+  color:"#4bdcff",
+  weight:1,
+  fillColor:"#4bdcff",
+  fillOpacity:.06
+ }).addTo(map);
+
+ const control=L.control({position:"topright"});
+ control.onAdd=function(){
+  const div=L.DomUtil.create("div");
+  div.innerHTML=
+   '<a href="https://www.google.com/maps/search/?api=1&query=-2.3717%2C-44.3908" target="_blank" rel="noopener" style="display:block;padding:8px 10px;background:white;color:#142536;font:bold 10px Arial;text-decoration:none;border-radius:4px">'+
+   t("google")+'</a>';
+  L.DomEvent.disableClickPropagation(div);
+  return div;
+ };
+ control.addTo(map);
 }
-
-
-function resize3D(){
-
-if(!renderer||!camera)return;
-
-
-const host=$("rocket3d");
-
-
-camera.aspect=host.clientWidth/host.clientHeight;
-
-camera.updateProjectionMatrix();
-
-
-renderer.setSize(
-
-    host.clientWidth,
-
-    host.clientHeight
-
-);
-
-}
-
 
 /* ==========================================================
+   MAIN ANIMATION LOOP
+   ========================================================== */
 
-    POSIÇÃO DO FOGUETE E CÂMARA
+function updateSimulation(delta) {
+ if(!running)return;
 
-    ========================================================== */
+ simTime+=delta*simSpeed;
 
+ if(simTime>=TOTAL_TIME) {
+  simTime=TOTAL_TIME;
+  finished=true;
+  running=false;
+ }
 
-function updateScenePosition(){
-    if (!sceneReady || !rocket) return;
-    const altitude = current.altitude || 0;
-    const visualY = altitude * 0.00016;
-    const visualX = (current.downrange || 0) * 0.9;
-    rocket.position.set(visualX, visualY, 0);
-    rocket.rotation.set(0,0,0);
+ current=flightModel(simTime);
 
-    const powered = running && simTime>=6 && simTime<105;
-    flame.visible = powered;
-    flameCore.visible = powered;
-    flameGlow.intensity = powered ? 5+Math.random()*2.5 : 0;
-    if (powered) {
-        const flicker = 0.84+Math.random()*0.32;
-        flame.scale.set(1,flicker,1);
-        flameCore.scale.set(1,flicker*1.12,1);
-        if (simTime<25 && Math.random()<0.95) {
-            emitSmoke(rocket.position.x,rocket.position.y-0.9,rocket.position.z,14);
-        } else if (Math.random()<0.35) {
-            emitSmoke(rocket.position.x,rocket.position.y-1.0,rocket.position.z,3);
-        }
-    }
-    if (launchTower) launchTower.visible = altitude<9000 && simTime<25;
-    if (skyDome) skyDome.material.uniforms.altitude.value = altitude;
+ checkFlightEvents();
 
-    const spaceAlpha = THREE.MathUtils.smoothstep(altitude,45000,85000);
-    if (stars) stars.material.opacity = spaceAlpha;
+ if(
+  samples.length===0 ||
+  simTime-samples[samples.length-1].time>=.8
+ ) {
+  samples.push({time:simTime,...current});
+  if(samples.length>250)samples.shift();
+  updateChart();
+ }
 
-    // Constelações ficam em coordenadas do mundo, à frente do veículo,
-    // sem copiar a posição nem a rotação da câmera.
-    if (celestialGroup) {
-        celestialGroup.position.set(
-            rocket.position.x + 8,
-            rocket.position.y + 5,
-            rocket.position.z - 115
-        );
-        celestialGroup.rotation.set(0,0,0);
-        constellationLines.forEach(m => m.opacity = spaceAlpha*0.85);
-        constellationStars.forEach(star => star.material.opacity = spaceAlpha);
-        constellationLabels.forEach(label => label.material.opacity = spaceAlpha*0.9);
-    }
-
-    clouds.forEach((cloud,index)=>{
-        cloud.visible = altitude < 30000;
-        cloud.rotation.y += 0.000015*(index+1);
-    });
-    updateParachute();
-    if (landingBeacon) {
-        landingBeacon.visible = simTime>230;
-        landingBeacon.position.set(144,0,0);
-    }
+ updateInterface();
 }
 
-function animate(timestamp){
+function animate(timestamp) {
+ requestAnimationFrame(animate);
 
-requestAnimationFrame(animate);
+ if(!lastFrame)lastFrame=timestamp;
 
+ const delta=Math.min((timestamp-lastFrame)/1000,.05);
+ lastFrame=timestamp;
 
-if(!lastFrame)lastFrame=timestamp;
+ updateSimulation(delta);
 
+ if(sceneReady) {
+  updateScenePosition();
+  updateSmoke(delta);
 
-const delta=Math.min(
+  // Movimento suave das nuvens.
+  clouds.forEach((cloud,index)=>{
+   cloud.position.x+=Math.sin(timestamp*.00003+index)*.002;
+  });
 
-    (timestamp-lastFrame)/1000,
-
-    .05
-
-);
-
-
-lastFrame=timestamp;
-
-
-updateSimulation(delta);
-
-
-if(sceneReady){
-
-    updateScenePosition();
-
-    updateInteractiveCamera();
-
-    updateSmoke(delta);
-
-
-    if(renderer&&scene&&camera){
-
-    renderer.render(scene,camera);
-
-    }
-
+  renderer.render(scene,camera);
+ }
 }
-
-}
-
 
 /* ==========================================================
+   BOOT
+   ========================================================== */
 
-    ARRANQUE E INICIALIZAÇÃO
+function boot() {
+ current=flightModel(0);
+ eventFlags={};
 
-    ========================================================== */
+ init3D();
+ initChart();
+ initMap();
 
+ addLog("eventReady");
+ updateInterface();
+ updateClock();
 
-function boot(){
+ setInterval(updateClock,1000);
 
-current=flightModel(0);
+ window.addEventListener("resize",()=>{
+  resize3D();
+  if(map)map.invalidateSize();
+ });
 
-eventFlags={};
-
-
-init3D();
-
-initChart();
-
-initMap();
-
-
-addLog("eventReady");
-
-
-updateInterface();
-
-updateClock();
-
-
-setInterval(updateClock,1000);
-
-
-window.addEventListener("resize",()=>{
-
-    resize3D();
-
-    if(map)map.invalidateSize();
-
-});
-
-requestAnimationFrame(animate);
-
+ requestAnimationFrame(animate);
 }
-
 
 boot();
 
-
 </script>
-
 </body>
-
 </html>
-
-
