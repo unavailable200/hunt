@@ -3,526 +3,1205 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEBIT #2 | Mission Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEBIT | Advanced Mission Control</title>
+
 <style>
 :root{
- --bg:#050914;--panel:#0b1525;--line:#23364e;
- --blue:#38bdf8;--green:#43e6a1;--orange:#ffab52;
- --white:#eef6ff;--muted:#91a5bd;
+ --bg:#050912;
+ --panel:#0a1423;
+ --panel2:#0e1d30;
+ --line:#213952;
+ --blue:#37bfff;
+ --cyan:#5de7ff;
+ --green:#42edaa;
+ --orange:#ffad52;
+ --red:#ff555e;
+ --text:#eaf4ff;
+ --muted:#8298b2;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);
-font-family:Arial,sans-serif}
-header{padding:18px 5%;background:#08111f;
-border-bottom:1px solid var(--line);display:flex;
-justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+}
+header{
+ min-height:70px;padding:15px 3%;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;flex-wrap:wrap;
+ background:#08111e;border-bottom:1px solid var(--line);
+}
 .logo{font-size:20px;font-weight:900;letter-spacing:2px}
 .logo span{color:var(--blue)}
-.status{font-size:11px;color:var(--green)}
-main{max-width:1450px;margin:auto;padding:20px}
-h1{font-size:clamp(30px,5vw,55px);margin:10px 0}
-h2{font-size:21px}
-h3{font-size:15px}
-p{line-height:1.65}
-a{color:var(--blue);text-decoration:none}
-a:hover{text-decoration:underline}
-.muted{color:var(--muted)}
-.tag{display:inline-block;border:1px solid #28516b;
-padding:6px 10px;border-radius:20px;font-size:10px;
-color:var(--blue);margin:3px}
-.section{margin:24px 0}
-.panel{background:var(--panel);border:1px solid var(--line);
-border-radius:13px;padding:18px;margin-bottom:15px}
-.heading{color:var(--blue);font-size:12px;
-font-weight:bold;letter-spacing:2px;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.metric{background:#102038;padding:15px;border-radius:9px;
-border:1px solid var(--line)}
-.metric small{display:block;color:var(--muted);font-size:10px}
-.metric strong{display:block;font-size:23px;margin-top:9px}
+.flags{font-size:22px}
+.live{
+ font-size:10px;letter-spacing:1.5px;
+ color:var(--green)
+}
+main{max-width:1600px;margin:auto;padding:20px}
+.hero{
+ padding:28px 20px;
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:
+ radial-gradient(ellipse at 75% 30%,#103454 0%,transparent 55%),
+ linear-gradient(120deg,#0b192c,#050912);
+}
+.hero h1{
+ font-size:clamp(34px,6vw,65px);
+ margin:5px 0;letter-spacing:3px;
+}
+.hero h1 span{color:var(--blue)}
+.subtitle{color:var(--muted);line-height:1.7}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tag{
+ padding:7px 11px;border:1px solid #31516c;
+ border-radius:20px;font-size:10px;color:var(--cyan);
+}
+.flagsline{font-size:21px;margin-top:12px}
+.section{margin:22px 0}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:12px;padding:17px;
+}
+.heading{
+ font-size:11px;letter-spacing:2px;
+ font-weight:bold;color:var(--blue);
+ margin-bottom:16px;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:11px;
+}
+.metric{
+ padding:15px;background:var(--panel2);
+ border:1px solid var(--line);border-radius:8px;
+ min-width:0;
+}
+.metric small{
+ display:block;color:var(--muted);
+ font-size:9px;letter-spacing:1px;
+}
+.metric strong{
+ display:block;font-size:clamp(17px,2.4vw,25px);
+ margin-top:9px;overflow-wrap:anywhere;
+}
 .metric em{font-size:10px;color:var(--muted);font-style:normal}
-.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.photo{overflow:hidden;background:#101d30;border-radius:10px;
-border:1px solid var(--line)}
-.photo img{width:100%;height:220px;object-fit:cover;display:block}
-.photo div{padding:13px}
-.photo b{font-size:13px}
-.photo p{font-size:11px;color:var(--muted)}
-.photo a{font-size:11px}
-.data{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-.row{display:flex;justify-content:space-between;gap:12px;
-padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.blue{color:var(--blue)}
+.green{color:var(--green)}
+.orange{color:var(--orange)}
+.red{color:var(--red)}
+.simulator{
+ position:relative;overflow:hidden;
+ background:#02050e;border:1px solid #274661;
+ border-radius:12px;
+}
+canvas{display:block;width:100%;height:auto}
+.hud{
+ position:absolute;top:14px;left:14px;
+ padding:13px;background:#06101ddd;
+ border:1px solid #31516b;border-radius:8px;
+ font-family:monospace;font-size:10px;
+ line-height:1.9;pointer-events:none;
+}
+.hud b{color:var(--cyan)}
+.hudright{
+ position:absolute;right:14px;top:14px;
+ text-align:right;background:#06101ddd;
+ border:1px solid #31516b;padding:12px;
+ border-radius:8px;font-size:10px;line-height:1.8;
+}
+.controls{
+ display:flex;gap:9px;flex-wrap:wrap;margin-top:15px;
+}
+button,select{
+ background:#102a43;color:white;
+ border:1px solid #345975;padding:11px 15px;
+ border-radius:7px;cursor:pointer;font-weight:bold;
+}
+button:hover{filter:brightness(1.3)}
+button.primary{background:#087eb0;border-color:#42bfff}
+button.active{background:#126b52;border-color:var(--green)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.progress{
+ height:6px;background:#1a2c43;
+ border-radius:10px;overflow:hidden;margin:13px 0;
+}
+.progress div{
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#087eb0,#54e8ff);
+}
+.smallrow{
+ display:flex;justify-content:space-between;
+ font-size:10px;color:var(--muted);gap:10px;
+}
+.two{
+ display:grid;grid-template-columns:1fr 1fr;gap:14px;
+}
+.row{
+ display:flex;justify-content:space-between;gap:12px;
+ border-bottom:1px solid var(--line);
+ padding:11px 0;font-size:11px;
+}
 .row span:first-child{color:var(--muted)}
 .row span:last-child{text-align:right;font-weight:bold}
-.sim{position:relative;background:#020713;border:1px solid #25415c;
-border-radius:12px;overflow:hidden}
-canvas{width:100%;height:auto;display:block}
-.hud{position:absolute;top:15px;left:15px;
-padding:12px;background:#06101ddd;border:1px solid #31516b;
-border-radius:7px;font-size:11px;line-height:1.9}
-.hud b{color:var(--blue)}
-.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
-button{background:#102b46;color:white;border:1px solid #35617e;
-padding:12px 18px;border-radius:7px;cursor:pointer;font-weight:bold}
-button.primary{background:#087eb0}
-button:hover{filter:brightness(1.3)}
-input[type=range]{width:100%;accent-color:var(--blue)}
-.progress{height:6px;background:#1a2c43;margin:15px 0;
-border-radius:10px;overflow:hidden}
-.progress div{height:100%;background:var(--blue);width:0}
-.timeline{border-left:2px solid #28516b;margin-left:10px;padding-left:20px}
-.event{padding:8px 0 15px}
-.event b{color:var(--blue);font-size:13px}
-.event p{font-size:12px;color:var(--muted);margin:5px 0}
-.warning{background:#291c10;border-left:3px solid var(--orange);
-padding:15px;color:#ffdbad;font-size:12px;line-height:1.7}
-iframe{width:100%;height:380px;border:0;border-radius:10px}
-.sources a{display:block;padding:11px 0;border-bottom:1px solid var(--line)}
-footer{text-align:center;padding:35px;color:var(--muted);font-size:11px}
-@media(max-width:750px){
+.barline{
+ height:9px;background:#1a2b3d;
+ border-radius:10px;overflow:hidden;margin:8px 0 14px;
+}
+.barline div{
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#087eb0,#4ce5ff);
+ transition:width .2s;
+}
+.atmos{
+ display:grid;grid-template-columns:1fr;gap:8px;
+}
+.layer{
+ display:flex;align-items:center;gap:12px;
+ padding:11px;border-radius:7px;
+ background:#102038;border:1px solid var(--line);
+}
+.layer .dot{
+ width:10px;height:10px;border-radius:50%;
+ flex-shrink:0;
+}
+.layer b{font-size:12px}
+.layer small{display:block;color:var(--muted);margin-top:4px}
+.layer.current{border-color:var(--cyan);background:#10304a}
+.chart{
+ width:100%;height:auto;display:block;
+ background:#06101d;border:1px solid var(--line);
+ border-radius:8px;
+}
+.timeline{border-left:2px solid #27516d;margin-left:10px;padding-left:19px}
+.event{padding:7px 0 14px}
+.event b{color:var(--blue);font-size:12px}
+.event p{font-size:11px;color:var(--muted);margin:5px 0}
+.photoGrid{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:13px;
+}
+.photo{
+ border:1px solid var(--line);border-radius:9px;
+ overflow:hidden;background:#102038;
+}
+.photo img{width:100%;height:185px;object-fit:cover;display:block}
+.photo div{padding:12px}
+.photo b{font-size:12px}
+.photo p{font-size:10px;color:var(--muted);line-height:1.5}
+.photo a{font-size:10px;color:var(--blue)}
+.warning{
+ border-left:3px solid var(--orange);
+ background:#24190f;padding:14px;
+ font-size:11px;line-height:1.8;color:#ffdaad;
+ border-radius:5px;
+}
+.good{
+ border-left:3px solid var(--green);
+ background:#0b211c;padding:14px;
+ font-size:11px;line-height:1.8;color:#b5ffe1;
+ border-radius:5px;
+}
+.sources a{
+ display:block;padding:12px 0;
+ border-bottom:1px solid var(--line);
+ color:var(--blue);font-size:12px;text-decoration:none;
+}
+footer{text-align:center;padding:35px;color:var(--muted);font-size:10px}
+@media(max-width:850px){
  .grid{grid-template-columns:repeat(2,1fr)}
- .gallery,.data{grid-template-columns:1fr}
- main{padding:12px}
- .photo img{height:200px}
- iframe{height:300px}
+ .two{grid-template-columns:1fr}
+ .photoGrid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+ main{padding:10px}
+ .photoGrid{grid-template-columns:1fr}
+ .hero{padding:20px 14px}
+ .hud{font-size:8px;padding:8px}
+ .hudright{font-size:8px;padding:8px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
- <div class="logo">INNOSPACE <span>MISSION CONTROL</span></div>
- <div class="status">● PAINEL EDUCACIONAL</div>
+ <div class="logo">INNOSPACE <span>SPACE SYSTEMS</span></div>
+ <div class="flags">🇧🇷 🇰🇷</div>
+ <div class="live">● SIMULADOR INDEPENDENTE</div>
 </header>
 
 <main>
 
-<section class="section">
- <span class="tag">BRASIL — MARANHÃO</span>
- <span class="tag">SEBIT #2</span>
- <span class="tag">VOO SUBORBITAL</span>
- <h1>SEBIT <span style="color:#38bdf8">#2</span></h1>
- <p class="muted">
-  Simulação independente da missão de teste da INNOSPACE.
-  Centro de Lançamento de Alcântara, Maranhão.
+<!-- IDENTIDADE DA MISSÃO -->
+<section class="hero">
+ <div class="flagsline">🇧🇷 BRASIL &nbsp; × &nbsp; 🇰🇷 COREIA DO SUL</div>
+ <h1>SEBIT <span>#02</span></h1>
+ <div style="font-size:12px;letter-spacing:3px;color:#8ca9c3">
+  ADVANCED SUBORBITAL FLIGHT SIMULATOR
+ </div>
+ <p class="subtitle">
+  INNOSPACE — Supersonic Rider 2<br>
+  Centro de Lançamento de Alcântara — Maranhão — Brasil
  </p>
- <div class="warning">
-  <b>ATENÇÃO:</b> Data-alvo divulgada: 29/11/2026.
-  Horário de 14h30 BRT divulgado pela imprensa.
-  A execução depende de autorização, meteorologia e prontidão operacional.
-  Este painel não recebe telemetria oficial.
+ <div class="tags">
+  <span class="tag">SINGLE STAGE</span>
+  <span class="tag">HYBRID PROPULSION</span>
+  <span class="tag">SUBORBITAL</span>
+  <span class="tag">8.7 METERS</span>
+  <span class="tag">100 KM DESIGN TARGET</span>
  </div>
 </section>
 
+<!-- TELEMETRIA -->
 <section class="section">
- <div class="heading">01 — TELEMETRIA VIRTUAL</div>
+ <div class="heading">01 / FLIGHT TELEMETRY — SIMULAÇÃO</div>
  <div class="grid">
-  <div class="metric"><small>ALTITUDE ILUSTRATIVA</small>
-   <strong id="alt">0 km</strong><em>Modelo visual</em></div>
-  <div class="metric"><small>VELOCIDADE</small>
-   <strong id="vel">0 km/h</strong><em>Estimativa fictícia</em></div>
-  <div class="metric"><small>TEMPO DE SIMULAÇÃO</small>
-   <strong id="timer">00:00</strong><em>Relógio virtual</em></div>
-  <div class="metric"><small>FASE</small>
-   <strong id="phase" style="color:#43e6a1">SOLO</strong>
-   <em id="description">Aguardando início</em></div>
- </div>
-</section>
-
-<section class="section panel">
- <div class="heading">02 — SIMULADOR VISUAL DO VOO</div>
- <div class="sim">
-  <canvas id="space" width="1200" height="650"></canvas>
-  <div class="hud">
-   <b>SEBIT FLIGHT VIEW</b><br>
-   ALTITUDE: <span id="hudAlt">0 km</span><br>
-   VELOCIDADE: <span id="hudVel">0 km/h</span><br>
-   FASE: <span id="hudPhase">SOLO</span><br>
-   MODO: SIMULAÇÃO
+  <div class="metric">
+   <small>ALTITUDE</small>
+   <strong id="alt">0.0 km</strong>
+   <em>Modelo ilustrativo</em>
+  </div>
+  <div class="metric">
+   <small>VELOCIDADE DO MODELO</small>
+   <strong id="vel">0 m/s</strong>
+   <em>Não é previsão real</em>
+  </div>
+  <div class="metric">
+   <small>ACELERAÇÃO DO MODELO</small>
+   <strong id="acc">0 m/s²</strong>
+   <em>Derivada da animação</em>
+  </div>
+  <div class="metric">
+   <small>TEMPO DE VOO VIRTUAL</small>
+   <strong id="time">T+00:00</strong>
+   <em>Tempo da simulação</em>
   </div>
  </div>
- <div class="progress"><div id="bar"></div></div>
- <div style="display:flex;justify-content:space-between;font-size:10px;color:#91a5bd">
-  <span>LANÇAMENTO</span><span>APOGEU</span><span>RETORNO</span>
+</section>
+
+<!-- CENA ESPACIAL -->
+<section class="section panel">
+ <div class="heading">02 / CINEMATIC FLIGHT — VISÃO DA TRAJETÓRIA</div>
+ <div class="simulator">
+  <canvas id="flight" width="1500" height="850"></canvas>
+
+  <div class="hud">
+   <b>SEBIT #02 — FLIGHT COMPUTER</b><br>
+   ALT: <span id="hudAlt">0 km</span><br>
+   VEL: <span id="hudVel">0 m/s</span><br>
+   PHASE: <span id="hudPhase">PAD</span><br>
+   ATMOSPHERE: <span id="hudLayer">SURFACE</span><br>
+   TIME: <span id="hudTime">T+00:00</span>
+  </div>
+
+  <div class="hudright">
+   <b style="color:#5de7ff">MISSION STATUS</b><br>
+   <span id="status">READY</span><br>
+   <span style="color:#8298b2">MODEL / NOT LIVE DATA</span><br>
+   🇧🇷 &nbsp; 🇰🇷
+  </div>
  </div>
+
+ <div class="progress"><div id="progress"></div></div>
+ <div class="smallrow">
+  <span>LAUNCH PAD</span>
+  <span>ATMOSPHERE</span>
+  <span>100 KM</span>
+  <span>DESCENT</span>
+ </div>
+
  <div class="controls">
-  <button class="primary" onclick="play()">▶ LANÇAR</button>
-  <button onclick="pause()">Ⅱ PAUSAR</button>
-  <button onclick="reset()">↺ REINICIAR</button>
+  <button class="primary" onclick="start()">▶ START MISSION</button>
+  <button onclick="pause()">Ⅱ PAUSE</button>
+  <button onclick="restart()">↺ RESET</button>
+  <button onclick="changeSpeed(1)">1×</button>
+  <button onclick="changeSpeed(2)">2×</button>
+  <button onclick="changeSpeed(5)">5×</button>
+ </div>
+
+ <div style="margin-top:18px">
+  <div class="smallrow"><span>MANUAL FLIGHT TIMELINE</span><span id="percent">0%</span></div>
+  <input id="seek" type="range" min="0" max="240" value="0"
+  oninput="seekTime(this.value)">
+ </div>
+</section>
+
+<!-- ATMOSFERA -->
+<section class="section panel">
+ <div class="heading">03 / ATMOSPHERIC FLIGHT PROFILE</div>
+ <p class="muted" style="font-size:11px">
+  A posição da animação indica a camada atmosférica atravessada.
+  As altitudes das fronteiras são aproximadas e variam conforme
+  a definição científica e as condições atmosféricas.
+ </p>
+ <div class="atmos">
+  <div class="layer" id="l0">
+   <div class="dot" style="background:#40d9ff"></div>
+   <div><b>TROPOSFERA — 0 a 12 km</b>
+   <small>Região do tempo meteorológico e maior parte da atmosfera densa.</small></div>
+  </div>
+  <div class="layer" id="l1">
+   <div class="dot" style="background:#4b9fff"></div>
+   <div><b>ESTRATOSFERA — 12 a 50 km</b>
+   <small>Inclui a região da camada de ozônio.</small></div>
+  </div>
+  <div class="layer" id="l2">
+   <div class="dot" style="background:#ad87ff"></div>
+   <div><b>MESOSFERA — 50 a 85 km</b>
+   <small>Camada superior da atmosfera intermediária.</small></div>
+  </div>
+  <div class="layer" id="l3">
+   <div class="dot" style="background:#ff9b62"></div>
+   <div><b>TERMOSFERA — aproximadamente 85 km em diante</b>
+   <small>O modelo alcança 100 km, referência convencional da linha de Kármán.</small></div>
+  </div>
+ </div>
+ <div class="row"><span>Altitude atual</span><span id="layerAlt">0 km</span></div>
+ <div class="row"><span>Camada atual</span><span id="layerName">Troposfera</span></div>
+ <div class="row"><span>Linha de Kármán</span><span>100 km</span></div>
+</section>
+
+<!-- MOTOR E ENERGIA -->
+<section class="section panel">
+ <div class="heading">04 / HYBRID PROPULSION SYSTEM</div>
+
+ <div class="two">
+  <div>
+   <h3>Motor híbrido</h3>
+   <p class="muted" style="font-size:11px">
+    O motor combina combustível sólido à base de parafina
+    com oxidante líquido. A reação química produz gases quentes
+    que são expelidos pelo bocal, criando empuxo.
+   </p>
+   <div class="row"><span>Arquitetura</span><span>Híbrida</span></div>
+   <div class="row"><span>Estágios</span><span>1</span></div>
+   <div class="row"><span>Empuxo anunciado</span><span>Classe de 4 tf</span></div>
+   <div class="row"><span>Equivalência de força</span><span>≈39,2 kN</span></div>
+   <div class="row"><span>Combustível</span><span>Parafina (referência do primeiro voo)</span></div>
+   <div class="row"><span>Oxidante</span><span>Óxido nitroso — N₂O</span></div>
+  </div>
+  <div>
+   <h3>Sequência energética</h3>
+   <div class="timeline">
+    <div class="event"><b>01 — Alimentação</b>
+     <p>O oxidante é conduzido ao sistema de combustão.</p></div>
+    <div class="event"><b>02 — Reação</b>
+     <p>O oxidante reage com o combustível sólido.</p></div>
+    <div class="event"><b>03 — Energia térmica</b>
+     <p>A reação libera energia e produz gases quentes.</p></div>
+    <div class="event"><b>04 — Expansão</b>
+     <p>Os gases se expandem através do bocal.</p></div>
+    <div class="event"><b>05 — Empuxo</b>
+     <p>A ejeção dos gases produz força no sentido oposto.</p></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="warning" style="margin-top:15px">
+  Os indicadores abaixo não representam nível real dos tanques,
+  consumo, pressão ou energia liberada. A quantidade de propelente
+  da configuração atual e o perfil de combustão do segundo voo
+  não foram publicados.
+ </div>
+ <div class="row"><span>Combustão</span><span id="combustion">AGUARDANDO</span></div>
+ <div class="row"><span>Produção de empuxo</span><span id="thrust">0 — INATIVO</span></div>
+ <div class="row"><span>Estado energético</span><span id="energy">SEM COMBUSTÃO</span></div>
+ <div class="row"><span>Propelente restante</span><span>NÃO DIVULGADO</span></div>
+</section>
+
+<!-- VELOCIDADE -->
+<section class="section panel">
+ <div class="heading">05 / VELOCITY & ACCELERATION</div>
+ <div class="grid">
+  <div class="metric">
+   <small>REFERÊNCIA DO PRIMEIRO VOO</small>
+   <strong>168 m/s</strong>
+   <em>605 km/h aproximadamente</em>
+  </div>
+  <div class="metric">
+   <small>VELOCIDADE DO MODELO</small>
+   <strong id="modelSpeed">0 m/s</strong>
+   <em>Curva conceitual</em>
+  </div>
+  <div class="metric">
+   <small>VELOCIDADE ORBITAL DE REFERÊNCIA</small>
+   <strong>~7,8 km/s</strong>
+   <em>Órbita terrestre baixa</em>
+  </div>
+  <div class="metric">
+   <small>VELOCIDADE REAL DO SEBIT #2</small>
+   <strong>N/D</strong>
+   <em>Não publicada</em>
+  </div>
  </div>
  <p class="muted" style="font-size:11px">
-  Use a barra para percorrer a animação. Os 240 segundos são
-  uma escala artística, não a duração real da missão.
+  A velocidade de 168 m/s foi registrada no voo de agosto de 2026.
+  Não deve ser interpretada como velocidade máxima esperada para
+  o segundo voo. A velocidade da animação é apenas uma curva gráfica
+  independente, sem previsão de desempenho.
  </p>
- <input id="seek" type="range" min="0" max="240" value="0"
- oninput="setTime(this.value)">
 </section>
 
-<section class="section">
- <div class="heading">03 — FOTOGRAFIAS REAIS</div>
- <div class="gallery">
-  <div class="photo">
-   <a href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit/photo-innospace-team-members-assemble-and-inspect-the-sebit-rocket-at-the-alcantara-launch-center-in-brazil.jpg/@@images/8d37e751-8e03-41e2-b1a7-f13b4ce4c768.jpeg" target="_blank">
-    <img src="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit/photo-innospace-team-members-assemble-and-inspect-the-sebit-rocket-at-the-alcantara-launch-center-in-brazil.jpg/@@images/8d37e751-8e03-41e2-b1a7-f13b4ce4c768.jpeg" alt="SEBIT sendo preparado">
-   </a>
-   <div><b>Preparação do SEBIT</b>
-    <p>Equipe da INNOSPACE inspecionando o foguete em Alcântara.</p>
-    <a href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit" target="_blank">Fonte: Agência Espacial Brasileira ↗</a>
-   </div>
-  </div>
-  <div class="photo">
-   <a href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-realiza-primeiro-voo-de-teste-do-foguete-suborbital-sebit-no-cla/" target="_blank">
-    <img src="https://images.unsplash.com/photo-1517976487492-5750f3195933?w=1000" alt="Foguete em lançamento, imagem ilustrativa">
-   </a>
-   <div><b>Representação de lançamento</b>
-    <p>Imagem ilustrativa. Consulte a reportagem para as imagens reais do primeiro voo.</p>
-    <a href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-realiza-primeiro-voo-de-teste-do-foguete-suborbital-sebit-no-cla/" target="_blank">Ver primeiro voo oficial ↗</a>
-   </div>
-  </div>
-  <div class="photo">
-   <a href="https://www.innospc.com/en" target="_blank">
-    <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1000" alt="Terra vista do espaço">
-   </a>
-   <div><b>Terra e ambiente espacial</b>
-    <p>Imagem ilustrativa para contextualização da missão.</p>
-    <a href="https://www.innospc.com/en" target="_blank">Site oficial INNOSPACE ↗</a>
-   </div>
-  </div>
-  <div class="photo">
-   <a href="https://www.google.com/maps/search/?api=1&query=Centro+de+Lancamento+de+Alcantara" target="_blank">
-    <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1000" alt="Vista da Terra">
-   </a>
-   <div><b>Centro de Alcântara</b>
-    <p>Localização geográfica da base espacial brasileira.</p>
-    <a href="https://www.google.com/maps/search/?api=1&query=Centro+de+Lancamento+de+Alcantara" target="_blank">Abrir mapa ↗</a>
-   </div>
-  </div>
- </div>
+<!-- GRÁFICOS -->
+<section class="section panel">
+ <div class="heading">06 / FLIGHT DATA — GRÁFICOS DO MODELO</div>
+ <h3>Altitude × tempo</h3>
+ <canvas id="altChart" class="chart" width="1100" height="260"></canvas>
+ <h3 style="margin-top:22px">Velocidade ilustrativa × tempo</h3>
+ <canvas id="speedChart" class="chart" width="1100" height="260"></canvas>
  <p class="muted" style="font-size:10px">
-  Fotografias ilustrativas de banco de imagens estão identificadas.
-  A fotografia de preparação é publicada pela AEB e creditada à INNOSPACE.
+  Ambos os gráficos são derivados da trajetória artística do simulador.
+  Não são previsões nem dados de telemetria da INNOSPACE.
  </p>
 </section>
 
+<!-- FICHA DO VEÍCULO -->
 <section class="section panel">
- <div class="heading">04 — FICHA TÉCNICA</div>
- <div class="data">
+ <div class="heading">07 / VEHICLE CONFIGURATION</div>
+ <div class="two">
   <div>
+   <div class="row"><span>Veículo</span><span>SEBIT</span></div>
    <div class="row"><span>Fabricante</span><span>INNOSPACE</span></div>
-   <div class="row"><span>Modelo</span><span>SEBIT</span></div>
    <div class="row"><span>Comprimento</span><span>8,7 metros</span></div>
-   <div class="row"><span>Diâmetro</span><span>0,7 metro</span></div>
-   <div class="row"><span>Configuração</span><span>1 estágio</span></div>
-   <div class="row"><span>Propulsão</span><span>Motor híbrido</span></div>
+   <div class="row"><span>Diâmetro do novo voo</span><span>0,7 metro</span></div>
+   <div class="row"><span>Configuração</span><span>Estágio único</span></div>
+   <div class="row"><span>Empuxo</span><span>Classe de 4 tf</span></div>
   </div>
   <div>
-   <div class="row"><span>Empuxo anunciado</span><span>Classe de 4 toneladas-força</span></div>
+   <div class="row"><span>Tipo de missão</span><span>Suborbital</span></div>
    <div class="row"><span>Altitude de projeto</span><span>Até 100 km</span></div>
-   <div class="row"><span>Tipo de voo</span><span>Suborbital</span></div>
-   <div class="row"><span>Objetivo</span><span>Pesquisa e validação</span></div>
+   <div class="row"><span>Carga útil</span><span>Não especificada aqui</span></div>
+   <div class="row"><span>Controle</span><span>Sistema de atitude</span></div>
    <div class="row"><span>Órbita</span><span>Não aplicável</span></div>
-   <div class="row"><span>Satélites</span><span>Não é seu objetivo nesta missão</span></div>
+   <div class="row"><span>Recuperação</span><span>Detalhes não divulgados</span></div>
   </div>
  </div>
 </section>
 
+<!-- CONTROLE -->
 <section class="section panel">
- <div class="heading">05 — LOCALIZAÇÃO DA PLATAFORMA</div>
- <h3>Centro de Lançamento de Alcântara</h3>
+ <div class="heading">08 / GUIDANCE & CONTROL</div>
+ <p class="muted" style="font-size:11px">
+  O relatório do primeiro voo descreve quatro empenas móveis
+  e seis pequenos propulsores de gás frio (CRCS) para controle
+  da orientação. O SEBIT não utilizava controle vetorizado da tubeira.
+ </p>
+ <div class="grid">
+  <div class="metric"><small>ALETAS MÓVEIS</small><strong>4</strong><em>Controle aerodinâmico</em></div>
+  <div class="metric"><small>PROPULSORES CRCS</small><strong>6</strong><em>Gás frio</em></div>
+  <div class="metric"><small>CONTROLE</small><strong>3 eixos</strong><em>Roll, pitch, yaw</em></div>
+  <div class="metric"><small>TVC</small><strong>Não</strong><em>Não presente na configuração investigada</em></div>
+ </div>
+</section>
+
+<!-- CRONOLOGIA -->
+<section class="section panel">
+ <div class="heading">09 / MISSION EVENT SEQUENCE</div>
+ <div class="timeline">
+  <div class="event"><b>T−00:10 — CONTAGEM REGRESSIVA</b>
+   <p>Preparação final da missão na representação.</p></div>
+  <div class="event"><b>T+00:00 — LIFTOFF</b>
+   <p>Início da subida simulada a partir da plataforma.</p></div>
+  <div class="event"><b>ASCENSÃO ATMOSFÉRICA</b>
+   <p>Passagem progressiva pelas camadas da atmosfera.</p></div>
+  <div class="event"><b>MECO — ILUSTRATIVO</b>
+   <p>Representação da transição da fase propulsada para voo livre.</p></div>
+  <div class="event"><b>APOGEU</b>
+   <p>Altitude máxima do perfil conceitual.</p></div>
+  <div class="event"><b>DESCIDA</b>
+   <p>Retorno conceitual à atmosfera inferior.</p></div>
+  <div class="event"><b>FINAL</b>
+   <p>Fim da sequência animada. Não representa local de impacto real.</p></div>
+ </div>
+</section>
+
+<!-- LOCAL -->
+<section class="section panel">
+ <div class="heading">10 / LAUNCH SITE</div>
+ <h3>Centro de Lançamento de Alcântara — Maranhão</h3>
  <div class="row"><span>Latitude</span><span>2°18'57,73" S</span></div>
  <div class="row"><span>Longitude</span><span>44°22'02,49" W</span></div>
- <div class="row"><span>Altitude</span><span>40 metros</span></div>
- <div class="row"><span>Estado</span><span>Maranhão — Brasil</span></div>
- <div class="row"><span>Área de impacto futuro</span><span>Não divulgada</span></div>
- <p><a target="_blank" href="https://www.google.com/maps?q=-2.316036,-44.367358">Ver coordenadas no Google Maps ↗</a></p>
- <iframe loading="lazy"
+ <div class="row"><span>Altitude da plataforma</span><span>40 m</span></div>
+ <div class="row"><span>País</span><span>Brasil 🇧🇷</span></div>
+ <p><a target="_blank" href="https://www.google.com/maps?q=-2.316036,-44.367358">Abrir localização no Google Maps ↗</a></p>
+ <iframe title="Mapa de Alcântara" loading="lazy"
+ style="width:100%;height:330px;border:0;border-radius:8px"
  src="https://www.openstreetmap.org/export/embed.html?bbox=-44.43%2C-2.38%2C-44.30%2C-2.25&layer=mapnik&marker=-2.316036%2C-44.367358">
  </iframe>
 </section>
 
+<!-- FOTOS -->
 <section class="section panel">
- <div class="heading">06 — COMO FUNCIONA O VOO</div>
- <div class="timeline">
-  <div class="event"><b>01 — CONTAGEM REGRESSIVA</b>
-   <p>Verificações dos sistemas, plataforma e condições de segurança.</p></div>
-  <div class="event"><b>02 — IGNIÇÃO</b>
-   <p>Acionamento do motor híbrido e início da aceleração.</p></div>
-  <div class="event"><b>03 — ASCENSÃO</b>
-   <p>O foguete ganha altitude e utiliza seu sistema de controle de atitude.</p></div>
-  <div class="event"><b>04 — FIM DA PROPULSÃO</b>
-   <p>Transição para a fase de voo livre, conforme a trajetória da missão.</p></div>
-  <div class="event"><b>05 — APOGEU</b>
-   <p>Ponto de maior altitude da trajetória suborbital.</p></div>
-  <div class="event"><b>06 — DESCIDA</b>
-   <p>Retorno à atmosfera e progressiva desaceleração.</p></div>
-  <div class="event"><b>07 — RECUPERAÇÃO OU IMPACTO</b>
-   <p>O procedimento depende da configuração e dos protocolos da missão. Não há coordenadas públicas confirmadas.</p></div>
+ <div class="heading">11 / IMAGE ARCHIVE</div>
+ <div class="photoGrid">
+  <div class="photo">
+   <a target="_blank" href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit">
+    <img src="https://images.unsplash.com/photo-1517976487492-5750f3195933?w=900" alt="Foguete em lançamento">
+   </a>
+   <div><b>Lançamento de foguete</b>
+   <p>Imagem ilustrativa. Consulte a publicação da AEB para as imagens da missão.</p>
+   <a target="_blank" href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-realiza-primeiro-voo-de-teste-do-foguete-suborbital-sebit-no-cla/">Ver registro oficial ↗</a></div>
+  </div>
+  <div class="photo">
+   <a target="_blank" href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit">
+    <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900" alt="Terra vista do espaço">
+   </a>
+   <div><b>Terra vista do espaço</b>
+   <p>Imagem ilustrativa do ambiente espacial.</p>
+   <a target="_blank" href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit">Informações da missão ↗</a></div>
+  </div>
+  <div class="photo">
+   <a target="_blank" href="https://www.innospc.com/en">
+    <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=900" alt="Terra">
+   </a>
+   <div><b>Planeta Terra</b>
+   <p>Representação visual do planeta.</p>
+   <a target="_blank" href="https://www.innospc.com/en">INNOSPACE ↗</a></div>
+  </div>
  </div>
 </section>
 
+<!-- HISTÓRICO -->
 <section class="section panel">
- <div class="heading">07 — HISTÓRICO DO PRIMEIRO VOO</div>
+ <div class="heading">12 / FIRST FLIGHT — HISTÓRICO</div>
  <div class="grid">
-  <div class="metric"><small>DATA</small><strong>19/08/26</strong><em>Primeiro teste</em></div>
-  <div class="metric"><small>VELOCIDADE</small><strong>168 m/s</strong><em>Valor aproximado registrado</em></div>
-  <div class="metric"><small>TERMINAÇÃO</small><strong>36,03 s</strong><em>Acionamento do FTS</em></div>
-  <div class="metric"><small>RESULTADO</small><strong>Interrompido</strong><em>Desvio de trajetória</em></div>
+  <div class="metric"><small>DATA</small><strong>19 AGO 2026</strong><em>Primeiro voo</em></div>
+  <div class="metric"><small>VELOCIDADE REGISTRADA</small><strong>168 m/s</strong><em>605 km/h</em></div>
+  <div class="metric"><small>TERMINAÇÃO</small><strong>36,03 s</strong><em>Comando do sistema FTS</em></div>
+  <div class="metric"><small>RESULTADO</small><strong>Interrompido</strong><em>Anomalia de atitude</em></div>
  </div>
- <p class="muted">
-  O primeiro voo foi encerrado antecipadamente por segurança.
-  O relatório do CENIPA descreve a investigação do incidente.
-  Os valores acima não são previsões do segundo voo.
+ <p class="muted" style="font-size:11px">
+  Dados do relatório oficial do CENIPA. Não são dados do segundo voo.
  </p>
- <a href="https://sistema.cenipa.fab.mil.br/cenipa/paginas/relatorios/rf-espacial/pt/RF_Incidente_Espacial_SEBIT_19AGO2026.pdf" target="_blank">📄 Abrir relatório técnico completo do CENIPA (PDF) ↗</a>
+ <a href="https://sistema.cenipa.fab.mil.br/cenipa/paginas/relatorios/rf-espacial/pt/RF_Incidente_Espacial_SEBIT_19AGO2026.pdf" target="_blank">
+  📄 RELATÓRIO FINAL CENIPA — 75 PÁGINAS ↗
+ </a>
 </section>
 
+<!-- FONTES -->
 <section class="section panel">
- <div class="heading">08 — ÓRBITA, VELOCIDADE E FÍSICA</div>
- <h3>Por que o SEBIT não entra em órbita?</h3>
- <p class="muted">
-  Um veículo suborbital sobe até grande altitude, mas não adquire
-  a velocidade horizontal necessária para permanecer em órbita.
-  Ele retorna à Terra.
- </p>
- <div class="row"><span>Velocidade orbital baixa terrestre</span><span>~7,8 km/s</span></div>
- <div class="row"><span>Altitude de referência orbital</span><span>~200 km</span></div>
- <div class="row"><span>Linha de Kármán</span><span>100 km</span></div>
- <div class="row"><span>Altitude anunciada do SEBIT</span><span>Até 100 km</span></div>
- <div class="warning">
-  Os valores orbitais são referências físicas gerais. Não representam
-  velocidades ou metas operacionais divulgadas para o SEBIT.
- </div>
-</section>
-
-<section class="section panel">
- <div class="heading">09 — FONTES, NOTÍCIAS E DOCUMENTOS</div>
+ <div class="heading">13 / OFFICIAL SOURCES</div>
  <div class="sources">
-  <a target="_blank" href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit">🇧🇷 Agência Espacial Brasileira — segundo voo</a>
-  <a target="_blank" href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-realiza-primeiro-voo-de-teste-do-foguete-suborbital-sebit-no-cla/">🚀 AEB — primeiro voo</a>
-  <a target="_blank" href="https://sistema.cenipa.fab.mil.br/cenipa/paginas/relatorios/rf-espacial/pt/RF_Incidente_Espacial_SEBIT_19AGO2026.pdf">📄 CENIPA — relatório da investigação</a>
-  <a target="_blank" href="https://www.innospc.com/en">🏢 INNOSPACE — fabricante</a>
-  <a target="_blank" href="https://www.cnnbrasil.com.br/ciencia/foguete-sul-coreano-deve-ser-lancado-de-alcantara-ma-neste-domingo-veja-detalhes/">📰 CNN Brasil — previsão do lançamento</a>
-  <a target="_blank" href="https://exame.com/tecnologia/como-funciona-foguete-sebit/">📰 Exame — tecnologia do foguete</a>
-  <a target="_blank" href="https://www.google.com/maps?q=-2.316036,-44.367358">📍 Mapa da plataforma</a>
+  <a target="_blank" href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-confirma-janela-de-lancamento-para-proximo-voo-de-teste-do-sebit">🇧🇷 AEB — Janela do segundo voo</a>
+  <a target="_blank" href="https://www.gov.br/aeb/pt-br/assuntos/noticias/innospace-realiza-primeiro-voo-de-teste-do-foguete-suborbital-sebit-no-cla/">🇧🇷 AEB — Primeiro voo</a>
+  <a target="_blank" href="https://sistema.cenipa.fab.mil.br/cenipa/paginas/relatorios/rf-espacial/pt/RF_Incidente_Espacial_SEBIT_19AGO2026.pdf">📄 CENIPA — Relatório técnico</a>
+  <a target="_blank" href="https://www.innospc.com/en">🇰🇷 INNOSPACE — Site oficial</a>
+  <a target="_blank" href="https://en.yna.co.kr/view/AEN20261109001500320">📰 Yonhap — Atualizações técnicas</a>
+  <a target="_blank" href="https://exame.com/tecnologia/como-funciona-foguete-sebit/">📰 Exame — Funcionamento do SEBIT</a>
  </div>
 </section>
 
 <div class="warning">
- <b>IMPORTANTE:</b> Este site é uma simulação educacional independente.
- Não é um sistema oficial de acompanhamento da FAB ou da INNOSPACE.
- O apogeu, duração, velocidade, trajetória, ponto de impacto e sistema
- de recuperação reais não foram confirmados publicamente.
+ <b>AVISO DE PRECISÃO:</b> Este é um simulador independente.
+ Não recebe telemetria da INNOSPACE, AEB ou FAB. A curva de altitude,
+ velocidade e aceleração é artística e não deve ser interpretada
+ como trajetória operacional. O valor de até 100 km é capacidade
+ de projeto anunciada, não garantia de apogeu. O combustível e
+ oxidante da configuração anterior não podem ser automaticamente
+ atribuídos ao SEBIT #2.
 </div>
 
 </main>
 
 <footer>
- INNOSPACE SEBIT #2 — SPACE MISSION SIMULATOR<br>
- Projeto independente • Brasil • 2026<br>
- Dados públicos e imagens com indicação de fonte.
+ INNOSPACE SEBIT #02 — ADVANCED MISSION CONTROL<br>
+ BRAZIL 🇧🇷 × SOUTH KOREA 🇰🇷<br>
+ Educational visualization • 2026
 </footer>
 
 <script>
-const canvas=document.getElementById("space");
-const ctx=canvas.getContext("2d");
-const $=id=>document.getElementById(id);
-let t=0,playing=false,last=0,raf=null;
-const TOTAL=240;
+/* ===========================================
+   SEBIT ADVANCED FLIGHT SIMULATOR
+   Modelo artístico, não telemetria real.
+=========================================== */
 
-const stars=Array.from({length:190},()=>({
- x:Math.random()*1200,y:Math.random()*500,
- r:Math.random()*1.5+.2
+const canvas=document.getElementById("flight");
+const ctx=canvas.getContext("2d");
+
+const $=id=>document.getElementById(id);
+
+let t=0;
+let running=false;
+let last=0;
+let raf=null;
+let multiplier=1;
+
+const TOTAL=240;
+const MAX_ALT=100;
+const W=1500,H=850;
+
+const stars=Array.from({length:300},()=>({
+ x:Math.random()*W,
+ y:Math.random()*H,
+ r:Math.random()*1.7+.2,
+ a:Math.random()*.6+.3
 }));
 
-function altitude(t){
- if(t<65)return 100*(1-Math.pow(1-t/65,2));
- if(t<110)return 100;
- let x=(t-110)/130;
- return Math.max(0,100*(1-x*x));
-}
-function phase(t){
- if(t<1)return ["SOLO","Aguardando ignição"];
- if(t<65)return ["ASCENSÃO","Subida ilustrativa"];
- if(t<110)return ["APOGEU","Ponto máximo ilustrativo"];
- if(t<225)return ["DESCIDA","Retorno ilustrativo"];
- return ["FINALIZADO","Fim da animação"];
-}
-function speed(t){
- return Math.abs(altitude(Math.min(240,t+1))-
- altitude(Math.max(0,t-1)))*500;
-}
-function clock(t){
- return String(Math.floor(t/60)).padStart(2,"0")+":"+
- String(Math.floor(t%60)).padStart(2,"0");
+const clouds=Array.from({length:18},()=>({
+ x:Math.random()*W,
+ y:400+Math.random()*180,
+ r:20+Math.random()*55,
+ a:.03+Math.random()*.08
+}));
+
+/* Curva de altitude conceitual.
+   Não representa um cálculo balístico. */
+
+function altitude(sec){
+ if(sec<=0)return 0;
+ if(sec<100){
+  let x=sec/100;
+  return 100*(3*x*x-2*x*x*x);
+ }
+ if(sec<120)return 100;
+ let x=(sec-120)/120;
+ return 100*Math.pow(1-x,1.35);
 }
 
-function drawEarth(){
- let g=ctx.createLinearGradient(0,420,0,650);
- g.addColorStop(0,"#1684a9");
- g.addColorStop(.3,"#07517a");
- g.addColorStop(1,"#041b36");
- ctx.fillStyle=g;
+function velocity(sec){
+ let dt=.2;
+ let v=(altitude(Math.min(TOTAL,sec+dt))-
+ altitude(Math.max(0,sec-dt)))/(2*dt);
+ return Math.abs(v)*1000;
+}
+
+function acceleration(sec){
+ let dt=.5;
+ return (velocity(Math.min(TOTAL,sec+dt))-
+ velocity(Math.max(0,sec-dt)))/(dt*2);
+}
+
+function getPhase(sec){
+ if(sec<1)return ["PAD","Aguardando ignição"];
+ if(sec<100)return ["ASCENT","Subida atmosférica"];
+ if(sec<120)return ["APOGEE","Altitude máxima do modelo"];
+ if(sec<230)return ["DESCENT","Retorno conceitual"];
+ return ["END","Fim da animação"];
+}
+
+function getLayer(a){
+ if(a<12)return ["TROPOSFERA",0];
+ if(a<50)return ["ESTRATOSFERA",1];
+ if(a<85)return ["MESOSFERA",2];
+ return ["TERMOSFERA",3];
+}
+
+function fmt(sec){
+ let m=Math.floor(sec/60);
+ let s=Math.floor(sec%60);
+ return "T+"+String(m).padStart(2,"0")+":"+
+ String(s).padStart(2,"0");
+}
+
+function updatePanel(){
+ let a=altitude(t);
+ let v=velocity(t);
+ let ac=acceleration(t);
+ let p=getPhase(t);
+ let layer=getLayer(a);
+
+ $("alt").textContent=a.toFixed(1)+" km";
+ $("vel").textContent=v.toFixed(1)+" m/s";
+ $("acc").textContent=ac.toFixed(1)+" m/s²";
+ $("time").textContent=fmt(t);
+
+ $("hudAlt").textContent=a.toFixed(1)+" km";
+ $("hudVel").textContent=v.toFixed(1)+" m/s";
+ $("hudPhase").textContent=p[0];
+ $("hudLayer").textContent=layer[0];
+ $("hudTime").textContent=fmt(t);
+
+ $("status").textContent=p[0];
+ $("layerAlt").textContent=a.toFixed(1)+" km";
+ $("layerName").textContent=layer[0];
+
+ $("modelSpeed").textContent=v.toFixed(1)+" m/s";
+
+ $("progress").style.width=(t/TOTAL*100)+"%";
+ $("percent").textContent=Math.round(t/TOTAL*100)+"%";
+ $("seek").value=t;
+
+ for(let i=0;i<4;i++){
+  $("l"+i).classList.toggle("current",i===layer[1]);
+ }
+
+ if(t<1){
+  $("combustion").textContent="AGUARDANDO";
+  $("thrust").textContent="0 — INATIVO";
+  $("energy").textContent="SEM COMBUSTÃO";
+ }else if(t<100){
+  $("combustion").textContent="FASE PROPULSADA — MODELO";
+  $("thrust").textContent="ATIVO — VALOR REAL NÃO DISPONÍVEL";
+  $("energy").textContent="LIBERAÇÃO DE ENERGIA — ILUSTRATIVA";
+ }else{
+  $("combustion").textContent="PROPULSÃO NÃO REPRESENTADA COMO ATIVA";
+  $("thrust").textContent="SEM EMPUXO NO MODELO";
+  $("energy").textContent="FASE DE VOO LIVRE / DESCIDA";
+ }
+}
+
+/* Atmosfera e planeta */
+
+function drawSpace(){
+ let sky=ctx.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,"#01030a");
+ sky.addColorStop(.42,"#07152b");
+ sky.addColorStop(.72,"#123e60");
+ sky.addColorStop(1,"#041626");
+
+ ctx.fillStyle=sky;
+ ctx.fillRect(0,0,W,H);
+
+ stars.forEach((s,i)=>{
+  let blink=.6+.4*Math.sin(Date.now()/800+i);
+  ctx.globalAlpha=s.a*blink;
+  ctx.fillStyle="#e9f8ff";
+  ctx.beginPath();
+  ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+  ctx.fill();
+ });
+ ctx.globalAlpha=1;
+
+ // Sol distante
+ let sun=ctx.createRadialGradient(1220,140,5,1220,140,230);
+ sun.addColorStop(0,"#fff4d2");
+ sun.addColorStop(.08,"#ffd18b");
+ sun.addColorStop(.3,"#a65c4c");
+ sun.addColorStop(1,"transparent");
+ ctx.fillStyle=sun;
+ ctx.fillRect(970,0,530,400);
+
+ // Terra
+ ctx.save();
  ctx.beginPath();
- ctx.moveTo(0,530);
- ctx.quadraticCurveTo(600,380,1200,530);
- ctx.lineTo(1200,650);ctx.lineTo(0,650);
+ ctx.moveTo(0,620);
+ ctx.quadraticCurveTo(750,390,1500,620);
+ ctx.lineTo(1500,850);
+ ctx.lineTo(0,850);
+ ctx.closePath();
+
+ let earth=ctx.createLinearGradient(0,490,0,850);
+ earth.addColorStop(0,"#126b99");
+ earth.addColorStop(.2,"#07517d");
+ earth.addColorStop(.55,"#07334e");
+ earth.addColorStop(1,"#020e20");
+ ctx.fillStyle=earth;
  ctx.fill();
 
+ // Continentes estilizados
+ ctx.fillStyle="#176b68";
+ ctx.globalAlpha=.6;
  ctx.beginPath();
- ctx.moveTo(0,530);
- ctx.quadraticCurveTo(600,380,1200,530);
- ctx.strokeStyle="#65d9ff";
- ctx.lineWidth=5;ctx.shadowBlur=22;
- ctx.shadowColor="#36bfff";ctx.stroke();
- ctx.shadowBlur=0;
+ ctx.ellipse(300,700,150,38,-.2,0,Math.PI*2);
+ ctx.fill();
+ ctx.beginPath();
+ ctx.ellipse(1000,690,200,45,.2,0,Math.PI*2);
+ ctx.fill();
+ ctx.globalAlpha=1;
+
+ // Nuvens
+ clouds.forEach(c=>{
+  ctx.globalAlpha=c.a;
+  ctx.fillStyle="#d8f6ff";
+  ctx.beginPath();
+  ctx.ellipse(c.x,c.y,c.r,c.r*.28,0,0,Math.PI*2);
+  ctx.fill();
+ });
+ ctx.globalAlpha=1;
+
+ ctx.restore();
+
+ // Halo atmosférico
+ ctx.save();
+ ctx.beginPath();
+ ctx.moveTo(0,620);
+ ctx.quadraticCurveTo(750,390,1500,620);
+ ctx.strokeStyle="#4dd9ff";
+ ctx.lineWidth=7;
+ ctx.shadowColor="#42bfff";
+ ctx.shadowBlur=28;
+ ctx.stroke();
+ ctx.restore();
 }
 
-function drawRocket(x,y,angle,flame){
+/* Foguete baseado na silhueta técnica do SEBIT.
+   Proporções visuais aproximadas.
+   Não é desenho CAD oficial. */
+
+function drawFlag(x,y,type){
+ ctx.fillStyle="#fff";
+ ctx.fillRect(x,y,27,17);
+
+ if(type==="br"){
+  ctx.fillStyle="#149447";
+  ctx.fillRect(x,y,27,17);
+  ctx.fillStyle="#f5d735";
+  ctx.beginPath();
+  ctx.moveTo(x+13.5,y+2);
+  ctx.lineTo(x+25,y+8.5);
+  ctx.lineTo(x+13.5,y+15);
+  ctx.lineTo(x+2,y+8.5);
+  ctx.fill();
+  ctx.fillStyle="#1756a0";
+  ctx.beginPath();
+  ctx.arc(x+13.5,y+8.5,4,0,Math.PI*2);
+  ctx.fill();
+ }else{
+  ctx.fillStyle="#fff";
+  ctx.fillRect(x,y,27,17);
+  ctx.fillStyle="#cd2e43";
+  ctx.beginPath();ctx.arc(x+13.5,y+8.5,4.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#1456a1";
+  ctx.beginPath();ctx.arc(x+13.5,y+8.5,2.3,0,Math.PI*2);ctx.fill();
+
+  ctx.strokeStyle="#111";ctx.lineWidth=1.7;
+  [[4,3],[20,3],[4,12],[20,12]].forEach(p=>{
+   ctx.beginPath();ctx.moveTo(x+p[0],y+p[1]);
+   ctx.lineTo(x+p[0]+3,y+p[1]+3);ctx.stroke();
+  });
+ }
+}
+
+function drawRocket(x,y,scale,flame){
  ctx.save();
  ctx.translate(x,y);
- ctx.rotate(angle);
+ ctx.scale(scale,scale);
 
- let g=ctx.createLinearGradient(-14,0,14,0);
- g.addColorStop(0,"#45566b");
- g.addColorStop(.4,"#f0f5fa");
- g.addColorStop(1,"#566a7e");
+ // Corpo
+ let body=ctx.createLinearGradient(-24,0,24,0);
+ body.addColorStop(0,"#080c12");
+ body.addColorStop(.25,"#252b33");
+ body.addColorStop(.5,"#10151d");
+ body.addColorStop(.78,"#30363e");
+ body.addColorStop(1,"#05090e");
 
- ctx.fillStyle=g;
+ ctx.fillStyle=body;
  ctx.beginPath();
- ctx.moveTo(0,-95);
- ctx.quadraticCurveTo(15,-80,13,-55);
- ctx.lineTo(13,60);ctx.lineTo(-13,60);
- ctx.lineTo(-13,-55);
- ctx.quadraticCurveTo(-15,-80,0,-95);
+ ctx.moveTo(0,-195);
+ ctx.quadraticCurveTo(23,-166,22,-120);
+ ctx.lineTo(22,145);
+ ctx.lineTo(-22,145);
+ ctx.lineTo(-22,-120);
+ ctx.quadraticCurveTo(-23,-166,0,-195);
+ ctx.closePath();
  ctx.fill();
 
- ctx.fillStyle="#f1f7ff";
- ctx.beginPath();ctx.moveTo(0,-95);
- ctx.lineTo(13,-58);ctx.lineTo(-13,-58);
+ // Nariz
+ let nose=ctx.createLinearGradient(-20,0,20,0);
+ nose.addColorStop(0,"#161a20");
+ nose.addColorStop(.5,"#69727b");
+ nose.addColorStop(1,"#090d13");
+ ctx.fillStyle=nose;
+ ctx.beginPath();
+ ctx.moveTo(0,-195);
+ ctx.quadraticCurveTo(20,-165,20,-133);
+ ctx.lineTo(-20,-133);
+ ctx.quadraticCurveTo(-20,-165,0,-195);
  ctx.fill();
 
- ctx.fillStyle="#168ec4";
- ctx.fillRect(-13,-53,26,8);
- ctx.fillRect(-13,15,26,5);
+ // Faixa clara
+ ctx.fillStyle="#dfe4e9";
+ ctx.beginPath();
+ ctx.moveTo(-22,95);
+ ctx.quadraticCurveTo(0,106,22,95);
+ ctx.lineTo(22,112);
+ ctx.quadraticCurveTo(0,125,-22,112);
+ ctx.closePath();
+ ctx.fill();
 
- ctx.fillStyle="#153750";
- ctx.font="bold 9px Arial";
- ctx.textAlign="center";ctx.fillText("SEBIT",0,-5);
+ // Marca
+ ctx.fillStyle="#fff";
+ ctx.font="bold 13px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("INNOSPACE",0,35);
+ ctx.font="bold 11px Arial";
+ ctx.fillStyle="#38bfff";
+ ctx.fillText("SEBIT",0,52);
 
- ctx.fillStyle="#71859a";
- ctx.beginPath();ctx.moveTo(-13,36);
- ctx.lineTo(-25,62);ctx.lineTo(-13,56);ctx.fill();
- ctx.beginPath();ctx.moveTo(13,36);
- ctx.lineTo(25,62);ctx.lineTo(13,56);ctx.fill();
+ // Bandeiras
+ drawFlag(-16,-83,"br");
+ drawFlag(-11,-60,"kr");
+
+ // Seção inferior
+ ctx.fillStyle="#090d12";
+ ctx.fillRect(-21,113,42,38);
+
+ // Aletas
+ ctx.fillStyle="#d4dbe2";
+ ctx.strokeStyle="#777f89";
+ ctx.lineWidth=1.5;
+
+ ctx.beginPath();
+ ctx.moveTo(-21,102);
+ ctx.lineTo(-43,160);
+ ctx.lineTo(-19,147);
+ ctx.fill();ctx.stroke();
+
+ ctx.beginPath();
+ ctx.moveTo(21,102);
+ ctx.lineTo(43,160);
+ ctx.lineTo(19,147);
+ ctx.fill();ctx.stroke();
+
+ // Base do motor
+ ctx.fillStyle="#737d89";
+ ctx.fillRect(-15,145,30,15);
 
  if(flame){
-  let f=ctx.createLinearGradient(0,65,0,130);
-  f.addColorStop(0,"#fff6bb");
-  f.addColorStop(.3,"#ffad38");
-  f.addColorStop(1,"#e8411c");
-  ctx.fillStyle=f;
+  let flameG=ctx.createLinearGradient(0,155,0,280);
+  flameG.addColorStop(0,"#fff7c0");
+  flameG.addColorStop(.15,"#ffdf62");
+  flameG.addColorStop(.4,"#ff852a");
+  flameG.addColorStop(.8,"#ed391d");
+  flameG.addColorStop(1,"transparent");
+
+  ctx.fillStyle=flameG;
   ctx.beginPath();
-  ctx.moveTo(-7,65);
-  ctx.quadraticCurveTo(-17,96,0,130+Math.random()*12);
-  ctx.quadraticCurveTo(17,96,7,65);
+  ctx.moveTo(-14,158);
+  ctx.quadraticCurveTo(-35,225,0,290+Math.random()*20);
+  ctx.quadraticCurveTo(35,225,14,158);
+  ctx.fill();
+
+  ctx.fillStyle="#fff6d5";
+  ctx.beginPath();
+  ctx.moveTo(-5,160);
+  ctx.lineTo(0,240);
+  ctx.lineTo(5,160);
   ctx.fill();
  }
  ctx.restore();
 }
 
-function draw(){
- let g=ctx.createLinearGradient(0,0,0,650);
- g.addColorStop(0,"#020611");
- g.addColorStop(1,"#102d48");
- ctx.fillStyle=g;ctx.fillRect(0,0,1200,650);
+/* Câmara acompanha a altitude.
+   O foguete se mantém próximo do centro da tela,
+   enquanto a superfície terrestre e a atmosfera mudam. */
 
- stars.forEach((s,i)=>{
-  ctx.globalAlpha=.5+.4*Math.sin(Date.now()/700+i);
-  ctx.fillStyle="white";
-  ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
- });
- ctx.globalAlpha=1;
- drawEarth();
+function drawFlight(){
+ drawSpace();
 
  let a=altitude(t);
- let x=600;
- let y=505-a*3.65;
+ let phase=getPhase(t)[0];
 
- // Trajetória conceitual.
+ // Câmera: aproxima-se da visão espacial conforme a altitude.
+ let lift=Math.min(1,a/100);
+ let horizon=620-lift*370;
+
+ // Horizonte deslocado
  ctx.save();
- ctx.setLineDash([8,8]);
- ctx.strokeStyle="#3dbfff";
+ ctx.translate(0,-lift*340);
+ drawEarth();
+ ctx.restore();
+
+ // Linha da atmosfera
+ ctx.save();
+ ctx.strokeStyle="#4acfff";
+ ctx.globalAlpha=.3+lift*.5;
  ctx.lineWidth=2;
  ctx.beginPath();
- ctx.moveTo(600,500);
- ctx.quadraticCurveTo(650,120,600,y);
+ ctx.moveTo(0,horizon);
+ ctx.quadraticCurveTo(750,horizon-150,1500,horizon);
  ctx.stroke();
  ctx.restore();
 
- let angle=t>110?.10:0;
- drawRocket(x,y,angle,t<65);
+ // Escala lateral de altitude
+ ctx.fillStyle="#a5bdd3";
+ ctx.font="12px monospace";
+ ctx.textAlign="left";
 
- ctx.fillStyle="#fff";
- ctx.font="bold 13px Arial";
- ctx.textAlign="center";
- ctx.fillText("SEBIT #2 — SIMULAÇÃO",600,40);
-
- if(t>=110){
-  ctx.fillStyle="#ffb24c";
-  ctx.font="12px Arial";
-  ctx.fillText("DESCIDA CONCEITUAL",600,75);
+ for(let i=0;i<=100;i+=10){
+  let yy=700-i*5.2;
+  ctx.fillStyle=i===100?"#ffbb67":"#7d9bb5";
+  ctx.fillText(i+" km",25,yy);
+  ctx.strokeStyle="rgba(100,160,200,.12)";
+  ctx.beginPath();ctx.moveTo(80,yy);ctx.lineTo(1420,yy);ctx.stroke();
  }
+
+ // Linha de Kármán
+ let kY=700-100*5.2;
+ ctx.strokeStyle="#ffab52";
+ ctx.setLineDash([9,8]);
+ ctx.beginPath();ctx.moveTo(80,kY);ctx.lineTo(1420,kY);ctx.stroke();
+ ctx.setLineDash([]);
+ ctx.fillStyle="#ffbd79";
+ ctx.fillText("100 KM — KÁRMÁN LINE",110,kY-12);
+
+ // Altura visual do foguete:
+ // fica próximo do centro com aproximação gradual.
+ let rocketY=570-lift*390;
+
+ // Trajetória tracejada
+ ctx.save();
+ ctx.strokeStyle="#42caff";
+ ctx.lineWidth=3;
+ ctx.setLineDash([12,10]);
+ ctx.beginPath();
+ ctx.moveTo(750,650);
+ ctx.quadraticCurveTo(800,150,750,rocketY);
+ ctx.stroke();
+ ctx.restore();
+
+ // Rastro
+ if(t>0 && t<100){
+  ctx.save();
+  ctx.globalAlpha=.45;
+  let trail=ctx.createLinearGradient(750,rocketY+100,750,rocketY+240);
+  trail.addColorStop(0,"#ffad42");
+  trail.addColorStop(1,"transparent");
+  ctx.fillStyle=trail;
+  ctx.fillRect(744,rocketY+100,12,150);
+  ctx.restore();
+ }
+
+ // Inclinação artística
+ let angle=0;
+ if(t>100)angle=.05;
+
+ drawRocket(750,rocketY,1.12,phase==="ASCENT");
+
+ // Indicador de altitude
+ ctx.fillStyle="#fff";
+ ctx.font="bold 16px monospace";
+ ctx.textAlign="center";
+ ctx.fillText("SEBIT #02",750,80);
+
+ // Partículas de ignição
+ if(t>0 && t<10){
+  for(let i=0;i<35;i++){
+   let px=750+(Math.random()-.5)*140;
+   let py=600+Math.random()*100;
+   ctx.fillStyle=i%2?"#ffad42":"#fff0ac";
+   ctx.globalAlpha=Math.random()*.7;
+   ctx.beginPath();ctx.arc(px,py,Math.random()*4,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+ }
+
+ // Texto de estado
+ ctx.fillStyle="#8dc8e9";
+ ctx.font="13px monospace";
+ ctx.textAlign="center";
+ ctx.fillText(phase+" / CONCEPTUAL TRAJECTORY",750,820);
 }
 
-function update(){
- const a=altitude(t);
- const v=speed(t);
- const p=phase(t);
+/* Gráficos */
 
- $("alt").textContent=a.toFixed(1)+" km";
- $("vel").textContent=Math.round(v)+" km/h";
- $("timer").textContent=clock(t);
- $("phase").textContent=p[0];
- $("description").textContent=p[1];
+function drawChart(id,mode){
+ const c=$(id);
+ const g=c.getContext("2d");
+ const w=c.width,h=c.height;
+ g.clearRect(0,0,w,h);
+ g.fillStyle="#06101d";g.fillRect(0,0,w,h);
 
- $("hudAlt").textContent=a.toFixed(1)+" km";
- $("hudVel").textContent=Math.round(v)+" km/h";
- $("hudPhase").textContent=p[0];
+ const max=mode==="alt"?110:1000;
+ const values=[];
+ for(let i=0;i<=TOTAL;i+=2){
+  values.push({
+   t:i,
+   v:mode==="alt"?altitude(i):velocity(i)
+  });
+ }
 
- $("bar").style.width=(t/TOTAL*100)+"%";
- $("seek").value=t;
- draw();
+ g.strokeStyle="rgba(120,160,190,.18)";
+ g.lineWidth=1;
+ for(let i=0;i<=5;i++){
+  let y=25+(h-55)*i/5;
+  g.beginPath();g.moveTo(60,y);g.lineTo(w-20,y);g.stroke();
+ }
+
+ g.fillStyle="#9bb0c6";
+ g.font="12px Arial";
+ g.fillText(mode==="alt"?"ALTITUDE (km)":"VELOCIDADE DO MODELO (m/s)",65,18);
+
+ g.strokeStyle=mode==="alt"?"#38bfff":"#ffad52";
+ g.lineWidth=3;
+ g.beginPath();
+
+ values.forEach((p,i)=>{
+  let x=60+p.t/TOTAL*(w-90);
+  let y=h-30-p.v/max*(h-70);
+  if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+ });
+ g.stroke();
+
+ let cx=60+t/TOTAL*(w-90);
+ g.strokeStyle="#fff";
+ g.setLineDash([5,5]);
+ g.beginPath();g.moveTo(cx,25);g.lineTo(cx,h-30);g.stroke();
+ g.setLineDash([]);
+
+ g.fillStyle="#fff";
+ g.beginPath();g.arc(cx,h-30-(mode==="alt"?altitude(t):velocity(t))/max*(h-70),5,0,Math.PI*2);g.fill();
+
+ g.fillStyle="#90a7bf";
+ g.fillText("0 s",60,h-8);
+ g.fillText("120 s",w/2,h-8);
+ g.fillText("240 s",w-60,h-8);
 }
 
-function frame(now){
- if(!playing)return;
+function drawAll(){
+ drawFlight();
+ drawChart("altChart","alt");
+ drawChart("speedChart","speed");
+}
+
+/* Controles */
+
+function tick(now){
+ if(!running)return;
  if(!last)last=now;
  let dt=(now-last)/1000;
  last=now;
- t=Math.min(TOTAL,t+dt*5);
- update();
- if(t>=TOTAL){pause();return}
- raf=requestAnimationFrame(frame);
+
+ t=Math.min(TOTAL,t+dt*5*multiplier);
+ updatePanel();
+ drawAll();
+
+ if(t>=TOTAL){
+  pause();
+  return;
+ }
+ raf=requestAnimationFrame(tick);
 }
 
-function play(){
+function start(){
  if(t>=TOTAL)t=0;
- if(playing)return;
- playing=true;last=0;
- raf=requestAnimationFrame(frame);
+ if(running)return;
+ running=true;
+ last=0;
+ raf=requestAnimationFrame(tick);
 }
+
 function pause(){
- playing=false;last=0;
+ running=false;
+ last=0;
  if(raf)cancelAnimationFrame(raf);
 }
-function reset(){
- pause();t=0;update();
+
+function restart(){
+ pause();
+ t=0;
+ updatePanel();
+ drawAll();
 }
-function setTime(value){
- pause();t=Number(value);update();
+
+function seekTime(value){
+ pause();
+ t=Number(value);
+ updatePanel();
+ drawAll();
 }
-update();
+
+function changeSpeed(value){
+ multiplier=value;
+ document.querySelectorAll(".controls button").forEach(b=>b.classList.remove("active"));
+ event?.currentTarget?.classList.add("active");
+}
+
+updatePanel();
+drawAll();
+
 </script>
 </body>
 </html>
