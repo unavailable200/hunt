@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,271 +12,246 @@
   --bg:#050b14;
   --panel:#0b1726;
   --panel2:#101f31;
-  --line:rgba(143,190,224,.15);
-  --text:#eaf4ff;
-  --muted:#8ca4bc;
-  --cyan:#35d8f2;
-  --blue:#448dff;
-  --green:#40e0a0;
-  --orange:#ffad52;
-  --red:#ff6377;
-  --purple:#ad8cff;
-  --radius:16px;
-  --shadow:0 18px 55px rgba(0,0,0,.28);
+  --line:#1b3045;
+  --text:#e9f2fb;
+  --muted:#8296aa;
+  --cyan:#43d9f5;
+  --blue:#438bff;
+  --green:#42e0a1;
+  --orange:#ffb45c;
+  --red:#ff667a;
+  --radius:15px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
   margin:0;
-  background:
-    radial-gradient(ellipse at 50% -20%,#18385b 0,transparent 55%),
-    linear-gradient(180deg,#07111f,#030811 75%);
   color:var(--text);
+  background:
+    radial-gradient(ellipse at 50% -20%,#142b46 0%,transparent 55%),
+    var(--bg);
   font-family:Inter,Segoe UI,Arial,sans-serif;
   min-height:100vh;
 }
 button{font:inherit}
 .topbar{
-  min-height:70px;
+  min-height:68px;
+  padding:12px 3%;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:20px;
-  padding:12px 4%;
   border-bottom:1px solid var(--line);
-  background:rgba(4,12,22,.86);
+  background:#07111fee;
   position:sticky;
   top:0;
   z-index:20;
-  backdrop-filter:blur(16px);
+  backdrop-filter:blur(15px);
 }
-.brand{display:flex;align-items:center;gap:13px}
+.brand{display:flex;align-items:center;gap:12px}
 .brand-mark{
-  width:42px;height:42px;border-radius:12px;
+  width:40px;height:40px;border-radius:12px;
   display:grid;place-items:center;
-  background:linear-gradient(135deg,#1d8dbb,#193d73);
-  box-shadow:0 0 25px #1688bb55;
-  font-size:22px;
+  color:#06111b;font-size:21px;font-weight:900;
+  background:linear-gradient(135deg,var(--cyan),#428cff);
+  box-shadow:0 0 25px #43d9f533;
 }
-.brand strong{display:block;letter-spacing:2px;font-size:15px}
-.brand small{color:var(--muted);font-size:10px;letter-spacing:2px}
-.top-status{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.status-pill{
+.brand-name{font-weight:900;letter-spacing:2px;font-size:17px}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:3px}
+.top-right{display:flex;align-items:center;gap:15px}
+.live{
   display:flex;align-items:center;gap:8px;
   color:var(--green);font-size:11px;font-weight:800;
-  letter-spacing:1.2px;
+  letter-spacing:1.5px;
 }
-.dot{
+.live-dot{
   width:8px;height:8px;border-radius:50%;
   background:var(--green);box-shadow:0 0 12px var(--green);
-  animation:pulse 1.6s infinite;
+  animation:pulse 1.5s infinite;
 }
-@keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
-.top-time{font-variant-numeric:tabular-nums;color:#c5d7e9;font-size:12px}
-.container{width:min(1500px,94%);margin:26px auto 60px}
-.eyebrow{
-  color:var(--cyan);font-size:10px;font-weight:800;
-  letter-spacing:2.5px;text-transform:uppercase;
+@keyframes pulse{50%{opacity:.35}}
+.lang-switch{
+  display:flex;gap:4px;padding:4px;
+  background:#101f31;border:1px solid var(--line);
+  border-radius:10px;
 }
+.lang-switch button{
+  border:0;background:transparent;color:var(--muted);
+  padding:7px 10px;border-radius:7px;cursor:pointer;
+  font-size:12px;font-weight:800;
+}
+.lang-switch button.active{background:#203c56;color:white}
+main{max-width:1600px;margin:auto;padding:24px 3% 45px}
 .page-heading{
-  display:flex;justify-content:space-between;align-items:end;
-  gap:20px;margin:12px 0 22px;flex-wrap:wrap;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  gap:15px;margin-bottom:20px;flex-wrap:wrap;
 }
-h1{font-size:clamp(26px,4vw,43px);margin:7px 0;font-weight:850;letter-spacing:-1.5px}
-.subtitle{color:var(--muted);font-size:13px;line-height:1.6}
-.mission-tags{display:flex;gap:8px;flex-wrap:wrap}
-.tag{
-  border:1px solid var(--line);border-radius:30px;
-  padding:7px 11px;color:#b9cde0;font-size:10px;
-  letter-spacing:.8px;background:#0a1929;
+.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:2.5px;font-weight:900}
+h1{font-size:clamp(23px,3vw,34px);margin:7px 0 5px;letter-spacing:-.8px}
+.subtitle{color:var(--muted);font-size:13px}
+.mission-code{
+  border:1px solid var(--line);border-radius:10px;
+  padding:10px 14px;background:#0b1726;
+  font-size:11px;color:var(--muted);
 }
-.tag.highlight{color:var(--cyan);border-color:#35d8f244}
-.grid-main{
-  display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,.85fr);
-  gap:18px;align-items:stretch;
+.mission-code strong{color:var(--cyan);display:block;margin-top:5px;letter-spacing:1px}
+.status-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:10px;margin-bottom:17px;
+}
+.status-item{
+  background:#0b1726;border:1px solid var(--line);
+  border-radius:12px;padding:13px 15px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.status-label{font-size:10px;color:var(--muted);letter-spacing:1px}
+.status-value{font-size:12px;font-weight:800;margin-top:5px}
+.status-icon{font-size:20px;opacity:.8}
+.layout{
+  display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);
+  gap:16px;align-items:stretch;
 }
 .panel{
-  background:linear-gradient(145deg,rgba(16,32,50,.96),rgba(7,18,31,.97));
+  background:linear-gradient(145deg,#0d1b2b,#091421);
   border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow);overflow:hidden;
+  overflow:hidden;min-width:0;
 }
 .panel-head{
   display:flex;justify-content:space-between;align-items:center;
-  gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);
+  gap:12px;padding:15px 17px;border-bottom:1px solid var(--line);
 }
-.panel-title{font-size:12px;font-weight:800;letter-spacing:1.4px}
-.panel-sub{font-size:10px;color:var(--muted);margin-top:4px}
-.live-label{font-size:9px;color:var(--green);letter-spacing:1.3px}
-.sim-stage{
-  height:550px;min-height:400px;position:relative;overflow:hidden;
-  background:#061326;
+.panel-title{font-size:12px;font-weight:900;letter-spacing:1.3px}
+.panel-kicker{font-size:10px;color:var(--muted);margin-top:4px}
+.panel-body{padding:15px}
+.scene-wrap{position:relative;background:#071321}
+#flightCanvas{display:block;width:100%;height:440px}
+.scene-overlay{
+  position:absolute;top:15px;left:16px;
+  display:flex;flex-direction:column;gap:7px;pointer-events:none;
 }
-#flightCanvas{width:100%;height:100%;display:block}
-.stage-overlay{
-  position:absolute;inset:0;pointer-events:none;
-  display:flex;flex-direction:column;justify-content:space-between;
-  padding:17px;
+.scene-tag{
+  background:#07111dcc;border:1px solid #2b5069;
+  border-radius:7px;padding:7px 9px;
+  font-size:10px;color:#c7e9f5;letter-spacing:1px;
+  backdrop-filter:blur(5px);
 }
-.stage-topline,.stage-bottomline{
-  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+.scene-tag strong{color:var(--cyan)}
+.scene-bottom{
+  position:absolute;bottom:13px;left:15px;right:15px;
+  display:flex;justify-content:space-between;gap:10px;
+  font-size:10px;color:#c0d0df;pointer-events:none;
 }
-.overlay-chip{
-  background:rgba(3,12,24,.68);border:1px solid #8bc9e633;
-  border-radius:8px;padding:8px 10px;
-  font-size:9px;letter-spacing:1px;color:#d4e8f9;
-  backdrop-filter:blur(8px);
-}
-.overlay-chip b{color:var(--cyan)}
-.stage-caption{font-size:9px;color:#9eb8d0;text-shadow:0 1px 5px #000}
-.mission-controls{
+.controls{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  padding:14px 16px;border-top:1px solid var(--line);
+  padding:13px 15px;border-top:1px solid var(--line);
 }
-.control-btn{
-  border:1px solid #31516d;background:#10263b;color:#dceeff;
-  border-radius:8px;padding:9px 13px;font-size:10px;
-  cursor:pointer;transition:.2s;font-weight:750;
+.btn{
+  border:1px solid #29445c;background:#13263a;color:var(--text);
+  padding:10px 15px;border-radius:8px;cursor:pointer;
+  font-size:11px;font-weight:800;transition:.2s;
 }
-.control-btn:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-1px)}
-.control-btn.primary{
-  color:#04111d;background:var(--cyan);border-color:var(--cyan);
+.btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(120deg,#087eaa,#276bce);border:0}
+.btn.danger{color:#ff9baa}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.speed-control{margin-left:auto;display:flex;align-items:center;gap:8px}
+.speed-control label{font-size:10px;color:var(--muted)}
+select{
+  color:var(--text);background:#13263a;
+  border:1px solid #29445c;border-radius:7px;padding:8px;
+  outline:none;font-size:11px;
 }
-.control-btn.danger{color:#ff8795;border-color:#713b4c;background:#301c2a}
-.control-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.speed-control{display:flex;gap:5px;margin-left:auto}
-.speed-control button{padding:8px 10px}
-.speed-control button.active{border-color:var(--cyan);color:var(--cyan)}
-.side-stack{display:flex;flex-direction:column;gap:14px}
-.telemetry{padding:17px}
-.telemetry-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.telemetry-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:9px;
+}
 .metric{
-  padding:13px;border:1px solid var(--line);border-radius:11px;
-  background:rgba(4,14,25,.5);min-height:91px;
+  border:1px solid var(--line);background:#0b1928;
+  border-radius:11px;padding:13px;min-width:0;
 }
 .metric-label{
   color:var(--muted);font-size:9px;letter-spacing:1.1px;
   text-transform:uppercase;
 }
 .metric-value{
-  margin-top:10px;font-size:clamp(19px,2.1vw,27px);
-  font-weight:800;letter-spacing:-.7px;font-variant-numeric:tabular-nums;
+  font-size:clamp(19px,2.2vw,26px);font-weight:800;
+  margin-top:8px;letter-spacing:-.7px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .metric-unit{font-size:10px;color:var(--muted);font-weight:500}
-.metric-change{font-size:9px;color:var(--green);margin-top:5px}
-.phase-card{padding:16px}
-.phase-name{font-size:20px;font-weight:800;margin:8px 0}
-.phase-description{font-size:11px;color:var(--muted);line-height:1.55}
-.progress-track{
-  height:6px;border-radius:10px;background:#1b3045;
-  margin:14px 0 7px;overflow:hidden;
+.metric-change{font-size:10px;color:var(--green);margin-top:6px}
+.metric.accent .metric-value{color:var(--cyan)}
+.mini-section{margin-top:16px}
+.section-label{
+  color:var(--muted);font-size:10px;letter-spacing:1.4px;
+  font-weight:800;margin-bottom:10px;
 }
+.progress-row{display:flex;justify-content:space-between;font-size:10px;margin-bottom:7px}
+.progress-track{height:7px;background:#1a2c3d;border-radius:20px;overflow:hidden}
 .progress-fill{
-  height:100%;width:0%;
-  background:linear-gradient(90deg,var(--blue),var(--cyan));
-  border-radius:10px;transition:width .25s;
+  height:100%;width:0%;border-radius:20px;
+  background:linear-gradient(90deg,#168eb9,var(--cyan));
+  transition:width .25s;
 }
-.progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:9px}
-.section{margin-top:18px}
-.section-heading{
-  display:flex;justify-content:space-between;align-items:end;
-  gap:12px;margin:27px 2px 13px;flex-wrap:wrap;
+.phase-list{display:flex;flex-direction:column;gap:9px}
+.phase{
+  display:flex;align-items:center;gap:10px;
+  color:var(--muted);font-size:11px;
 }
-.section-heading h2{font-size:15px;letter-spacing:1px;margin:0}
-.section-heading p{font-size:10px;color:var(--muted);margin:5px 0 0}
-.metrics-row{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+.phase-dot{
+  width:9px;height:9px;border-radius:50%;
+  border:1px solid #52677b;background:#142437;flex:none;
 }
-.small-card{padding:16px}
-.small-card .metric-value{font-size:22px}
-.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.chart-panel{padding:16px}
-.chart-title{font-size:11px;font-weight:800;letter-spacing:1px}
-.chart-subtitle{font-size:9px;color:var(--muted);margin-top:4px}
-.chart-wrap{height:210px;margin-top:12px;position:relative}
+.phase.done{color:#b7d0df}
+.phase.done .phase-dot{background:var(--green);border-color:var(--green)}
+.phase.current{color:var(--cyan);font-weight:800}
+.phase.current .phase-dot{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.lower-grid{
+  display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px;
+}
+.chart-panel{min-height:290px}
+.chart-wrap{height:220px;position:relative;padding:5px 8px 0}
 .chart-wrap canvas{width:100%;height:100%;display:block}
-.lower-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
-.timeline{padding:18px}
-.timeline-list{position:relative;margin:14px 0 0 6px}
-.timeline-list:before{
-  content:"";position:absolute;left:5px;top:7px;bottom:7px;
-  width:1px;background:#29445d;
+.chart-legend{display:flex;gap:15px;flex-wrap:wrap;font-size:10px;color:var(--muted)}
+.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.rocket-info{
+  display:grid;grid-template-columns:1fr 1fr;gap:9px;
 }
-.timeline-item{
-  position:relative;padding:0 0 18px 25px;
-  color:#9db2c8;font-size:10px;
+.spec{
+  padding:11px;border:1px solid var(--line);border-radius:9px;background:#0b1928;
 }
-.timeline-item:before{
-  content:"";position:absolute;left:1px;top:2px;width:9px;height:9px;
-  border-radius:50%;background:#34516d;border:2px solid #0b1726;
+.spec-label{font-size:9px;color:var(--muted);letter-spacing:1px}
+.spec-value{font-size:13px;font-weight:800;margin-top:6px}
+.events{display:flex;flex-direction:column;gap:0}
+.event{
+  display:grid;grid-template-columns:58px 12px 1fr;gap:9px;
+  padding:9px 0;border-bottom:1px solid #17283a;
+  font-size:10px;align-items:start;
 }
-.timeline-item.done:before{background:var(--green);box-shadow:0 0 10px #40e0a077}
-.timeline-item.current{color:var(--cyan)}
-.timeline-item.current:before{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-.timeline-item b{display:block;color:#e3effb;font-size:10px;margin-bottom:4px}
-.vehicle-info{padding:18px}
-.vehicle-art{
-  height:155px;border-radius:12px;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 70%,#1a4c73,#071524 70%);
-  display:grid;place-items:center;margin-bottom:14px;
-}
-.vehicle-art svg{height:145px;width:100%}
-.spec-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.spec{border-bottom:1px solid var(--line);padding-bottom:8px}
-.spec span{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}
-.spec b{font-size:12px}
-.atmosphere{
-  display:grid;grid-template-columns:repeat(5,1fr);gap:9px;
-}
-.layer{
-  padding:13px 10px;border:1px solid var(--line);
-  background:#0b1929;border-radius:10px;min-height:96px;
-}
-.layer strong{display:block;font-size:11px;margin-bottom:7px}
-.layer span{font-size:9px;color:var(--muted);line-height:1.5}
-.layer.active{border-color:var(--cyan);background:#10304a;box-shadow:inset 0 0 20px #35d8f211}
-.flags{display:flex;gap:9px;align-items:center}
-.flag{
-  width:29px;height:19px;border-radius:3px;overflow:hidden;
-  border:1px solid #ffffff44;display:inline-flex;
-}
-.flag.br{background:linear-gradient(135deg,#159447 0 100%);position:relative}
-.flag.br:after{
-  content:"";width:13px;height:13px;background:#ffdf36;
-  transform:rotate(45deg);position:absolute;left:7px;top:2px;
-}
-.flag.kr{background:#fff;position:relative}
-.flag.kr:before{
-  content:"";position:absolute;width:10px;height:10px;
-  left:9px;top:4px;border-radius:50%;
-  background:linear-gradient(#d92845 0 50%,#2454a6 50%);
-}
-.disclaimer{
-  padding:14px 16px;border:1px solid #6b522c66;
-  background:#261f16;border-radius:10px;color:#d9bd91;
-  font-size:10px;line-height:1.6;margin-top:18px;
-}
+.event:last-child{border:0}
+.event-time{color:var(--muted);font-variant-numeric:tabular-nums}
+.event-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-top:2px}
+.event-text{color:#c6d6e5;line-height:1.4}
 .footer{
-  margin-top:28px;border-top:1px solid var(--line);
-  padding:20px 4px;color:#71869b;font-size:9px;
+  margin-top:20px;padding:14px 0;border-top:1px solid var(--line);
   display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:10px;color:#63788d;
 }
 @media(max-width:950px){
-  .grid-main{grid-template-columns:1fr}
-  .side-stack{display:grid;grid-template-columns:1fr 1fr}
-  .metrics-row{grid-template-columns:repeat(2,1fr)}
+  .layout{grid-template-columns:1fr}
+  .lower-grid{grid-template-columns:1fr}
+  #flightCanvas{height:390px}
 }
-@media(max-width:650px){
-  .container{width:94%;margin-top:18px}
-  .topbar{padding:10px 3%}
-  .top-status{gap:9px}
-  .top-time{display:none}
-  .sim-stage{height:430px;min-height:350px}
-  .side-stack,.chart-grid,.lower-grid{grid-template-columns:1fr}
-  .atmosphere{grid-template-columns:repeat(2,1fr)}
-  .atmosphere .layer:last-child{grid-column:span 2}
-  .mission-controls{gap:6px}
-  .speed-control{margin-left:0;width:100%}
-  .speed-control button{flex:1}
+@media(max-width:600px){
+  main{padding:17px 12px 30px}
+  .topbar{padding:10px 13px}
+  .brand-sub{display:none}
+  .live{display:none}
+  .status-strip{grid-template-columns:1fr 1fr}
+  #flightCanvas{height:330px}
+  .controls{gap:6px}
+  .btn{padding:9px 10px}
+  .speed-control{margin-left:0;width:100%;justify-content:flex-end}
+  .metric{padding:11px}
+  .panel-head{padding:13px}
 }
 </style>
 </head>
@@ -284,1352 +259,794 @@ h1{font-size:clamp(26px,4vw,43px);margin:7px 0;font-weight:850;letter-spacing:-1
 <body>
 <header class="topbar">
   <div class="brand">
-    <div class="brand-mark">🚀</div>
+    <div class="brand-mark">S</div>
     <div>
-      <strong>SEBIT MISSION CONTROL</strong>
-      <small>SUBORBITAL FLIGHT SIMULATOR</small>
+      <div class="brand-name">SEBIT</div>
+      <div class="brand-sub" data-i18n="brandSub">CENTRO DE CONTROLO DE MISSÃO</div>
     </div>
   </div>
-  <div class="top-status">
-    <div class="status-pill"><span class="dot"></span> SIMULAÇÃO ATIVA</div>
-    <div class="top-time" id="clock">--:--:-- UTC</div>
-    <div class="flags">
-      <span class="flag br" title="Brasil"></span>
-      <span class="flag kr" title="Coreia do Sul"></span>
+
+  <div class="top-right">
+    <div class="live"><span class="live-dot"></span><span data-i18n="systemOnline">SISTEMAS ONLINE</span></div>
+    <div class="lang-switch" aria-label="Language">
+      <button id="langPT" class="active" onclick="setLanguage('pt')">🇵🇹 PT</button>
+      <button id="langEN" onclick="setLanguage('en')">🇬🇧 EN</button>
     </div>
   </div>
 </header>
 
-<main class="container">
+<main>
   <div class="page-heading">
     <div>
-      <div class="eyebrow">Centro de operações · Alcântara, Brasil</div>
-      <h1>SEBIT <span style="color:var(--cyan)">FLIGHT</span></h1>
-      <div class="subtitle">
-        Visualização experimental de uma missão suborbital do veículo SEBIT.
-        <br>Brasil 🇧🇷 · Coreia do Sul 🇰🇷
-      </div>
+      <div class="eyebrow" data-i18n="eyebrow">PROGRAMA AEROESPACIAL · SIMULAÇÃO</div>
+      <h1 data-i18n="pageTitle">Controlo de Missão</h1>
+      <div class="subtitle" data-i18n="pageSubtitle">Monitorização de voo suborbital em tempo real</div>
     </div>
-    <div class="mission-tags">
-      <span class="tag highlight">MISSÃO SUBORBITAL</span>
-      <span class="tag">ALTITUDE-ALVO ILUSTRATIVA: 100 KM</span>
-      <span class="tag">MODELO VISUAL</span>
+    <div class="mission-code">
+      <span data-i18n="missionId">IDENTIFICAÇÃO DA MISSÃO</span>
+      <strong>SEBIT-ORION / FLT-001</strong>
     </div>
   </div>
 
-  <div class="grid-main">
+  <section class="status-strip">
+    <div class="status-item">
+      <div><div class="status-label" data-i18n="missionStatus">ESTADO DA MISSÃO</div><div class="status-value" id="missionStatus">PRONTA</div></div>
+      <div class="status-icon">◉</div>
+    </div>
+    <div class="status-item">
+      <div><div class="status-label" data-i18n="flightTime">TEMPO DE VOO</div><div class="status-value" id="flightTime">T+00:00</div></div>
+      <div class="status-icon">◷</div>
+    </div>
+    <div class="status-item">
+      <div><div class="status-label" data-i18n="flightPhase">FASE DE VOO</div><div class="status-value" id="flightPhase">PRÉ-LANÇAMENTO</div></div>
+      <div class="status-icon">⌁</div>
+    </div>
+    <div class="status-item">
+      <div><div class="status-label" data-i18n="vehicle">VEÍCULO</div><div class="status-value">SEBIT-X1</div></div>
+      <div class="status-icon">🚀</div>
+    </div>
+  </section>
+
+  <div class="layout">
     <section class="panel">
       <div class="panel-head">
         <div>
-          <div class="panel-title">VISUALIZAÇÃO DE VOO</div>
-          <div class="panel-sub">Câmera de acompanhamento · Animação 2D</div>
+          <div class="panel-title" data-i18n="visualization">VISUALIZAÇÃO DE VOO</div>
+          <div class="panel-kicker" data-i18n="visualizationSub">Câmara externa · Vista lateral do veículo</div>
         </div>
-        <div class="live-label">● LIVE SIMULATION</div>
+        <div class="scene-tag"><strong>CAM 01</strong> · LIVE VIEW</div>
       </div>
 
-      <div class="sim-stage" id="stage">
+      <div class="scene-wrap">
         <canvas id="flightCanvas"></canvas>
-        <div class="stage-overlay">
-          <div class="stage-topline">
-            <div class="overlay-chip">MISSÃO <b>SEBIT-01</b></div>
-            <div class="overlay-chip">FASE <b id="overlayPhase">PRÉ-LANÇAMENTO</b></div>
-          </div>
-          <div class="stage-bottomline">
-            <div class="stage-caption">REPRESENTAÇÃO ARTÍSTICA · NÃO É VÍDEO REAL</div>
-            <div class="overlay-chip">ALTITUDE <b id="overlayAltitude">0.0 KM</b></div>
-          </div>
+        <div class="scene-overlay">
+          <div class="scene-tag"><span data-i18n="altitudeLabel">ALTITUDE</span> <strong id="sceneAlt">0.0 km</strong></div>
+          <div class="scene-tag"><span data-i18n="velocityLabel">VELOCIDADE</span> <strong id="sceneVel">0 m/s</strong></div>
+        </div>
+        <div class="scene-bottom">
+          <span data-i18n="simulatedView">VISTA ARTÍSTICA SIMULADA</span>
+          <span id="scenePhase">PAD / READY</span>
         </div>
       </div>
 
-      <div class="mission-controls">
-        <button class="control-btn primary" id="launchBtn">▶ INICIAR MISSÃO</button>
-        <button class="control-btn" id="pauseBtn">Ⅱ PAUSAR</button>
-        <button class="control-btn" id="resetBtn">↺ REINICIAR</button>
+      <div class="controls">
+        <button class="btn primary" id="startBtn" onclick="startMission()">▶ <span data-i18n="start">INICIAR</span></button>
+        <button class="btn" id="pauseBtn" onclick="togglePause()" disabled>Ⅱ <span data-i18n="pause">PAUSAR</span></button>
+        <button class="btn danger" onclick="resetMission()">↻ <span data-i18n="reset">REINICIAR</span></button>
         <div class="speed-control">
-          <button class="control-btn active" data-speed="1">1×</button>
-          <button class="control-btn" data-speed="2">2×</button>
-          <button class="control-btn" data-speed="5">5×</button>
-          <button class="control-btn" data-speed="10">10×</button>
+          <label data-i18n="simulationSpeed">VELOCIDADE</label>
+          <select id="speedSelect" onchange="simulationSpeed=Number(this.value)">
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option value="5">5×</option>
+            <option value="10">10×</option>
+          </select>
         </div>
       </div>
     </section>
 
-    <aside class="side-stack">
-      <section class="panel telemetry">
-        <div class="panel-head" style="padding:0 0 14px">
-          <div>
-            <div class="panel-title">TELEMETRIA SIMULADA</div>
-            <div class="panel-sub">Parâmetros calculados pelo modelo visual</div>
-          </div>
-          <span class="live-label">● DATA</span>
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" data-i18n="telemetry">TELEMETRIA DE VOO</div>
+          <div class="panel-kicker" data-i18n="telemetrySub">Parâmetros estimados do veículo</div>
         </div>
+        <div class="scene-tag">DATA STREAM</div>
+      </div>
+
+      <div class="panel-body">
         <div class="telemetry-grid">
-          <div class="metric">
-            <div class="metric-label">Altitude</div>
-            <div class="metric-value"><span id="altitude">0.0</span><span class="metric-unit"> km</span></div>
-            <div class="metric-change" id="altTrend">Solo</div>
+          <div class="metric accent">
+            <div class="metric-label" data-i18n="altitude">Altitude</div>
+            <div class="metric-value" id="altitude">0.00 <span class="metric-unit">km</span></div>
+            <div class="metric-change" id="altTrend">—</div>
           </div>
           <div class="metric">
-            <div class="metric-label">Velocidade</div>
-            <div class="metric-value"><span id="velocity">0</span><span class="metric-unit"> m/s</span></div>
-            <div class="metric-change" id="velTrend">Parado</div>
+            <div class="metric-label" data-i18n="velocity">Velocidade</div>
+            <div class="metric-value" id="velocity">0 <span class="metric-unit">m/s</span></div>
+            <div class="metric-change" id="velTrend">—</div>
           </div>
           <div class="metric">
-            <div class="metric-label">Aceleração</div>
-            <div class="metric-value"><span id="acceleration">0.0</span><span class="metric-unit"> m/s²</span></div>
-            <div class="metric-change">Valor do modelo</div>
+            <div class="metric-label" data-i18n="acceleration">Aceleração</div>
+            <div class="metric-value" id="acceleration">0.00 <span class="metric-unit">g</span></div>
+            <div class="metric-change" data-i18n="accNote">Aceleração longitudinal</div>
           </div>
           <div class="metric">
-            <div class="metric-label">Tempo de voo</div>
-            <div class="metric-value"><span id="missionTime">00:00</span></div>
-            <div class="metric-change">T+ missão</div>
+            <div class="metric-label" data-i18n="mach">Número de Mach</div>
+            <div class="metric-value" id="mach">0.00</div>
+            <div class="metric-change" data-i18n="machNote">Velocidade relativa ao som</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" data-i18n="temperature">Temperatura exterior</div>
+            <div class="metric-value" id="temperature">15 <span class="metric-unit">°C</span></div>
+            <div class="metric-change" data-i18n="tempNote">Modelo atmosférico simplificado</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" data-i18n="dynamicPressure">Pressão dinâmica</div>
+            <div class="metric-value" id="pressure">0.0 <span class="metric-unit">kPa</span></div>
+            <div class="metric-change" data-i18n="pressureNote">Estimativa aerodinâmica</div>
           </div>
         </div>
-      </section>
 
-      <section class="panel phase-card">
-        <div class="eyebrow">ESTADO DA MISSÃO</div>
-        <div class="phase-name" id="phaseName">Aguardando lançamento</div>
-        <div class="phase-description" id="phaseDescription">
-          O veículo está na plataforma. Inicie a simulação para acompanhar a subida.
+        <div class="mini-section">
+          <div class="progress-row">
+            <span data-i18n="missionProgress">PROGRESSO DA MISSÃO</span>
+            <strong id="progressText">0%</strong>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
         </div>
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="progress-meta">
-          <span>PROGRESSO DA SIMULAÇÃO</span>
-          <b id="progressText">0%</b>
-        </div>
-      </section>
 
-      <section class="panel phase-card">
-        <div class="eyebrow">CAMADA ATMOSFÉRICA</div>
-        <div class="phase-name" id="layerName">Superfície</div>
-        <div class="phase-description" id="layerDescription">
-          Região próxima ao nível do mar.
+        <div class="mini-section">
+          <div class="section-label" data-i18n="flightSequence">SEQUÊNCIA DE VOO</div>
+          <div class="phase-list" id="phaseList">
+            <div class="phase current"><span class="phase-dot"></span><span data-i18n="phaseReady">Preparação e verificação</span></div>
+            <div class="phase"><span class="phase-dot"></span><span data-i18n="phaseLaunch">Lançamento e propulsão</span></div>
+            <div class="phase"><span class="phase-dot"></span><span data-i18n="phaseAscent">Subida atmosférica</span></div>
+            <div class="phase"><span class="phase-dot"></span><span data-i18n="phaseApogee">Apogeu suborbital</span></div>
+            <div class="phase"><span class="phase-dot"></span><span data-i18n="phaseDescent">Descida e recuperação</span></div>
+            <div class="phase"><span class="phase-dot"></span><span data-i18n="phaseComplete">Missão concluída</span></div>
+          </div>
         </div>
-      </section>
-    </aside>
+      </div>
+    </section>
   </div>
 
-  <section class="section">
-    <div class="section-heading">
-      <div><h2>INDICADORES DE MISSÃO</h2><p>Leituras ilustrativas em tempo de simulação</p></div>
-    </div>
-    <div class="metrics-row">
-      <div class="panel small-card">
-        <div class="metric-label">Altitude máxima do modelo</div>
-        <div class="metric-value">100 <span class="metric-unit">km</span></div>
+  <div class="lower-grid">
+    <section class="panel chart-panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" data-i18n="flightGraphs">GRÁFICOS DE DESEMPENHO</div>
+          <div class="panel-kicker" data-i18n="graphsSub">Evolução dos parâmetros durante a missão</div>
+        </div>
+        <div class="chart-legend">
+          <span><i class="legend-dot" style="background:#43d9f5"></i><span data-i18n="altitude">Altitude</span></span>
+          <span><i class="legend-dot" style="background:#ffb45c"></i><span data-i18n="velocity">Velocidade</span></span>
+        </div>
       </div>
-      <div class="panel small-card">
-        <div class="metric-label">Tempo total do modelo</div>
-        <div class="metric-value">240 <span class="metric-unit">s</span></div>
+      <div class="panel-body">
+        <div class="chart-wrap"><canvas id="flightChart"></canvas></div>
       </div>
-      <div class="panel small-card">
-        <div class="metric-label">Tipo de trajetória</div>
-        <div class="metric-value" style="font-size:19px">Suborbital</div>
-      </div>
-      <div class="panel small-card">
-        <div class="metric-label">Estágio do veículo</div>
-        <div class="metric-value" style="font-size:19px">Único</div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="section-heading">
-      <div><h2>GRÁFICOS DE TELEMETRIA</h2><p>Altitude e velocidade ao longo do tempo simulado</p></div>
-    </div>
-    <div class="chart-grid">
-      <div class="panel chart-panel">
-        <div class="chart-title">ALTITUDE × TEMPO</div>
-        <div class="chart-subtitle">Quilômetros · Perfil ilustrativo</div>
-        <div class="chart-wrap"><canvas id="altChart"></canvas></div>
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" data-i18n="vehicleDetails">DADOS DO VEÍCULO</div>
+          <div class="panel-kicker" data-i18n="vehicleSub">Ficha técnica ilustrativa SEBIT-X1</div>
+        </div>
       </div>
-      <div class="panel chart-panel">
-        <div class="chart-title">VELOCIDADE × TEMPO</div>
-        <div class="chart-subtitle">Metros por segundo · Perfil ilustrativo</div>
-        <div class="chart-wrap"><canvas id="velChart"></canvas></div>
+      <div class="panel-body">
+        <div class="rocket-info">
+          <div class="spec"><div class="spec-label" data-i18n="vehicleType">TIPO DE VEÍCULO</div><div class="spec-value" data-i18n="vehicleTypeValue">Foguete suborbital</div></div>
+          <div class="spec"><div class="spec-label" data-i18n="configuration">CONFIGURAÇÃO</div><div class="spec-value" data-i18n="configurationValue">Monofásico (visual)</div></div>
+          <div class="spec"><div class="spec-label" data-i18n="length">COMPRIMENTO</div><div class="spec-value">12.4 m</div></div>
+          <div class="spec"><div class="spec-label" data-i18n="diameter">DIÂMETRO</div><div class="spec-value">1.2 m</div></div>
+          <div class="spec"><div class="spec-label" data-i18n="dryMass">MASSA SECA</div><div class="spec-value">2,450 kg</div></div>
+          <div class="spec"><div class="spec-label" data-i18n="payload">CARGA ÚTIL</div><div class="spec-value">250 kg</div></div>
+          <div class="spec"><div class="spec-label" data-i18n="targetAltitude">ALTITUDE-ALVO</div><div class="spec-value">100 km</div></div>
+          <div class="spec"><div class="spec-label" data-i18n="propulsion">PROPULSÃO</div><div class="spec-value" data-i18n="propulsionValue">Motor líquido (conceito)</div></div>
+        </div>
       </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-heading">
-      <div><h2>AMBIENTE DE VOO</h2><p>Camadas atmosféricas aproximadas da Terra</p></div>
-    </div>
-    <div class="atmosphere" id="atmosphereLayers">
-      <div class="layer active" data-layer="0"><strong>Troposfera</strong><span>0–12 km<br>Clima e nuvens</span></div>
-      <div class="layer" data-layer="1"><strong>Estratosfera</strong><span>12–50 km<br>Camada de ozônio</span></div>
-      <div class="layer" data-layer="2"><strong>Mesosfera</strong><span>50–85 km<br>Ar extremamente rarefeito</span></div>
-      <div class="layer" data-layer="3"><strong>Termosfera</strong><span>85–100 km e acima<br>Transição para o espaço</span></div>
-      <div class="layer" data-layer="4"><strong>Região espacial</strong><span>Acima de 100 km<br>Referência de Kármán</span></div>
-    </div>
-  </section>
-
-  <section class="section lower-grid">
-    <div class="panel timeline">
-      <div class="panel-title">SEQUÊNCIA DA MISSÃO</div>
-      <div class="panel-sub">Eventos representados no roteiro da simulação</div>
-      <div class="timeline-list" id="timeline">
-        <div class="timeline-item current" data-event="0"><b>T+00 · Preparação</b>Veículo na plataforma de lançamento</div>
-        <div class="timeline-item" data-event="1"><b>T+00 · Decolagem</b>Início da subida simulada</div>
-        <div class="timeline-item" data-event="2"><b>Subida atmosférica</b>Ascensão pelas camadas da atmosfera</div>
-        <div class="timeline-item" data-event="3"><b>Apogeu</b>Altitude máxima do perfil ilustrativo</div>
-        <div class="timeline-item" data-event="4"><b>Descida</b>Retorno no modelo de trajetória</div>
-        <div class="timeline-item" data-event="5"><b>Fim da simulação</b>Encerramento do perfil ilustrativo</div>
-      </div>
-    </div>
-
-    <div class="panel vehicle-info">
-      <div class="panel-title">VEÍCULO SEBIT</div>
-      <div class="panel-sub">Ilustração conceitual, não desenho técnico</div>
-      <div class="vehicle-art">
-        <svg viewBox="0 0 240 160" role="img" aria-label="Ilustração de foguete">
-          <defs>
-            <linearGradient id="rocketBody" x1="0" x2="1">
-              <stop offset="0" stop-color="#161c27"/>
-              <stop offset=".45" stop-color="#657181"/>
-              <stop offset=".7" stop-color="#202b39"/>
-              <stop offset="1" stop-color="#080d16"/>
-            </linearGradient>
-            <linearGradient id="flame" x1="0" x2="0" y1="0" y2="1">
-              <stop stop-color="#fff5a0"/><stop offset=".5" stop-color="#ff9d35"/><stop offset="1" stop-color="#e34d23" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <path d="M120 8 Q91 28 99 53 L99 120 L141 120 L141 53 Q149 28 120 8Z" fill="url(#rocketBody)" stroke="#a9c5d8"/>
-          <path d="M99 90 L79 128 L99 119Z" fill="#d9e3eb"/>
-          <path d="M141 90 L161 128 L141 119Z" fill="#d9e3eb"/>
-          <path d="M106 57 H134 V64 H106Z" fill="#e9eef2"/>
-          <path d="M106 76 H134 V80 H106Z" fill="#e9eef2"/>
-          <path d="M112 120 L120 154 L128 120Z" fill="url(#flame)"/>
-          <text x="120" y="103" font-size="7" text-anchor="middle" fill="#f3f6fa">SEBIT</text>
-          <text x="120" y="113" font-size="5" text-anchor="middle" fill="#dce8f2">BR · KR</text>
-        </svg>
-      </div>
-      <div class="spec-list">
-        <div class="spec"><span>Comprimento divulgado</span><b>8,7 m</b></div>
-        <div class="spec"><span>Diâmetro divulgado</span><b>0,7 m</b></div>
-        <div class="spec"><span>Configuração</span><b>1 estágio</b></div>
-        <div class="spec"><span>Propulsão</span><b>Híbrida</b></div>
-        <div class="spec"><span>Categoria</span><b>Suborbital</b></div>
-        <div class="spec"><span>Objetivo divulgado</span><b>Até 100 km</b></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="disclaimer">
-    <b>AVISO DE SIMULAÇÃO:</b> esta página é um modelo visual educativo.
-    Altitude, velocidade, aceleração, duração, trajetória, ignição, apogeu e
-    descida são valores simulados e não representam dados de telemetria,
-    especificações completas do motor, previsão de desempenho ou plano real
-    de recuperação do veículo.
+    </section>
   </div>
+
+  <section class="panel" style="margin-top:16px">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title" data-i18n="missionLog">REGISTO DE EVENTOS</div>
+        <div class="panel-kicker" data-i18n="missionLogSub">Cronologia automática da missão</div>
+      </div>
+      <div class="scene-tag">EVENT LOG</div>
+    </div>
+    <div class="panel-body">
+      <div class="events" id="eventLog">
+        <div class="event">
+          <span class="event-time">T-00:00</span><span class="event-dot"></span>
+          <span class="event-text" data-i18n="eventReady">Sistema de controlo inicializado. A aguardar autorização de lançamento.</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <footer class="footer">
-    <span>SEBIT MISSION CONTROL · SIMULADOR VISUAL</span>
-    <span>Projeto demonstrativo independente · Dados oficiais devem ser consultados nas fontes da missão</span>
+    <span>SEBIT AEROSPACE SYSTEMS · MISSION CONTROL SIMULATOR</span>
+    <span data-i18n="disclaimer">Simulação educativa · Dados não operacionais</span>
+    <span id="clock">--:--:-- UTC</span>
   </footer>
 </main>
 
-
 <script>
-
-(() => {
-"use strict";
-
-/* =====================================================
+/* ==========================================================
    SEBIT MISSION CONTROL
-   Simulador visual educativo
-===================================================== */
+   Simulação visual educativa. Não usar como modelo de voo real.
+   ========================================================== */
 
-const $ = id => document.getElementById(id);
+const translations = {
+pt:{
+  brandSub:"CENTRO DE CONTROLO DE MISSÃO",systemOnline:"SISTEMAS ONLINE",
+  eyebrow:"PROGRAMA AEROESPACIAL · SIMULAÇÃO",pageTitle:"Controlo de Missão",
+  pageSubtitle:"Monitorização de voo suborbital em tempo real",
+  missionId:"IDENTIFICAÇÃO DA MISSÃO",missionStatus:"ESTADO DA MISSÃO",
+  flightTime:"TEMPO DE VOO",flightPhase:"FASE DE VOO",vehicle:"VEÍCULO",
+  visualization:"VISUALIZAÇÃO DE VOO",visualizationSub:"Câmara externa · Vista lateral do veículo",
+  altitudeLabel:"ALTITUDE",velocityLabel:"VELOCIDADE",simulatedView:"VISTA ARTÍSTICA SIMULADA",
+  telemetry:"TELEMETRIA DE VOO",telemetrySub:"Parâmetros estimados do veículo",
+  altitude:"Altitude",velocity:"Velocidade",acceleration:"Aceleração",
+  mach:"Número de Mach",temperature:"Temperatura exterior",
+  dynamicPressure:"Pressão dinâmica",accNote:"Aceleração longitudinal",
+  machNote:"Velocidade relativa ao som",tempNote:"Modelo atmosférico simplificado",
+  pressureNote:"Estimativa aerodinâmica",missionProgress:"PROGRESSO DA MISSÃO",
+  flightSequence:"SEQUÊNCIA DE VOO",phaseReady:"Preparação e verificação",
+  phaseLaunch:"Lançamento e propulsão",phaseAscent:"Subida atmosférica",
+  phaseApogee:"Apogeu suborbital",phaseDescent:"Descida e recuperação",
+  phaseComplete:"Missão concluída",start:"INICIAR",pause:"PAUSAR",resume:"CONTINUAR",
+  reset:"REINICIAR",simulationSpeed:"VELOCIDADE",flightGraphs:"GRÁFICOS DE DESEMPENHO",
+  graphsSub:"Evolução dos parâmetros durante a missão",
+  vehicleDetails:"DADOS DO VEÍCULO",vehicleSub:"Ficha técnica ilustrativa SEBIT-X1",
+  vehicleType:"TIPO DE VEÍCULO",vehicleTypeValue:"Foguete suborbital",
+  configuration:"CONFIGURAÇÃO",configurationValue:"Monofásico (visual)",
+  length:"COMPRIMENTO",diameter:"DIÂMETRO",dryMass:"MASSA SECA",
+  payload:"CARGA ÚTIL",targetAltitude:"ALTITUDE-ALVO",propulsion:"PROPULSÃO",
+  propulsionValue:"Motor líquido (conceito)",missionLog:"REGISTO DE EVENTOS",
+  missionLogSub:"Cronologia automática da missão",
+  disclaimer:"Simulação educativa · Dados não operacionais",
+  ready:"PRONTA",running:"EM EXECUÇÃO",paused:"EM PAUSA",complete:"CONCLUÍDA",
+  prelaunch:"PRÉ-LANÇAMENTO",powered:"PROPULSÃO",ascent:"SUBIDA",
+  apogee:"APOGEU",descent:"DESCIDA",recovery:"RECUPERAÇÃO",
+  eventReady:"Sistema de controlo inicializado. A aguardar autorização de lançamento.",
+  eventStart:"Sequência de lançamento iniciada. Simulação em execução.",
+  eventPause:"Simulação colocada em pausa.",eventResume:"Simulação retomada.",
+  eventApogee:"Apogeu simulado atingido. Início da fase de descida.",
+  eventDescent:"Veículo em trajetória de descida.",
+  eventComplete:"Sequência concluída. Recuperação simulada terminada.",
+  eventReset:"Simulação reiniciada. Sistemas em estado de espera.",
+  eventAscent:"Veículo em subida atmosférica.",
+  time:"TEMPO",alt:"ALT",speed:"VEL",phase:"FASE"
+},
+en:{
+  brandSub:"MISSION CONTROL CENTER",systemOnline:"SYSTEMS ONLINE",
+  eyebrow:"AEROSPACE PROGRAM · SIMULATION",pageTitle:"Mission Control",
+  pageSubtitle:"Real-time suborbital flight monitoring",
+  missionId:"MISSION IDENTIFICATION",missionStatus:"MISSION STATUS",
+  flightTime:"FLIGHT TIME",flightPhase:"FLIGHT PHASE",vehicle:"VEHICLE",
+  visualization:"FLIGHT VISUALIZATION",visualizationSub:"External camera · Vehicle side view",
+  altitudeLabel:"ALTITUDE",velocityLabel:"VELOCITY",simulatedView:"SIMULATED ARTISTIC VIEW",
+  telemetry:"FLIGHT TELEMETRY",telemetrySub:"Estimated vehicle parameters",
+  altitude:"Altitude",velocity:"Velocity",acceleration:"Acceleration",
+  mach:"Mach number",temperature:"Outside temperature",
+  dynamicPressure:"Dynamic pressure",accNote:"Longitudinal acceleration",
+  machNote:"Speed relative to sound",tempNote:"Simplified atmospheric model",
+  pressureNote:"Aerodynamic estimate",missionProgress:"MISSION PROGRESS",
+  flightSequence:"FLIGHT SEQUENCE",phaseReady:"Preparation and checks",
+  phaseLaunch:"Launch and propulsion",phaseAscent:"Atmospheric ascent",
+  phaseApogee:"Suborbital apogee",phaseDescent:"Descent and recovery",
+  phaseComplete:"Mission complete",start:"START",pause:"PAUSE",resume:"RESUME",
+  reset:"RESET",simulationSpeed:"SPEED",flightGraphs:"PERFORMANCE GRAPHS",
+  graphsSub:"Parameter evolution throughout the mission",
+  vehicleDetails:"VEHICLE DATA",vehicleSub:"Illustrative SEBIT-X1 specification",
+  vehicleType:"VEHICLE TYPE",vehicleTypeValue:"Suborbital rocket",
+  configuration:"CONFIGURATION",configurationValue:"Single-stage (visual)",
+  length:"LENGTH",diameter:"DIAMETER",dryMass:"DRY MASS",
+  payload:"PAYLOAD",targetAltitude:"TARGET ALTITUDE",propulsion:"PROPULSION",
+  propulsionValue:"Liquid engine (concept)",missionLog:"EVENT LOG",
+  missionLogSub:"Automatic mission timeline",
+  disclaimer:"Educational simulation · Non-operational data",
+  ready:"READY",running:"RUNNING",paused:"PAUSED",complete:"COMPLETE",
+  prelaunch:"PRE-LAUNCH",powered:"POWERED FLIGHT",ascent:"ASCENT",
+  apogee:"APOGEE",descent:"DESCENT",recovery:"RECOVERY",
+  eventReady:"Control system initialized. Awaiting launch authorization.",
+  eventStart:"Launch sequence initiated. Simulation running.",
+  eventPause:"Simulation paused.",eventResume:"Simulation resumed.",
+  eventApogee:"Simulated apogee reached. Descent phase initiated.",
+  eventDescent:"Vehicle on simulated descent trajectory.",
+  eventComplete:"Sequence complete. Simulated recovery finished.",
+  eventReset:"Simulation reset. Systems standing by.",
+  eventAscent:"Vehicle in atmospheric ascent.",
+  time:"TIME",alt:"ALT",speed:"SPD",phase:"PHASE"
+}
+};
 
-const canvas = $("flightCanvas");
-const ctx = canvas.getContext("2d");
+let language="pt";
+let missionTime=0;
+let simulationSpeed=1;
+let running=false;
+let paused=false;
+let finished=false;
+let lastFrame=0;
+let previousAltitude=0;
+let previousVelocity=0;
+let altitude=0;
+let velocity=0;
+let acceleration=0;
+let mach=0;
+let temperature=15;
+let pressure=0;
+let currentPhase=0;
+let history=[];
+let events=[];
+let lastEventTime=-1;
+const duration=180;
+const targetAltitude=100000;
 
-const altCanvas = $("altChart");
-const velCanvas = $("velChart");
+const $=id=>document.getElementById(id);
+const tr=key=>translations[language][key]||key;
 
-const altCtx = altCanvas.getContext("2d");
-const velCtx = velCanvas.getContext("2d");
+function setLanguage(lang){
+  language=lang;
+  document.documentElement.lang=lang==="pt"?"pt-PT":"en";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key=el.dataset.i18n;
+    if(translations[lang][key])el.textContent=translations[lang][key];
+  });
+  $("langPT").classList.toggle("active",lang==="pt");
+  $("langEN").classList.toggle("active",lang==="en");
+  updateUI();
+  updatePhaseList();
+  drawScene();
+  drawChart();
+}
 
-const DURATION = 240;
-const MAX_ALTITUDE = 100;
+function formatTime(seconds){
+  const m=Math.floor(seconds/60);
+  const s=Math.floor(seconds%60);
+  return `T+${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
 
-let missionTime = 0;
-let running = false;
-let speedFactor = 1;
-let lastFrame = 0;
-let animationId = null;
+function getFlightData(t){
+  // Curva ilustrativa, não é uma simulação física de engenharia.
+  const x=Math.max(0,Math.min(1,t/duration));
+  let h=0,v=0,a=0;
 
-let canvasWidth = 0;
-let canvasHeight = 0;
-let pixelRatio = 1;
-
-const stars = [];
-const particles = [];
-
-const atmosphere = [
-  {
-    name: "Troposfera",
-    description: "Região mais baixa da atmosfera, onde ocorrem os fenômenos meteorológicos.",
-    min: 0,
-    max: 12
-  },
-  {
-    name: "Estratosfera",
-    description: "Camada atmosférica que contém a maior concentração de ozônio.",
-    min: 12,
-    max: 50
-  },
-  {
-    name: "Mesosfera",
-    description: "Região de ar muito rarefeito acima da estratosfera.",
-    min: 50,
-    max: 85
-  },
-  {
-    name: "Termosfera",
-    description: "Camada superior da atmosfera, com densidade extremamente baixa.",
-    min: 85,
-    max: 100
-  },
-  {
-    name: "Região espacial",
-    description: "Região acima dos 100 km, referência convencional da fronteira do espaço.",
-    min: 100,
-    max: Infinity
+  if(x<0.58){
+    const p=x/0.58;
+    h=targetAltitude*(1-Math.pow(1-p,2.05));
+    v=(targetAltitude/duration)*3.2*Math.sin(p*Math.PI/2);
+    a=1.2+2.2*Math.sin(p*Math.PI);
+  }else{
+    const p=(x-0.58)/0.42;
+    h=targetAltitude*(1-p);
+    v=-(targetAltitude/(duration*.42))*(.75+.25*p);
+    a=-.12-.25*Math.sin(p*Math.PI);
   }
-];
-
-/* =====================================================
-   PERFIL DE VOO ILUSTRATIVO
-===================================================== */
-
-function clamp(value, min, max) {
-  return Math.max(min, Math.min(max, value));
+  if(x>=1){h=0;v=0;a=0}
+  return {altitude:Math.max(0,h),velocity:v,acceleration:a};
 }
 
-function smoothStep(value) {
-  const x = clamp(value, 0, 1);
-  return x * x * (3 - 2 * x);
+function phaseFromTime(t){
+  if(t<8)return 0;
+  if(t<25)return 1;
+  if(t<95)return 2;
+  if(t<110)return 3;
+  if(t<170)return 4;
+  return 5;
 }
 
-function altitudeAt(time) {
-  const t = clamp(time, 0, DURATION);
+function phaseName(){
+  const keys=["prelaunch","powered","ascent","apogee","descent","recovery"];
+  return tr(keys[currentPhase]||"prelaunch");
+}
 
-  if (t <= 0) return 0;
+function updatePhysics(){
+  const data=getFlightData(missionTime);
+  altitude=data.altitude;
+  velocity=data.velocity;
+  acceleration=data.acceleration;
+  const absVelocity=Math.abs(velocity);
+  const speedOfSound=Math.max(295,340-altitude*.00035);
+  mach=absVelocity/speedOfSound;
 
-  if (t <= 105) {
-    return MAX_ALTITUDE * smoothStep(t / 105);
+  const h=altitude/1000;
+  temperature=15-6.5*Math.min(h,11);
+  if(h>11)temperature=-56.5+Math.max(0,h-20)*.4;
+
+  const density=1.225*Math.exp(-altitude/8500);
+  pressure=.5*density*velocity*velocity/1000;
+}
+
+function updateUI(){
+  const altKm=altitude/1000;
+  $("altitude").innerHTML=`${altKm.toFixed(2)} <span class="metric-unit">km</span>`;
+  $("velocity").innerHTML=`${Math.round(Math.abs(velocity)).toLocaleString(language==="pt"?"pt-PT":"en-US")} <span class="metric-unit">m/s</span>`;
+  $("acceleration").innerHTML=`${Math.abs(acceleration).toFixed(2)} <span class="metric-unit">g</span>`;
+  $("mach").textContent=mach.toFixed(2);
+  $("temperature").innerHTML=`${temperature.toFixed(1)} <span class="metric-unit">°C</span>`;
+  $("pressure").innerHTML=`${pressure.toFixed(2)} <span class="metric-unit">kPa</span>`;
+
+  $("sceneAlt").textContent=altKm.toFixed(1)+" km";
+  $("sceneVel").textContent=Math.round(Math.abs(velocity))+" m/s";
+  $("flightTime").textContent=formatTime(missionTime);
+  $("flightPhase").textContent=phaseName();
+  $("scenePhase").textContent=phaseName().toUpperCase();
+
+  const progress=Math.min(100,missionTime/duration*100);
+  $("progressText").textContent=progress.toFixed(0)+"%";
+  $("progressFill").style.width=progress+"%";
+
+  const status=finished?tr("complete"):paused?tr("paused"):running?tr("running"):tr("ready");
+  $("missionStatus").textContent=status;
+
+  $("altTrend").textContent=velocity>=0?"↑ "+tr("ascent"):"↓ "+tr("descent");
+  $("velTrend").textContent=velocity>=0?"↑":"↓";
+
+  $("startBtn").disabled=running&&!paused||finished;
+  $("pauseBtn").disabled=!running&&!paused;
+  $("pauseBtn").innerHTML=paused?"▶ "+tr("resume"):"Ⅱ "+tr("pause");
+  updatePhaseList();
+}
+
+function updatePhaseList(){
+  const phases=document.querySelectorAll(".phase");
+  phases.forEach((el,i)=>{
+    el.classList.toggle("done",i<currentPhase);
+    el.classList.toggle("current",i===currentPhase);
+  });
+}
+
+function addEvent(key){
+  const row=document.createElement("div");
+  row.className="event";
+  const time=document.createElement("span");
+  time.className="event-time";
+  time.textContent=formatTime(missionTime);
+  const dot=document.createElement("span");
+  dot.className="event-dot";
+  const text=document.createElement("span");
+  text.className="event-text";
+  text.dataset.eventKey=key;
+  text.textContent=tr(key);
+  row.append(time,dot,text);
+  $("eventLog").prepend(row);
+  while($("eventLog").children.length>9)$("eventLog").lastElementChild.remove();
+}
+
+function startMission(){
+  if(finished)return;
+  if(!running&&!paused){
+    missionTime=0;
+    history=[];
+    addEvent("eventStart");
+  }else if(paused){
+    addEvent("eventResume");
+  }
+  running=true;
+  paused=false;
+  lastFrame=0;
+  updateUI();
+}
+
+function togglePause(){
+  if(running){
+    running=false;
+    paused=true;
+    addEvent("eventPause");
+  }else if(paused){
+    running=true;
+    paused=false;
+    addEvent("eventResume");
+    lastFrame=0;
+  }
+  updateUI();
+}
+
+function resetMission(){
+  missionTime=0;
+  running=false;
+  paused=false;
+  finished=false;
+  history=[];
+  altitude=velocity=acceleration=mach=pressure=0;
+  temperature=15;
+  currentPhase=0;
+  previousAltitude=previousVelocity=0;
+  $("eventLog").innerHTML="";
+  addEvent("eventReset");
+  updatePhysics();
+  updateUI();
+  drawScene();
+  drawChart();
+}
+
+function tick(timestamp){
+  if(!lastFrame)lastFrame=timestamp;
+  const delta=Math.min((timestamp-lastFrame)/1000,.08);
+  lastFrame=timestamp;
+
+  if(running){
+    missionTime+=delta*simulationSpeed;
+    if(missionTime>duration)missionTime=duration;
+
+    updatePhysics();
+    const nextPhase=phaseFromTime(missionTime);
+    if(nextPhase!==currentPhase){
+      currentPhase=nextPhase;
+      if(currentPhase===2)addEvent("eventAscent");
+      if(currentPhase===3)addEvent("eventApogee");
+      if(currentPhase===4)addEvent("eventDescent");
+      if(currentPhase===5){
+        finished=true;
+        running=false;
+        addEvent("eventComplete");
+      }
+    }
+
+    if(history.length===0||missionTime-history[history.length-1].t>.8){
+      history.push({t:missionTime,h:altitude/1000,v:Math.abs(velocity)});
+      if(history.length>230)history.shift();
+    }
+    updateUI();
   }
 
-  if (t <= 120) {
-    return MAX_ALTITUDE;
+  drawScene();
+  drawChart();
+  requestAnimationFrame(tick);
+}
+
+/* ---------------------- CANVAS: CENA ---------------------- */
+const scene=$("flightCanvas");
+const ctx=scene.getContext("2d");
+
+function resizeCanvas(canvas,context){
+  const rect=canvas.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(rect.width*dpr);
+  canvas.height=Math.round(rect.height*dpr);
+  context.setTransform(dpr,0,0,dpr,0,0);
+  return {w:rect.width,h:rect.height};
+}
+
+function drawScene(){
+  if(!scene.clientWidth)return;
+  const {w,h}=resizeCanvas(scene,ctx);
+  const sky=ctx.createLinearGradient(0,0,0,h);
+  const spaceMix=Math.min(1,altitude/100000);
+  sky.addColorStop(0,`rgb(${Math.round(7-5*spaceMix)},${Math.round(20-13*spaceMix)},${Math.round(39-25*spaceMix)})`);
+  sky.addColorStop(.7,"#102d48");
+  sky.addColorStop(1,"#173e58");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+
+  // Estrelas
+  for(let i=0;i<95;i++){
+    const sx=(i*173.7%w);
+    const sy=(i*83.3%Math.max(1,h*.75));
+    const alpha=.25+((i*7)%10)/15;
+    ctx.fillStyle=`rgba(220,240,255,${alpha})`;
+    ctx.fillRect(sx,sy,1.2,1.2);
   }
 
-  const descent = (t - 120) / 120;
-
-  return MAX_ALTITUDE * (1 - smoothStep(descent));
-}
-
-function velocityAt(time) {
-  const dt = 0.1;
-
-  const before = altitudeAt(Math.max(0, time - dt));
-  const after = altitudeAt(Math.min(DURATION, time + dt));
-
-  return ((after - before) / (2 * dt)) * 1000;
-}
-
-function accelerationAt(time) {
-  const dt = 0.25;
-
-  const before = velocityAt(Math.max(0, time - dt));
-  const after = velocityAt(Math.min(DURATION, time + dt));
-
-  return (after - before) / (2 * dt);
-}
-
-function phaseAt(time) {
-  if (time >= DURATION) {
-    return {
-      name: "Simulação encerrada",
-      description: "O perfil visual chegou ao fim. Reinicie para executar novamente."
-    };
-  }
-
-  if (time <= 0) {
-    return {
-      name: "Aguardando lançamento",
-      description: "O veículo está na plataforma. Inicie a simulação para acompanhar a subida."
-    };
-  }
-
-  if (time <= 15) {
-    return {
-      name: "Decolagem",
-      description: "O veículo inicia a subida no modelo visual."
-    };
-  }
-
-  if (time <= 95) {
-    return {
-      name: "Subida atmosférica",
-      description: "O foguete percorre o perfil de ascensão ilustrativo."
-    };
-  }
-
-  if (time <= 120) {
-    return {
-      name: "Apogeu",
-      description: "A simulação aproxima o veículo de sua altitude máxima ilustrativa."
-    };
-  }
-
-  return {
-    name: "Descida",
-    description: "O modelo representa o retorno em direção à superfície. Não representa um sistema real de recuperação."
-  };
-}
-
-function layerAt(altitude) {
-  return atmosphere.find(layer =>
-    altitude >= layer.min && altitude < layer.max
-  ) || atmosphere[4];
-}
-
-function formatTime(seconds) {
-  const total = Math.floor(seconds);
-  const minutes = Math.floor(total / 60);
-  const remaining = total % 60;
-
-  return (
-    String(minutes).padStart(2, "0") +
-    ":" +
-    String(remaining).padStart(2, "0")
-  );
-}
-
-/* =====================================================
-   CANVAS E REDIMENSIONAMENTO
-===================================================== */
-
-function resizeCanvas() {
-  const rect = canvas.getBoundingClientRect();
-
-  if (!rect.width || !rect.height) return;
-
-  pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-
-  canvasWidth = rect.width;
-  canvasHeight = rect.height;
-
-  canvas.width = Math.round(canvasWidth * pixelRatio);
-  canvas.height = Math.round(canvasHeight * pixelRatio);
-
-  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-  resizeChart(altCanvas, altCtx);
-  resizeChart(velCanvas, velCtx);
-
-  createStars();
-  drawAll();
-}
-
-function resizeChart(element, context) {
-  const rect = element.getBoundingClientRect();
-
-  if (!rect.width || !rect.height) return;
-
-  element.width = Math.round(rect.width * pixelRatio);
-  element.height = Math.round(rect.height * pixelRatio);
-
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-}
-
-/* =====================================================
-   ESTRELAS
-===================================================== */
-
-function createStars() {
-  stars.length = 0;
-
-  const count = Math.floor(
-    (canvasWidth * canvasHeight) / 5000
-  );
-
-  for (let i = 0; i < count; i++) {
-    stars.push({
-      x: Math.random() * canvasWidth,
-      y: Math.random() * canvasHeight,
-      radius: Math.random() * 1.4 + 0.25,
-      alpha: Math.random() * 0.65 + 0.2,
-      phase: Math.random() * Math.PI * 2
-    });
-  }
-}
-
-/* =====================================================
-   FUNDO ESPACIAL
-===================================================== */
-
-function drawBackground(altitude) {
-  const w = canvasWidth;
-  const h = canvasHeight;
-
-  const progress = clamp(altitude / MAX_ALTITUDE, 0, 1);
-
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-
-  if (progress < 0.12) {
-    sky.addColorStop(0, "#07152d");
-    sky.addColorStop(0.55, "#15547b");
-    sky.addColorStop(1, "#e29b63");
-  } else if (progress < 0.55) {
-    sky.addColorStop(0, "#06142b");
-    sky.addColorStop(0.55, "#12365b");
-    sky.addColorStop(1, "#1c5371");
-  } else if (progress < 0.85) {
-    sky.addColorStop(0, "#020711");
-    sky.addColorStop(0.55, "#071b34");
-    sky.addColorStop(1, "#16405d");
-  } else {
-    sky.addColorStop(0, "#01030a");
-    sky.addColorStop(0.55, "#050d1b");
-    sky.addColorStop(0.82, "#102e4c");
-    sky.addColorStop(1, "#28668b");
-  }
-
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h);
-
-  const visibility = clamp(
-    (progress - 0.15) / 0.65,
-    0,
-    1
-  );
-
-  if (visibility > 0) {
-    stars.forEach(star => {
-      const twinkle =
-        0.75 + 0.25 *
-        Math.sin(missionTime * 1.8 + star.phase);
-
-      ctx.globalAlpha =
-        star.alpha * visibility * twinkle;
-
-      ctx.fillStyle = "#e7f5ff";
-
-      ctx.beginPath();
-      ctx.arc(
-        star.x,
-        star.y,
-        star.radius,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
-    });
-
-    ctx.globalAlpha = 1;
-  }
-
-  drawEarthHorizon(progress);
-}
-
-/* =====================================================
-   TERRA E HORIZONTE
-===================================================== */
-
-function drawEarthHorizon(progress) {
-  const w = canvasWidth;
-  const h = canvasHeight;
-
-  if (progress < 0.04) {
-    drawLaunchLandscape();
-    return;
-  }
-
-  const horizonY = h * (0.73 - progress * 0.37);
-  const earthRadius = w * 1.25;
-
-  ctx.save();
-
-  ctx.beginPath();
-
-  ctx.ellipse(
-    w / 2,
-    horizonY + earthRadius * 0.82,
-    earthRadius * 1.04,
-    earthRadius * 0.25,
-    0,
-    Math.PI,
-    Math.PI * 2
-  );
-
-  ctx.strokeStyle =
-    "rgba(70,190,255," + (0.2 + progress * 0.45) + ")";
-
-  ctx.lineWidth = 15;
-  ctx.stroke();
-
-  const gradient = ctx.createLinearGradient(
-    0,
-    horizonY,
-    0,
-    h
-  );
-
-  gradient.addColorStop(0, "#337eaa");
-  gradient.addColorStop(0.12, "#1b5b80");
-  gradient.addColorStop(0.45, "#103754");
-  gradient.addColorStop(1, "#071a30");
-
-  ctx.beginPath();
-
-  ctx.ellipse(
-    w / 2,
-    horizonY + earthRadius * 0.82,
-    earthRadius,
-    earthRadius * 0.25,
-    0,
-    Math.PI,
-    Math.PI * 2
-  );
-
-  ctx.fillStyle = gradient;
-  ctx.fill();
-
-  ctx.beginPath();
-
-  ctx.ellipse(
-    w / 2,
-    horizonY + earthRadius * 0.82,
-    earthRadius,
-    earthRadius * 0.25,
-    0,
-    Math.PI,
-    Math.PI * 2
-  );
-
-  ctx.strokeStyle = "rgba(113,211,255,.55)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-function drawLaunchLandscape() {
-  const w = canvasWidth;
-  const h = canvasHeight;
-
-  const groundY = h * 0.82;
-
-  ctx.fillStyle = "#142c32";
-  ctx.fillRect(0, groundY, w, h - groundY);
-
-  ctx.fillStyle = "#173e43";
-
-  ctx.beginPath();
-  ctx.moveTo(0, groundY);
-  ctx.lineTo(w * 0.15, groundY - 30);
-  ctx.lineTo(w * 0.28, groundY - 5);
-  ctx.lineTo(w * 0.45, groundY - 23);
-  ctx.lineTo(w * 0.63, groundY - 3);
-  ctx.lineTo(w * 0.82, groundY - 26);
-  ctx.lineTo(w, groundY - 5);
-  ctx.lineTo(w, h);
-  ctx.lineTo(0, h);
-  ctx.closePath();
-  ctx.fill();
-
-  const padX = w * 0.5;
-
-  ctx.fillStyle = "#607181";
-  ctx.fillRect(padX - 30, groundY - 8, 60, 9);
-
-  ctx.fillStyle = "#8394a3";
-  ctx.fillRect(padX - 5, groundY - 110, 10, 102);
-
-  ctx.strokeStyle = "#8ea5b5";
-  ctx.lineWidth = 3;
-
-  ctx.beginPath();
-  ctx.moveTo(padX - 5, groundY - 82);
-  ctx.lineTo(padX - 22, groundY - 62);
-  ctx.moveTo(padX + 5, groundY - 82);
-  ctx.lineTo(padX + 22, groundY - 62);
-  ctx.stroke();
-}
-
-/* =====================================================
-   DESENHO DO FOGUETE
-===================================================== */
-
-function drawRocket(x, y, angle, flameOn) {
-  ctx.save();
-
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-
-  const scale = clamp(canvasWidth / 700, 0.65, 1.15);
-
-  ctx.scale(scale, scale);
-
-  if (flameOn) {
-    const flicker = 0.85 + Math.random() * 0.3;
-
-    const flameGradient = ctx.createLinearGradient(
-      0,
-      30,
-      0,
-      100
-    );
-
-    flameGradient.addColorStop(0, "#fff5b0");
-    flameGradient.addColorStop(0.25, "#ffcb4b");
-    flameGradient.addColorStop(0.65, "#ff702b");
-    flameGradient.addColorStop(1, "rgba(255,66,20,0)");
-
-    ctx.fillStyle = flameGradient;
-
+  // Terra e horizonte
+  const horizon=h*.78-Math.min(altitude/100000,1)*h*.23;
+  const earth=ctx.createLinearGradient(0,horizon,0,h);
+  earth.addColorStop(0,"#2b8a9b");
+  earth.addColorStop(.22,"#14536d");
+  earth.addColorStop(1,"#071b2d");
+  ctx.fillStyle=earth;
+  ctx.beginPath();ctx.moveTo(0,horizon);
+  ctx.quadraticCurveTo(w*.5,horizon-22,w,horizon);
+  ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+
+  // Atmosfera luminosa
+  ctx.strokeStyle="rgba(89,220,255,.55)";
+  ctx.lineWidth=3;
+  ctx.beginPath();ctx.quadraticCurveTo(w*.5,horizon-22,w,horizon);ctx.stroke();
+
+  // Nuvens estilizadas
+  ctx.globalAlpha=.16;
+  for(let i=0;i<7;i++){
+    const cx=(i*211+missionTime*3)%(w+120)-60;
+    const cy=horizon+25+(i%3)*23;
+    ctx.fillStyle="#d6f5ff";
     ctx.beginPath();
-    ctx.moveTo(-9, 28);
-    ctx.quadraticCurveTo(-15, 55, -7 * flicker, 90);
-    ctx.quadraticCurveTo(0, 106 * flicker, 7 * flicker, 90);
-    ctx.quadraticCurveTo(15, 55, 9, 28);
-    ctx.closePath();
-    ctx.fill();
+    ctx.ellipse(cx,cy,45,7,0,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
 
-    ctx.fillStyle = "rgba(255,245,190,.85)";
+  // Plataforma de lançamento
+  if(altitude<25000){
+    const padX=w*.23;
+    const padY=horizon-9;
+    ctx.fillStyle="#344b5c";
+    ctx.fillRect(padX-34,padY,68,9);
+    ctx.fillStyle="#63798a";
+    ctx.fillRect(padX-23,padY-18,8,18);
+    ctx.fillRect(padX+15,padY-18,8,18);
+  }
 
-    ctx.beginPath();
-    ctx.moveTo(-4, 29);
-    ctx.quadraticCurveTo(-5, 58, 0, 76);
-    ctx.quadraticCurveTo(5, 58, 4, 29);
-    ctx.fill();
+  // Foguete
+  const rocketX=w*.52;
+  const rocketY=h*.49-Math.min(altitude/100000,1)*h*.12;
+  const scale=Math.min(w/600,1.05);
+  drawRocket(ctx,rocketX,rocketY,scale,running&&!paused&&missionTime>3);
+
+  // Retícula HUD
+  ctx.strokeStyle="rgba(106,192,220,.2)";
+  ctx.lineWidth=1;
+  ctx.setLineDash([4,7]);
+  ctx.beginPath();ctx.moveTo(w*.52,18);ctx.lineTo(w*.52,h-20);ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle="#c6e7f2";
+  ctx.font="10px Segoe UI";
+  ctx.fillText("SEBIT-X1",w-78,24);
+  ctx.fillStyle="#80a9bf";
+  ctx.fillText("ALT "+(altitude/1000).toFixed(1)+" KM",w-95,40);
+}
+
+function drawRocket(c,x,y,scale,flameOn){
+  c.save();
+  c.translate(x,y);
+  c.scale(scale,scale);
+  const bodyW=38,bodyH=164;
+  const left=-bodyW/2,top=-bodyH/2;
+
+  // Sombra
+  c.fillStyle="rgba(0,0,0,.25)";
+  c.beginPath();c.ellipse(0,bodyH/2+12,27,8,0,0,Math.PI*2);c.fill();
+
+  // Chama
+  if(flameOn){
+    const flicker=8+Math.random()*12;
+    const flame=c.createLinearGradient(0,bodyH/2-5,0,bodyH/2+flicker+38);
+    flame.addColorStop(0,"#fff4b0");
+    flame.addColorStop(.3,"#ffb34e");
+    flame.addColorStop(1,"rgba(255,73,35,0)");
+    c.fillStyle=flame;
+    c.beginPath();
+    c.moveTo(-11,bodyH/2-3);
+    c.quadraticCurveTo(-15,bodyH/2+flicker,0,bodyH/2+flicker+45);
+    c.quadraticCurveTo(15,bodyH/2+flicker,11,bodyH/2-3);
+    c.closePath();c.fill();
   }
 
   // Aletas
-  ctx.fillStyle = "#c7d1dc";
+  c.fillStyle="#8296a8";
+  c.beginPath();c.moveTo(left+4,bodyH/2-42);c.lineTo(-34,bodyH/2+4);c.lineTo(-13,bodyH/2-5);c.lineTo(-8,bodyH/2-42);c.fill();
+  c.beginPath();c.moveTo(-left-4,bodyH/2-42);c.lineTo(34,bodyH/2+4);c.lineTo(13,bodyH/2-5);c.lineTo(8,bodyH/2-42);c.fill();
 
-  ctx.beginPath();
-  ctx.moveTo(-10, 9);
-  ctx.lineTo(-24, 31);
-  ctx.lineTo(-11, 27);
-  ctx.closePath();
-  ctx.fill();
+  // Corpo principal
+  const body=c.createLinearGradient(left,0,-left,0);
+  body.addColorStop(0,"#71879a");
+  body.addColorStop(.25,"#edf5f8");
+  body.addColorStop(.55,"#aabac7");
+  body.addColorStop(1,"#52697d");
+  c.fillStyle=body;
+  c.beginPath();
+  c.moveTo(left,top+25);
+  c.lineTo(-12,top+4);
+  c.quadraticCurveTo(0,top-5,12,top+4);
+  c.lineTo(-left,top+25);
+  c.lineTo(-left,bodyH/2-7);
+  c.lineTo(left,bodyH/2-7);
+  c.closePath();c.fill();
 
-  ctx.beginPath();
-  ctx.moveTo(10, 9);
-  ctx.lineTo(24, 31);
-  ctx.lineTo(11, 27);
-  ctx.closePath();
-  ctx.fill();
+  // Ponta cónica
+  c.fillStyle="#dce8ee";
+  c.beginPath();c.moveTo(left,top+25);c.quadraticCurveTo(0,top-8,-left,top+25);c.closePath();c.fill();
 
-  // Corpo
-  const bodyGradient = ctx.createLinearGradient(-11, 0, 11, 0);
+  // Faixa superior
+  c.fillStyle="#172f45";c.fillRect(left,top+39,bodyW,8);
+  c.fillStyle="#36d5f2";c.fillRect(left,top+49,bodyW,3);
 
-  bodyGradient.addColorStop(0, "#141c29");
-  bodyGradient.addColorStop(0.35, "#b8c7d2");
-  bodyGradient.addColorStop(0.55, "#f1f4f6");
-  bodyGradient.addColorStop(0.8, "#667888");
-  bodyGradient.addColorStop(1, "#18212c");
+  // Janelas
+  c.fillStyle="#193c56";
+  c.beginPath();c.arc(0,top+72,7,0,Math.PI*2);c.fill();
+  c.strokeStyle="#58d8f3";c.lineWidth=2;
+  c.beginPath();c.arc(0,top+72,7,0,Math.PI*2);c.stroke();
+  c.fillStyle="#163c59";
+  c.beginPath();c.arc(0,top+94,5,0,Math.PI*2);c.fill();
 
-  ctx.fillStyle = bodyGradient;
+  // Insígnia
+  c.fillStyle="#10263a";
+  c.font="bold 8px Arial";c.textAlign="center";
+  c.fillText("SEBIT",0,top+119);
+  c.fillStyle="#148db0";c.fillRect(-10,top+124,20,3);
 
-  ctx.beginPath();
-  ctx.moveTo(0, -49);
-  ctx.quadraticCurveTo(-12, -38, -11, -18);
-  ctx.lineTo(-10, 29);
-  ctx.lineTo(10, 29);
-  ctx.lineTo(11, -18);
-  ctx.quadraticCurveTo(12, -38, 0, -49);
-  ctx.closePath();
-  ctx.fill();
+  // Painel inferior
+  c.fillStyle="#51697c";c.fillRect(left,bodyH/2-20,bodyW,9);
+  c.fillStyle="#263f53";c.fillRect(-9,bodyH/2-8,18,8);
 
-  ctx.strokeStyle = "#e4edf3";
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  // Faixas
-  ctx.fillStyle = "#e9eef2";
-  ctx.fillRect(-10, -5, 20, 5);
-  ctx.fillRect(-10, 12, 20, 3);
-
-  // Nome
-  ctx.fillStyle = "#142336";
-  ctx.font = "bold 5px Arial";
-  ctx.textAlign = "center";
-  ctx.fillText("SEBIT", 0, 8);
-
-  // Identificação Brasil e Coreia
-  ctx.fillStyle = "#159447";
-  ctx.fillRect(-5, 17, 4, 3);
-
-  ctx.fillStyle = "#e53c4e";
-  ctx.fillRect(1, 17, 4, 3);
-
-  // Bocal
-  ctx.fillStyle = "#303b47";
-  ctx.fillRect(-7, 27, 14, 5);
-
-  ctx.restore();
+  // Bocal do motor
+  c.fillStyle="#354d60";
+  c.beginPath();c.moveTo(-10,bodyH/2-1);c.lineTo(-14,bodyH/2+14);
+  c.lineTo(14,bodyH/2+14);c.lineTo(10,bodyH/2-1);c.closePath();c.fill();
+  c.restore();
 }
 
-/* =====================================================
-   PARTÍCULAS
-===================================================== */
+/* ---------------------- GRÁFICO ---------------------- */
+const chart=$("flightChart");
+const chartCtx=chart.getContext("2d");
 
-function createExhaustParticles(x, y) {
-  if (!running || missionTime > 105 || missionTime < 1) {
-    return;
+function drawChart(){
+  if(!chart.clientWidth)return;
+  const {w,h}=resizeCanvas(chart,chartCtx);
+  const c=chartCtx;
+  c.clearRect(0,0,w,h);
+
+  const pad={l:42,r:12,t:12,b:27};
+  const cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+
+  // Grelha
+  c.font="9px Segoe UI";
+  c.textAlign="right";
+  for(let i=0;i<=4;i++){
+    const y=pad.t+ch*i/4;
+    c.strokeStyle="#20364a";c.lineWidth=1;
+    c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();
+    c.fillStyle="#8296aa";
+    c.fillText((100-i*25).toString(),pad.l-8,y+3);
   }
 
-  for (let i = 0; i < 3; i++) {
-    particles.push({
-      x: x + (Math.random() - 0.5) * 12,
-      y: y + 30,
-      vx: (Math.random() - 0.5) * 25,
-      vy: 35 + Math.random() * 60,
-      life: 0.6 + Math.random() * 0.8,
-      maxLife: 1.4,
-      size: 2 + Math.random() * 5
+  c.textAlign="center";
+  for(let i=0;i<=4;i++){
+    const x=pad.l+cw*i/4;
+    c.strokeStyle="#182c40";
+    c.beginPath();c.moveTo(x,pad.t);c.lineTo(x,pad.t+ch);c.stroke();
+    c.fillStyle="#8296aa";
+    c.fillText(Math.round(duration*i/4)+"s",x,h-7);
+  }
+
+  if(history.length<2)return;
+
+  const maxAlt=110;
+  const maxVel=2200;
+
+  function plot(key,max,color){
+    c.beginPath();
+    history.forEach((p,i)=>{
+      const x=pad.l+(p.t/duration)*cw;
+      const val=Math.min(100,p[key]/max*100);
+      const y=pad.t+ch-(val/100)*ch;
+      if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
     });
+    c.strokeStyle=color;c.lineWidth=2.2;c.lineJoin="round";c.stroke();
+
+    const last=history[history.length-1];
+    const lx=pad.l+(last.t/duration)*cw;
+    const ly=pad.t+ch-Math.min(100,last[key]/max*100)/100*ch;
+    c.fillStyle=color;c.beginPath();c.arc(lx,ly,3.5,0,Math.PI*2);c.fill();
   }
 
-  if (particles.length > 220) {
-    particles.splice(0, particles.length - 220);
-  }
+  plot("h",maxAlt,"#43d9f5");
+  plot("v",maxVel,"#ffb45c");
 }
 
-function updateParticles(dt) {
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const particle = particles[i];
-
-    particle.x += particle.vx * dt;
-    particle.y += particle.vy * dt;
-    particle.life -= dt;
-
-    if (particle.life <= 0) {
-      particles.splice(i, 1);
-    }
-  }
+/* ---------------------- RELÓGIO E ARRANQUE ---------------------- */
+function updateClock(){
+  const now=new Date();
+  $("clock").textContent=now.toLocaleTimeString(language==="pt"?"pt-PT":"en-GB",{hour12:false})+" LOCAL";
 }
 
-function drawParticles() {
-  particles.forEach(particle => {
-    const alpha = clamp(
-      particle.life / particle.maxLife,
-      0,
-      1
-    );
-
-    ctx.globalAlpha = alpha * 0.55;
-    ctx.fillStyle = "#c4d2dc";
-
-    ctx.beginPath();
-
-    ctx.arc(
-      particle.x,
-      particle.y,
-      particle.size * (1.2 - alpha * 0.3),
-      0,
-      Math.PI * 2
-    );
-
-    ctx.fill();
-  });
-
-  ctx.globalAlpha = 1;
-}
-
-/* =====================================================
-   CENA COMPLETA
-===================================================== */
-
-function drawFlight() {
-  if (!canvasWidth || !canvasHeight) return;
-
-  const altitude = altitudeAt(missionTime);
-  const progress = altitude / MAX_ALTITUDE;
-
-  drawBackground(altitude);
-
-  const centerX = canvasWidth * 0.5;
-
-  const rocketY =
-    canvasHeight * (0.73 - progress * 0.52);
-
-  let angle = 0;
-
-  if (missionTime > 120) {
-    angle = 0.035;
-  }
-
-  const flameOn =
-    missionTime > 0 && missionTime < 100;
-
-  if (flameOn) {
-    createExhaustParticles(centerX, rocketY);
-  }
-
-  drawParticles();
-
-  drawRocket(
-    centerX,
-    rocketY,
-    angle,
-    flameOn
-  );
-
-  ctx.save();
-
-  ctx.strokeStyle = "rgba(95,197,238,.18)";
-  ctx.setLineDash([3, 7]);
-
-  ctx.beginPath();
-  ctx.moveTo(centerX + 40, 20);
-  ctx.lineTo(centerX + 40, canvasHeight - 20);
-  ctx.stroke();
-
-  ctx.setLineDash([]);
-
-  ctx.fillStyle = "rgba(205,230,245,.65)";
-  ctx.font = "10px Arial";
-
-  ctx.fillText(
-    "TRAJETÓRIA VISUAL",
-    centerX + 49,
-    35
-  );
-
-  ctx.restore();
-}
-
-/* =====================================================
-   TELEMETRIA
-===================================================== */
-
-function updateTelemetry() {
-  const altitude = altitudeAt(missionTime);
-  const velocity = velocityAt(missionTime);
-  const acceleration = accelerationAt(missionTime);
-
-  const phase = phaseAt(missionTime);
-  const layer = layerAt(altitude);
-
-  $("altitude").textContent = altitude.toFixed(1);
-  $("velocity").textContent = Math.round(Math.abs(velocity));
-  $("acceleration").textContent = acceleration.toFixed(1);
-
-  $("missionTime").textContent =
-    formatTime(missionTime);
-
-  $("overlayAltitude").textContent =
-    altitude.toFixed(1) + " KM";
-
-  $("overlayPhase").textContent =
-    phase.name.toUpperCase();
-
-  $("phaseName").textContent = phase.name;
-  $("phaseDescription").textContent = phase.description;
-
-  $("layerName").textContent = layer.name;
-  $("layerDescription").textContent = layer.description;
-
-  const percentage = missionTime / DURATION * 100;
-
-  $("progressFill").style.width = percentage + "%";
-  $("progressText").textContent = Math.floor(percentage) + "%";
-
-  $("altTrend").textContent =
-    missionTime < 105
-      ? "↑ Subindo"
-      : missionTime < 120
-        ? "Próximo do apogeu"
-        : "↓ Descendo";
-
-  $("velTrend").textContent =
-    velocity > 0.5
-      ? "Movimento de subida"
-      : velocity < -0.5
-        ? "Movimento de descida"
-        : "Velocidade baixa";
-
-  document.querySelectorAll(".layer").forEach((element, index) => {
-    element.classList.toggle(
-      "active",
-      atmosphere[index].name === layer.name
-    );
-  });
-
-  updateTimeline();
-}
-
-function updateTimeline() {
-  let activeIndex = 0;
-
-  if (missionTime > 0 && missionTime <= 15) {
-    activeIndex = 1;
-  } else if (missionTime > 15 && missionTime <= 95) {
-    activeIndex = 2;
-  } else if (missionTime > 95 && missionTime <= 120) {
-    activeIndex = 3;
-  } else if (missionTime > 120 && missionTime < DURATION) {
-    activeIndex = 4;
-  } else if (missionTime >= DURATION) {
-    activeIndex = 5;
-  }
-
-  document.querySelectorAll(".timeline-item").forEach((item, index) => {
-    item.classList.toggle("current", index === activeIndex);
-    item.classList.toggle("done", index < activeIndex);
-  });
-}
-
-/* =====================================================
-   GRÁFICOS
-===================================================== */
-
-function drawChart(element, context, data, color, maxValue) {
-  const rect = element.getBoundingClientRect();
-
-  const w = rect.width;
-  const h = rect.height;
-
-  if (!w || !h) return;
-
-  context.clearRect(0, 0, w, h);
-
-  const left = 39;
-  const right = 12;
-  const top = 12;
-  const bottom = 25;
-
-  const graphW = w - left - right;
-  const graphH = h - top - bottom;
-
-  context.font = "9px Arial";
-  context.textAlign = "right";
-  context.fillStyle = "#829bb2";
-  context.strokeStyle = "rgba(130,160,185,.16)";
-  context.lineWidth = 1;
-
-  for (let i = 0; i <= 4; i++) {
-    const y = top + graphH * (i / 4);
-    const value = maxValue * (1 - i / 4);
-
-    context.beginPath();
-    context.moveTo(left, y);
-    context.lineTo(w - right, y);
-    context.stroke();
-
-    context.fillText(
-      value.toFixed(maxValue <= 100 ? 0 : 1),
-      left - 7,
-      y + 3
-    );
-  }
-
-  context.textAlign = "center";
-  context.fillStyle = "#829bb2";
-
-  [0, 60, 120, 180, 240].forEach(t => {
-    const x = left + graphW * (t / DURATION);
-
-    context.fillText(t + "s", x, h - 7);
-  });
-
-  if (data.length < 2) return;
-
-  const points = data.map(point => ({
-    x: left + graphW * (point.t / DURATION),
-    y: top + graphH * (
-      1 - clamp(point.value / maxValue, 0, 1)
-    )
-  }));
-
-  context.beginPath();
-  context.moveTo(points[0].x, top + graphH);
-
-  points.forEach(point => {
-    context.lineTo(point.x, point.y);
-  });
-
-  context.lineTo(
-    points[points.length - 1].x,
-    top + graphH
-  );
-
-  context.closePath();
-
-  const area = context.createLinearGradient(
-    0,
-    top,
-    0,
-    top + graphH
-  );
-
-  area.addColorStop(0, color + "45");
-  area.addColorStop(1, color + "00");
-
-  context.fillStyle = area;
-  context.fill();
-
-  context.beginPath();
-
-  points.forEach((point, index) => {
-    if (index === 0) {
-      context.moveTo(point.x, point.y);
-    } else {
-      context.lineTo(point.x, point.y);
-    }
-  });
-
-  context.strokeStyle = color;
-  context.lineWidth = 2;
-  context.lineJoin = "round";
-  context.stroke();
-
-  const currentX =
-    left + graphW * (missionTime / DURATION);
-
-  const currentValue =
-    element.id === "altChart"
-      ? altitudeAt(missionTime)
-      : Math.abs(velocityAt(missionTime));
-
-  const currentY =
-    top + graphH * (
-      1 - clamp(currentValue / maxValue, 0, 1)
-    );
-
-  context.beginPath();
-  context.arc(currentX, currentY, 4, 0, Math.PI * 2);
-  context.fillStyle = color;
-  context.fill();
-
-  context.beginPath();
-  context.arc(currentX, currentY, 7, 0, Math.PI * 2);
-  context.strokeStyle = color + "77";
-  context.stroke();
-}
-
-function updateCharts() {
-  const altitudeData = [];
-  const velocityData = [];
-
-  const steps = 80;
-  const maxTime = Math.max(1, missionTime);
-
-  for (let i = 0; i <= steps; i++) {
-    const time = maxTime * (i / steps);
-
-    altitudeData.push({
-      t: time,
-      value: altitudeAt(time)
-    });
-
-    velocityData.push({
-      t: time,
-      value: Math.abs(velocityAt(time))
-    });
-  }
-
-  drawChart(
-    altCanvas,
-    altCtx,
-    altitudeData,
-    "#35d8f2",
-    100
-  );
-
-  drawChart(
-    velCanvas,
-    velCtx,
-    velocityData,
-    "#ad8cff",
-    1600
-  );
-}
-
-/* =====================================================
-   ATUALIZAÇÃO GERAL
-===================================================== */
-
-function drawAll() {
-  drawFlight();
-  updateTelemetry();
-  updateCharts();
-}
-
-/* =====================================================
-   BOTÕES DE CONTROLE
-===================================================== */
-
-function startMission() {
-  if (running) return;
-
-  if (missionTime >= DURATION) {
-    resetMission();
-  }
-
-  running = true;
-  lastFrame = 0;
-
-  $("launchBtn").textContent = "▶ MISSÃO EM ANDAMENTO";
-  $("launchBtn").disabled = true;
-
-  $("pauseBtn").disabled = false;
-
-  if (animationId !== null) {
-    cancelAnimationFrame(animationId);
-  }
-
-  animationId = requestAnimationFrame(tick);
-}
-
-function pauseMission() {
-  if (!running) return;
-
-  running = false;
-
-  if (animationId !== null) {
-    cancelAnimationFrame(animationId);
-    animationId = null;
-  }
-
-  $("launchBtn").disabled = false;
-  $("launchBtn").textContent = "▶ CONTINUAR";
-
-  $("pauseBtn").disabled = true;
-
-  drawAll();
-}
-
-function resetMission() {
-  running = false;
-  missionTime = 0;
-  lastFrame = 0;
-
-  particles.length = 0;
-
-  if (animationId !== null) {
-    cancelAnimationFrame(animationId);
-    animationId = null;
-  }
-
-  $("launchBtn").disabled = false;
-  $("launchBtn").textContent = "▶ INICIAR MISSÃO";
-
-  $("pauseBtn").disabled = true;
-
-  drawAll();
-}
-
-/* =====================================================
-   EVENTOS DOS BOTÕES
-===================================================== */
-
-$("launchBtn").addEventListener("click", startMission);
-$("pauseBtn").addEventListener("click", pauseMission);
-$("resetBtn").addEventListener("click", resetMission);
-
-document.querySelectorAll("[data-speed]").forEach(button => {
-  button.addEventListener("click", () => {
-    speedFactor = Number(button.dataset.speed);
-
-    document.querySelectorAll("[data-speed]").forEach(item => {
-      item.classList.toggle("active", item === button);
-    });
-  });
+window.addEventListener("resize",()=>{
+  drawScene();
+  drawChart();
 });
 
-/* =====================================================
-   RELÓGIO
-===================================================== */
-
-function updateClock() {
-  const now = new Date();
-
-  $("clock").textContent =
-    now.toISOString().slice(11, 19) + " UTC";
-}
-
-/* =====================================================
-   LOOP PRINCIPAL DA ANIMAÇÃO
-===================================================== */
-
-function tick(timestamp) {
-  if (!running) return;
-
-  if (!lastFrame) {
-    lastFrame = timestamp;
-  }
-
-  const elapsed = Math.min(
-    (timestamp - lastFrame) / 1000,
-    0.05
-  );
-
-  lastFrame = timestamp;
-
-  missionTime += elapsed * speedFactor;
-
-  if (missionTime >= DURATION) {
-    missionTime = DURATION;
-    running = false;
-
-    animationId = null;
-
-    $("launchBtn").disabled = false;
-    $("launchBtn").textContent = "↺ EXECUTAR NOVAMENTE";
-
-    $("pauseBtn").disabled = true;
-  }
-
-  updateParticles(elapsed);
-  drawAll();
-
-  if (running) {
-    animationId = requestAnimationFrame(tick);
-  }
-}
-
-/* =====================================================
-   INICIALIZAÇÃO
-===================================================== */
-
-function initialize() {
-  resizeCanvas();
-
-  updateClock();
-  drawAll();
-
-  $("pauseBtn").disabled = true;
-
-  setInterval(updateClock, 1000);
-
-  if ("ResizeObserver" in window) {
-    const observer = new ResizeObserver(() => {
-      resizeCanvas();
-    });
-
-    observer.observe($("stage"));
-    observer.observe(altCanvas.parentElement);
-    observer.observe(velCanvas.parentElement);
-  } else {
-    window.addEventListener("resize", resizeCanvas);
-  }
-}
-
-initialize();
-
-})();
-
+setInterval(updateClock,1000);
+updatePhysics();
+updateUI();
+updateClock();
+drawScene();
+drawChart();
+requestAnimationFrame(tick);
 </script>
 </body>
 </html>
-
-
