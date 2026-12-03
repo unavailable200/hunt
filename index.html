@@ -2,1892 +2,4685 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07101b">
-<title>SEBIT | Mission Control</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM Pro - Sistema de Gestão Comercial</title>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    /* =========================================
+       1. CONFIGURAÇÕES GERAIS
+    ========================================= */
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    :root {
+      --primary: #1769aa;
+      --primary-dark: #104e80;
+      --primary-light: #e8f2fb;
+      --secondary: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --purple: #7c3aed;
 
-<style>
-:root{
- --bg:#070d16;
- --panel:#0d1724;
- --panel2:#111f2e;
- --border:#223449;
- --text:#edf5fc;
- --muted:#8da2b8;
- --cyan:#4bdcff;
- --blue:#398bff;
- --green:#42dfa5;
- --amber:#ffc16d;
- --red:#ff667b;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;
- background:
- radial-gradient(ellipse at 50% -20%,#19334c 0%,transparent 55%),
- var(--bg);
- color:var(--text);
- font-family:Inter,Segoe UI,Arial,sans-serif;
-}
-button,select{font:inherit}
-button{cursor:pointer}
-.topbar{
- height:68px;
- padding:0 3%;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:16px;
- position:sticky;
- top:0;
- z-index:1000;
- background:rgba(5,12,21,.94);
- border-bottom:1px solid var(--border);
- backdrop-filter:blur(16px);
-}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{
- width:40px;height:40px;border-radius:11px;
- display:grid;place-items:center;
- color:#04111c;font-size:21px;font-weight:1000;
- background:linear-gradient(135deg,#52e0f6,#4389ff);
- box-shadow:0 0 24px #35c7ff44;
-}
-.brand-name{font-size:13px;font-weight:950;letter-spacing:2px}
-.brand-sub{font-size:9px;color:var(--muted);letter-spacing:1.6px;margin-top:4px}
-.header-right{display:flex;align-items:center;gap:17px}
-.online{
- color:var(--green);font-size:9px;font-weight:900;letter-spacing:1.2px;
-}
-.online:before{
- content:"";display:inline-block;width:7px;height:7px;
- background:var(--green);border-radius:50%;margin-right:8px;
- box-shadow:0 0 12px var(--green);
-}
-.lang{
- display:flex;gap:3px;padding:4px;border:1px solid var(--border);
- border-radius:9px;background:var(--panel);
-}
-.lang button{
- border:0;background:transparent;color:var(--muted);
- padding:7px 10px;border-radius:6px;font-size:10px;font-weight:900;
-}
-.lang button.active{background:#29445e;color:white}
-main{max-width:1750px;margin:auto;padding:25px 3% 45px}
-.heading{
- display:flex;justify-content:space-between;align-items:flex-end;
- gap:16px;flex-wrap:wrap;margin-bottom:18px;
-}
-.eyebrow{font-size:10px;letter-spacing:2.4px;color:var(--cyan);font-weight:900}
-h1{font-size:clamp(25px,3vw,39px);margin:8px 0 5px;letter-spacing:-.7px}
-.subtitle{font-size:12px;color:var(--muted)}
-.mission-id{
- background:var(--panel);border:1px solid var(--border);
- border-radius:9px;padding:11px 14px;font-size:9px;color:var(--muted);
-}
-.mission-id strong{display:block;color:var(--cyan);margin-top:5px;letter-spacing:1px}
-.status-grid{
- display:grid;grid-template-columns:repeat(4,1fr);
- gap:10px;margin-bottom:14px;
-}
-.status-card{
- min-height:67px;padding:12px 14px;
- display:flex;align-items:center;justify-content:space-between;
- background:linear-gradient(135deg,#101f30,#0a1420);
- border:1px solid var(--border);border-radius:11px;
-}
-.status-label{font-size:9px;color:var(--muted);letter-spacing:1px}
-.status-value{font-size:12px;font-weight:900;margin-top:7px}
-.status-icon{font-size:19px;color:var(--cyan)}
-.main-grid{
- display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.8fr);
- gap:14px;
-}
-.panel{
- min-width:0;background:linear-gradient(145deg,#0e1a29,#09131f);
- border:1px solid var(--border);border-radius:13px;overflow:hidden;
-}
-.panel-head{
- min-height:54px;padding:12px 15px;
- display:flex;align-items:center;justify-content:space-between;gap:12px;
- border-bottom:1px solid var(--border);
-}
-.panel-title{font-size:10px;font-weight:950;letter-spacing:1.5px}
-.panel-sub{font-size:9px;color:var(--muted);margin-top:5px}
-.tag{
- padding:6px 8px;border:1px solid #28506a;border-radius:6px;
- color:var(--cyan);font-size:8px;letter-spacing:.8px;white-space:nowrap;
-}
-#rocket3d{
- width:100%;height:650px;display:block;overflow:hidden;
- background:#7eb3d2;
-}
-#rocket3d canvas{display:block;width:100%;height:100%}
-.scene-foot{
- min-height:27px;padding:7px 12px;
- display:flex;justify-content:space-between;gap:10px;
- background:#07111d;border-top:1px solid var(--border);
- color:var(--muted);font-size:8px;letter-spacing:.4px;
-}
-.controls{
- display:flex;align-items:center;gap:8px;flex-wrap:wrap;
- padding:12px;border-top:1px solid var(--border);
-}
-.btn{
- padding:10px 13px;border-radius:7px;
- color:var(--text);background:#14273a;border:1px solid #2b465f;
- font-size:9px;font-weight:900;
-}
-.btn:hover{border-color:var(--cyan)}
-.btn.primary{background:linear-gradient(120deg,#087fae,#2874d3);border:0}
-.btn.danger{color:#ff9eaa}
-.btn:disabled{opacity:.35;cursor:not-allowed}
-.speed{
- margin-left:auto;display:flex;align-items:center;gap:7px;
- color:var(--muted);font-size:9px;
-}
-select{
- background:#14273a;color:white;border:1px solid #2b465f;
- border-radius:7px;padding:8px;font-size:10px;
-}
-.body-pad{padding:13px}
-.telemetry{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.metric{
- min-width:0;padding:12px;background:#0a1826;
- border:1px solid var(--border);border-radius:9px;
-}
-.metric-label{font-size:8px;color:var(--muted);letter-spacing:1px}
-.metric-value{
- margin-top:8px;font-size:clamp(19px,2.1vw,27px);
- font-weight:950;white-space:nowrap;
-}
-.metric-value .unit{font-size:9px;color:var(--muted);font-weight:500}
-.metric-note{font-size:8px;color:var(--green);margin-top:5px}
-.cyan{color:var(--cyan)}
-.progress-area{margin-top:15px}
-.row-between{
- display:flex;justify-content:space-between;
- color:var(--muted);font-size:8px;margin-bottom:7px;
-}
-.progress{height:6px;border-radius:20px;background:#1a2c3d;overflow:hidden}
-.progress>div{
- height:100%;width:0%;
- background:linear-gradient(90deg,#168eb9,var(--cyan));
- transition:width .2s;
-}
-.phases{margin-top:14px}
-.phase{
- display:flex;align-items:center;gap:9px;
- padding:6px 0;color:var(--muted);font-size:9px;
-}
-.phase-dot{
- width:8px;height:8px;border:1px solid #627b92;
- border-radius:50%;flex:none;
-}
-.phase.done{color:#b4d7e6}
-.phase.done .phase-dot{background:var(--green);border-color:var(--green)}
-.phase.current{color:var(--cyan);font-weight:900}
-.phase.current .phase-dot{background:var(--cyan);box-shadow:0 0 9px var(--cyan)}
-.lower-grid{
- display:grid;grid-template-columns:1.25fr 1fr;
- gap:14px;margin-top:14px;
-}
-.chart-box{height:265px;padding:13px}
-.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:13px}
-.spec{padding:11px;background:#0a1826;border:1px solid var(--border);border-radius:8px}
-.spec-label{font-size:8px;color:var(--muted);letter-spacing:.8px}
-.spec-value{font-size:12px;font-weight:900;margin-top:7px}
-#map{height:350px;width:100%;background:#102030}
-.map-note{padding:10px 13px;color:var(--muted);font-size:9px;line-height:1.6}
-.log{padding:10px 14px;max-height:210px;overflow:auto}
-.log-item{
- display:grid;grid-template-columns:65px 9px 1fr;gap:9px;
- padding:8px 0;border-bottom:1px solid #192a3a;font-size:9px;
-}
-.log-time{color:var(--muted);font-variant-numeric:tabular-nums}
-.log-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-top:2px}
-.log-text{color:#c7d7e5;line-height:1.5}
-.disclaimer{
- margin-top:14px;padding:12px 14px;border:1px solid #58482e;
- border-radius:9px;background:#211b12;color:#e8c28c;
- font-size:9px;line-height:1.7;
-}
-footer{
- display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
- padding:17px 0;margin-top:20px;border-top:1px solid var(--border);
- color:#71869b;font-size:8px;letter-spacing:.7px;
-}
-@media(max-width:950px){
- .main-grid,.lower-grid{grid-template-columns:1fr}
- #rocket3d{height:560px}
-}
-@media(max-width:600px){
- main{padding:15px 10px}
- .topbar{padding:0 12px}
- .brand-sub,.online{display:none}
- .status-grid{grid-template-columns:1fr 1fr}
- #rocket3d{height:450px}
- .speed{width:100%;justify-content:flex-end;margin-left:0}
- .btn{padding:9px 10px}
-}
-</style>
+      --background: #f4f6f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+
+      --sidebar-width: 250px;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* =========================================
+       2. ESTRUTURA PRINCIPAL
+    ========================================= */
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* =========================================
+       3. MENU LATERAL
+    ========================================= */
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: #102a43;
+      color: #ffffff;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .brand {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #1683d8;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+      font-size: 19px;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-subtitle {
+      color: #a9bfd2;
+      font-size: 10px;
+      margin-top: 3px;
+    }
+
+    .sidebar-section {
+      padding: 22px 14px 6px;
+      color: #8ca8bf;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+
+    .nav-menu {
+      padding: 5px 10px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      margin-bottom: 4px;
+      border-radius: 8px;
+      color: #c8d6e2;
+      font-size: 13px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: rgba(255,255,255,0.09);
+      color: white;
+    }
+
+    .nav-item.active {
+      background: #1769aa;
+      color: white;
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .nav-count {
+      margin-left: auto;
+      background: rgba(255,255,255,0.14);
+      border-radius: 20px;
+      padding: 2px 7px;
+      font-size: 10px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 15px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #d5e8f8;
+      color: #14517c;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+    }
+
+    .user-name {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .user-role {
+      font-size: 10px;
+      color: #a9bfd2;
+      margin-top: 3px;
+    }
+
+    /* =========================================
+       4. ÁREA PRINCIPAL
+    ========================================= */
+
+    .main {
+      margin-left: var(--sidebar-width);
+      width: calc(100% - var(--sidebar-width));
+      min-height: 100vh;
+    }
+
+    /* =========================================
+       5. BARRA SUPERIOR
+    ========================================= */
+
+    .topbar {
+      height: 72px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .breadcrumb {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .breadcrumb strong {
+      color: var(--text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .global-search {
+      position: relative;
+    }
+
+    .global-search input {
+      width: 250px;
+      padding: 10px 13px 10px 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      outline: none;
+    }
+
+    .global-search input:focus {
+      border-color: var(--primary);
+      background: white;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 10px;
+      color: var(--muted);
+    }
+
+    .icon-button {
+      border: 1px solid var(--border);
+      background: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+
+    .icon-button:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* =========================================
+       6. CONTEÚDO DAS PÁGINAS
+    ========================================= */
+
+    .content {
+      padding: 28px;
+      max-width: 1600px;
+      margin: auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .page-title {
+      font-size: 25px;
+      font-weight: 700;
+      color: #172b4d;
+    }
+
+    .page-description {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 7px;
+    }
+
+    .page-actions {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================
+       7. BOTÕES
+    ========================================= */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 15px;
+      font-weight: 600;
+      font-size: 12px;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: white;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: white;
+    }
+
+    .btn-small {
+      padding: 6px 9px;
+      font-size: 11px;
+    }
+
+    /* =========================================
+       8. CARTÕES E INDICADORES
+    ========================================= */
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 17px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .stat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .stat-icon.blue {
+      background: #e0efff;
+      color: #1769aa;
+    }
+
+    .stat-icon.green {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .stat-icon.orange {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .stat-icon.purple {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+
+    .stat-value {
+      font-size: 27px;
+      font-weight: 700;
+      color: #172b4d;
+    }
+
+    .stat-footer {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 9px;
+    }
+
+    .stat-change {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    /* =========================================
+       9. PAINÉIS E GRÁFICOS
+    ========================================= */
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #172b4d;
+    }
+
+    .panel-subtitle {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 5px;
+    }
+
+    .chart-area {
+      min-height: 230px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 12px;
+      padding: 15px 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chart-column {
+      flex: 1;
+      max-width: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 210px;
+      gap: 8px;
+    }
+
+    .chart-bar {
+      width: 100%;
+      max-width: 38px;
+      border-radius: 6px 6px 0 0;
+      background: #4a9bd6;
+      min-height: 4px;
+    }
+
+    .chart-label {
+      color: var(--muted);
+      font-size: 10px;
+      padding-bottom: 8px;
+    }
+
+    .chart-value {
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* =========================================
+       10. PIPELINE COMERCIAL
+    ========================================= */
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .pipeline-column {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 180px;
+    }
+
+    .pipeline-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .pipeline-count {
+      background: white;
+      border-radius: 20px;
+      padding: 3px 8px;
+      color: var(--muted);
+    }
+
+    .pipeline-card {
+      background: white;
+      padding: 13px;
+      border-radius: 8px;
+      margin-bottom: 9px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    }
+
+    .pipeline-card strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .pipeline-card small {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .pipeline-value {
+      display: block;
+      margin-top: 10px;
+      color: var(--success);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* =========================================
+       11. TABELAS
+    ========================================= */
+
+    .table-panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .table-toolbar-left,
+    .table-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .table-search {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      min-width: 200px;
+    }
+
+    .table-search:focus {
+      border-color: var(--primary);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: left;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #edf1f5;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    tbody tr:hover {
+      background: #f8fbff;
+    }
+
+    .table-primary-text {
+      font-weight: 700;
+      color: #1769aa;
+    }
+
+    .table-secondary-text {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 4px;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .action-btn:hover {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    /* =========================================
+       12. ETIQUETAS DE STATUS
+    ========================================= */
+
+    .badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-orange {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .badge-red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-gray {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .badge-purple {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    /* =========================================
+       13. FORMULÁRIOS
+    ========================================= */
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: white;
+      color: var(--text);
+      outline: none;
+      font-size: 12px;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(23,105,170,0.1);
+    }
+
+    textarea.form-control {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .form-help {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    /* =========================================
+       14. MODAIS
+    ========================================= */
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 20px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      width: 100%;
+      max-width: 650px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 13px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: modalIn 0.2s ease;
+    }
+
+    .modal-large {
+      max-width: 900px;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      padding: 19px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      font-size: 23px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 22px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================
+       15. DETALHES DE REGISTROS
+    ========================================= */
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .detail-item {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .detail-label {
+      color: var(--muted);
+      font-size: 10px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .detail-value {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    /* =========================================
+       16. ATIVIDADES E HISTÓRICO
+    ========================================= */
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .activity-item {
+      display: flex;
+      gap: 13px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .activity-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .activity-content {
+      flex: 1;
+    }
+
+    .activity-title {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .activity-description {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 5px;
+    }
+
+    .activity-date {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 6px;
+    }
+
+    /* =========================================
+       17. NOTIFICAÇÕES
+    ========================================= */
+
+    .toast-container {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .toast {
+      min-width: 260px;
+      max-width: 360px;
+      background: #172b4d;
+      color: white;
+      padding: 14px 17px;
+      border-radius: 9px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      font-size: 12px;
+      animation: toastIn 0.25s ease;
+    }
+
+    .toast.success {
+      background: #166534;
+    }
+
+    .toast.error {
+      background: #991b1b;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* =========================================
+       18. ESTADOS VAZIOS E UTILITÁRIOS
+    ========================================= */
+
+    .empty-state {
+      text-align: center;
+      padding: 45px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state-icon {
+      font-size: 34px;
+      margin-bottom: 12px;
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+
+    .empty-state p {
+      font-size: 12px;
+    }
+
+    .text-muted {
+      color: var(--muted);
+    }
+
+    .text-success {
+      color: var(--success);
+    }
+
+    .text-danger {
+      color: var(--danger);
+    }
+
+    .mt-10 {
+      margin-top: 10px;
+    }
+
+    .mt-20 {
+      margin-top: 20px;
+    }
+
+    .mb-20 {
+      margin-bottom: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 0;
+    }
+
+    /* =========================================
+       19. RESPONSIVIDADE
+    ========================================= */
+
+    .mobile-menu-button {
+      display: none;
+    }
+
+    @media (max-width: 1100px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .topbar {
+        padding: 0 15px;
+      }
+
+      .mobile-menu-button {
+        display: grid;
+      }
+
+      .content {
+        padding: 18px 14px;
+      }
+
+      .global-search input {
+        width: 150px;
+      }
+
+      .page-header {
+        flex-direction: column;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 14px;
+      }
+
+      .stat-value {
+        font-size: 22px;
+      }
+
+      .form-grid,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-group.full {
+        grid-column: auto;
+      }
+
+      .pipeline {
+        grid-template-columns: repeat(4, 200px);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar-right {
+        gap: 6px;
+      }
+
+      .global-search input {
+        width: 125px;
+      }
+
+      .page-title {
+        font-size: 21px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-<header class="topbar">
- <div class="brand">
-  <div class="logo">S</div>
-  <div>
-   <div class="brand-name">SEBIT MISSION CONTROL</div>
-   <div class="brand-sub">SUPERSONIC RIDER 2 · INNOSPACE</div>
-  </div>
- </div>
- <div class="header-right">
-  <div class="online" data-i18n="online">SISTEMAS ONLINE</div>
-  <div class="lang">
-   <button id="ptBtn" class="active" onclick="setLanguage('pt')">🇵🇹 PT</button>
-   <button id="enBtn" onclick="setLanguage('en')">🇬🇧 EN</button>
-  </div>
- </div>
-</header>
+  
+    <!-- =========================================
+         1. MENU LATERAL
+    ========================================= -->
 
-<main>
- <div class="heading">
-  <div>
-   <div class="eyebrow" data-i18n="eyebrow">MISSÃO SUBORBITAL · BRASIL / COREIA DO SUL</div>
-   <h1 data-i18n="title">SEBIT — Centro de Controlo de Missão</h1>
-   <div class="subtitle" data-i18n="subtitle">Supersonic Rider 2 · Centro de Lançamento de Alcântara</div>
-  </div>
-  <div class="mission-id">
-   <span data-i18n="mission">IDENTIFICAÇÃO DA MISSÃO</span>
-   <strong>SEBIT · SR2 · 29 NOV 2026</strong>
-  </div>
- </div>
+    <aside class="sidebar" id="sidebar">
 
- <section class="status-grid">
-  <div class="status-card">
-   <div><div class="status-label" data-i18n="status">ESTADO</div><div class="status-value" id="status">PRONTA</div></div>
-   <div class="status-icon">◉</div>
-  </div>
-  <div class="status-card">
-   <div><div class="status-label" data-i18n="elapsed">TEMPO DECORRIDO</div><div class="status-value" id="elapsed">T+00:00</div></div>
-   <div class="status-icon">◷</div>
-  </div>
-  <div class="status-card">
-   <div><div class="status-label" data-i18n="phase">FASE DE VOO</div><div class="status-value" id="phase">PRÉ-LANÇAMENTO</div></div>
-   <div class="status-icon">⌁</div>
-  </div>
-  <div class="status-card">
-   <div><div class="status-label" data-i18n="vehicle">VEÍCULO</div><div class="status-value">SEBIT · INNOSPACE</div></div>
-   <div class="status-icon">🚀</div>
-  </div>
- </section>
+      <div class="brand">
+        <div class="brand-icon">C</div>
+        <div>
+          <div class="brand-name">CRM Pro</div>
+          <div class="brand-subtitle">SALES MANAGEMENT</div>
+        </div>
+      </div>
 
- <div class="main-grid">
-  <section class="panel">
-   <div class="panel-head">
-    <div>
-     <div class="panel-title" data-i18n="visual">VISUALIZAÇÃO DO LANÇAMENTO</div>
-     <div class="panel-sub" data-i18n="visualSub">Vista da plataforma · Seguimento vertical de voo</div>
+      <div class="sidebar-section">Principal</div>
+
+      <nav class="nav-menu">
+
+        <div class="nav-item active"
+             data-page="dashboard"
+             onclick="navigate('dashboard')">
+          <span class="nav-icon">▦</span>
+          <span>Dashboard</span>
+        </div>
+
+      </nav>
+
+      <div class="sidebar-section">Gestão Comercial</div>
+
+      <nav class="nav-menu">
+
+        <div class="nav-item"
+             data-page="leads"
+             onclick="navigate('leads')">
+          <span class="nav-icon">◎</span>
+          <span>Leads</span>
+        </div>
+
+        <div class="nav-item"
+             data-page="accounts"
+             onclick="navigate('accounts')">
+          <span class="nav-icon">▣</span>
+          <span>Accounts</span>
+        </div>
+
+        <div class="nav-item"
+             data-page="contacts"
+             onclick="navigate('contacts')">
+          <span class="nav-icon">♙</span>
+          <span>Contacts</span>
+        </div>
+
+        <div class="nav-item"
+             data-page="opportunities"
+             onclick="navigate('opportunities')">
+          <span class="nav-icon">◈</span>
+          <span>Opportunities</span>
+        </div>
+
+      </nav>
+
+      <div class="sidebar-section">Produtividade</div>
+
+      <nav class="nav-menu">
+
+        <div class="nav-item"
+             data-page="tasks"
+             onclick="navigate('tasks')">
+          <span class="nav-icon">☑</span>
+          <span>Tasks & Activities</span>
+        </div>
+
+        <div class="nav-item"
+             data-page="history"
+             onclick="navigate('history')">
+          <span class="nav-icon">◷</span>
+          <span>Activity History</span>
+        </div>
+
+      </nav>
+
+      <div class="sidebar-section">Administração</div>
+
+      <nav class="nav-menu">
+
+        <div class="nav-item"
+             data-page="settings"
+             onclick="navigate('settings')">
+          <span class="nav-icon">⚙</span>
+          <span>Settings & Backup</span>
+        </div>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-profile">
+          <div class="user-avatar">AD</div>
+          <div>
+            <div class="user-name">Administrador</div>
+            <div class="user-role">System Administrator</div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+
+    <!-- =========================================
+         2. ÁREA PRINCIPAL
+    ========================================= -->
+
+    <main class="main">
+
+      <header class="topbar">
+
+        <div class="topbar-left">
+
+          <button
+            class="icon-button mobile-menu-button"
+            onclick="toggleSidebar()"
+            title="Abrir menu">
+            ☰
+          </button>
+
+          <div class="breadcrumb" id="breadcrumb">
+            CRM Pro / <strong>Dashboard</strong>
+          </div>
+
+        </div>
+
+        <div class="topbar-right">
+
+          <div class="global-search">
+            <span class="search-icon">⌕</span>
+            <input
+              type="text"
+              id="globalSearch"
+              placeholder="Pesquisar no CRM..."
+              oninput="globalSearch(this.value)">
+          </div>
+
+          <button
+            class="icon-button"
+            onclick="navigate('tasks')"
+            title="Atividades">
+            ♧
+          </button>
+
+          <button
+            class="icon-button"
+            onclick="navigate('settings')"
+            title="Configurações">
+            ⚙
+          </button>
+
+        </div>
+
+      </header>
+
+
+      <!-- =========================================
+           3. CONTEÚDO DINÂMICO
+      ========================================= -->
+
+      <section class="content" id="mainContent">
+
+        <div class="empty-state">
+          <div class="empty-state-icon">▦</div>
+          <strong>A carregar CRM...</strong>
+          <p>Inicializando o sistema de gestão comercial.</p>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+  <!-- =========================================
+       4. MODAL DE FORMULÁRIO
+  ========================================= -->
+
+  <div class="modal-overlay" id="formModal">
+
+    <div class="modal">
+
+      <div class="modal-header">
+
+        <h2 class="modal-title" id="formModalTitle">
+          Novo registo
+        </h2>
+
+        <button
+          class="modal-close"
+          onclick="closeModal('formModal')">
+          ×
+        </button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <form id="recordForm" onsubmit="saveRecord(event)">
+
+          <div id="formFields" class="form-grid">
+          </div>
+
+          <input type="hidden" id="recordId">
+
+          <input type="hidden" id="recordModule">
+
+        </form>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          class="btn btn-secondary"
+          onclick="closeModal('formModal')">
+          Cancelar
+        </button>
+
+        <button
+          class="btn btn-primary"
+          onclick="document.getElementById('recordForm').requestSubmit()">
+          Guardar registo
+        </button>
+
+      </div>
+
     </div>
-    <div class="tag">3D FLIGHT VIEW</div>
-   </div>
-   <div id="rocket3d"></div>
-   <div class="scene-foot">
-    <span data-i18n="modelNote">MODELO 3D ILUSTRATIVO</span>
-    <span id="sceneAlt">ALT 0.00 KM</span>
-   </div>
-   <div class="controls">
-    <button class="btn primary" id="startBtn" onclick="startMission()">▶ <span data-i18n="start">INICIAR LANÇAMENTO</span></button>
-    <button class="btn" id="pauseBtn" onclick="togglePause()" disabled>Ⅱ <span data-i18n="pause">PAUSAR</span></button>
-    <button class="btn danger" onclick="resetMission()">↻ <span data-i18n="reset">REINICIAR</span></button>
-    <div class="speed">
-     <span data-i18n="speed">VELOCIDADE</span>
-     <select id="speedSelect" onchange="simSpeed=Number(this.value)">
-      <option value="1">1×</option>
-      <option value="2">2×</option>
-      <option value="5">5×</option>
-      <option value="10">10×</option>
-     </select>
-    </div>
-   </div>
-  </section>
 
-  <section class="panel">
-   <div class="panel-head">
-    <div>
-     <div class="panel-title" data-i18n="telemetry">TELEMETRIA</div>
-     <div class="panel-sub" data-i18n="telemetrySub">Valores produzidos pela simulação</div>
-    </div>
-    <div class="tag">SIMULATED DATA</div>
-   </div>
-   <div class="body-pad">
-    <div class="telemetry">
-     <div class="metric">
-      <div class="metric-label" data-i18n="altitude">ALTITUDE</div>
-      <div class="metric-value cyan" id="altitude">0.00 <span class="unit">km</span></div>
-      <div class="metric-note" data-i18n="altNote">ACIMA DO NÍVEL DO MAR</div>
-     </div>
-     <div class="metric">
-      <div class="metric-label" data-i18n="velocity">VELOCIDADE</div>
-      <div class="metric-value" id="velocity">0 <span class="unit">m/s</span></div>
-      <div class="metric-note" id="velocityDirection">—</div>
-     </div>
-     <div class="metric">
-      <div class="metric-label" data-i18n="mach">NÚMERO DE MACH</div>
-      <div class="metric-value" id="mach">0.00</div>
-      <div class="metric-note">MACH</div>
-     </div>
-     <div class="metric">
-      <div class="metric-label" data-i18n="accel">ACELERAÇÃO</div>
-      <div class="metric-value" id="accel">0.00 <span class="unit">g</span></div>
-      <div class="metric-note" data-i18n="accelNote">ESTIMATIVA ILUSTRATIVA</div>
-     </div>
-     <div class="metric">
-      <div class="metric-label" data-i18n="temperature">TEMPERATURA</div>
-      <div class="metric-value" id="temperature">27 <span class="unit">°C</span></div>
-      <div class="metric-note" data-i18n="atmosphere">MODELO ATMOSFÉRICO</div>
-     </div>
-     <div class="metric">
-      <div class="metric-label" data-i18n="q">PRESSÃO DINÂMICA</div>
-      <div class="metric-value" id="q">0.00 <span class="unit">kPa</span></div>
-      <div class="metric-note" data-i18n="qNote">ESTIMATIVA TEÓRICA</div>
-     </div>
-    </div>
-
-    <div class="progress-area">
-     <div class="row-between">
-      <span data-i18n="progress">PROGRESSO DA SIMULAÇÃO</span>
-      <strong id="progressText">0%</strong>
-     </div>
-     <div class="progress"><div id="progressBar"></div></div>
-    </div>
-
-    <div class="phases" id="phaseList">
-     <div class="phase current"><span class="phase-dot"></span><span data-i18n="p0">Preparação</span></div>
-     <div class="phase"><span class="phase-dot"></span><span data-i18n="p1">Ignição e descolagem</span></div>
-     <div class="phase"><span class="phase-dot"></span><span data-i18n="p2">Subida propulsada</span></div>
-     <div class="phase"><span class="phase-dot"></span><span data-i18n="p3">Subida de grande altitude</span></div>
-     <div class="phase"><span class="phase-dot"></span><span data-i18n="p4">Fase suborbital</span></div>
-     <div class="phase"><span class="phase-dot"></span><span data-i18n="p5">Fim da simulação</span></div>
-    </div>
-   </div>
-  </section>
- </div>
-
- <div class="lower-grid">
-  <section class="panel">
-   <div class="panel-head">
-    <div>
-     <div class="panel-title" data-i18n="charts">GRÁFICOS DE TELEMETRIA</div>
-     <div class="panel-sub" data-i18n="chartsSub">Evolução calculada durante a simulação</div>
-    </div>
-    <div class="tag">LIVE PLOT</div>
-   </div>
-   <div class="chart-box"><canvas id="telemetryChart"></canvas></div>
-  </section>
-
-  <section class="panel">
-   <div class="panel-head">
-    <div>
-     <div class="panel-title" data-i18n="specs">ESPECIFICAÇÕES DO SEBIT</div>
-     <div class="panel-sub" data-i18n="specsSub">Dados públicos de referência</div>
-    </div>
-    <div class="tag">INNOSPACE</div>
-   </div>
-   <div class="spec-grid">
-    <div class="spec"><div class="spec-label" data-i18n="length">COMPRIMENTO</div><div class="spec-value">8,7 m</div></div>
-    <div class="spec"><div class="spec-label" data-i18n="diameter">DIÂMETRO</div><div class="spec-value">0,7 m</div></div>
-    <div class="spec"><div class="spec-label" data-i18n="stages">ESTÁGIOS</div><div class="spec-value" data-i18n="single">1 · ÚNICO</div></div>
-    <div class="spec"><div class="spec-label" data-i18n="engine">MOTOR</div><div class="spec-value" data-i18n="hybrid">HÍBRIDO</div></div>
-    <div class="spec"><div class="spec-label" data-i18n="thrust">CLASSE DE EMPUXO</div><div class="spec-value">4 tf</div></div>
-    <div class="spec"><div class="spec-label" data-i18n="missionType">TIPO DE MISSÃO</div><div class="spec-value" data-i18n="suborbital">SUBORBITAL</div></div>
-   </div>
-  </section>
- </div>
-
- <section class="panel" style="margin-top:14px">
-  <div class="panel-head">
-   <div>
-    <div class="panel-title" data-i18n="mapTitle">LOCALIZAÇÃO DO LANÇAMENTO</div>
-    <div class="panel-sub">Centro de Lançamento de Alcântara · Maranhão · Brasil</div>
-   </div>
-   <div class="tag">MAP VIEW</div>
   </div>
-  <div id="map"></div>
-  <div class="map-note" data-i18n="mapNote">
-   Localização geral do Centro de Lançamento de Alcântara. O marcador não representa a posição exata da plataforma.
+
+
+  <!-- =========================================
+       5. MODAL DE DETALHES
+  ========================================= -->
+
+  <div class="modal-overlay" id="detailModal">
+
+    <div class="modal modal-large">
+
+      <div class="modal-header">
+
+        <h2 class="modal-title" id="detailModalTitle">
+          Detalhes do registo
+        </h2>
+
+        <button
+          class="modal-close"
+          onclick="closeModal('detailModal')">
+          ×
+        </button>
+
+      </div>
+
+      <div class="modal-body" id="detailModalBody">
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          class="btn btn-secondary"
+          onclick="closeModal('detailModal')">
+          Fechar
+        </button>
+
+      </div>
+
+    </div>
+
   </div>
- </section>
 
- <section class="panel" style="margin-top:14px">
-  <div class="panel-head">
-   <div>
-    <div class="panel-title" data-i18n="log">REGISTO DE EVENTOS</div>
-    <div class="panel-sub" data-i18n="logSub">Eventos gerados pela simulação</div>
-   </div>
-   <div class="tag">EVENT LOG</div>
+
+  <!-- =========================================
+       6. MODAL DE CONVERSÃO DE LEAD
+  ========================================= -->
+
+  <div class="modal-overlay" id="convertModal">
+
+    <div class="modal">
+
+      <div class="modal-header">
+
+        <h2 class="modal-title">
+          Converter Lead
+        </h2>
+
+        <button
+          class="modal-close"
+          onclick="closeModal('convertModal')">
+          ×
+        </button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <p class="text-muted mb-20">
+          A conversão transforma um Lead qualificado em
+          Account, Contact e Opportunity.
+        </p>
+
+        <div id="convertLeadInfo">
+        </div>
+
+        <input type="hidden" id="convertLeadId">
+
+        <div class="divider"></div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Nome da oportunidade
+          </label>
+
+          <input
+            class="form-control"
+            id="convertOpportunityName"
+            placeholder="Ex.: Contrato comercial 2026">
+        </div>
+
+        <div class="form-grid mt-20">
+
+          <div class="form-group">
+            <label class="form-label">
+              Valor estimado
+            </label>
+
+            <input
+              class="form-control"
+              type="number"
+              id="convertOpportunityAmount"
+              min="0"
+              step="0.01"
+              placeholder="10000">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              Data prevista de fecho
+            </label>
+
+            <input
+              class="form-control"
+              type="date"
+              id="convertCloseDate">
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          class="btn btn-secondary"
+          onclick="closeModal('convertModal')">
+          Cancelar
+        </button>
+
+        <button
+          class="btn btn-success"
+          onclick="convertLead()">
+          Confirmar conversão
+        </button>
+
+      </div>
+
+    </div>
+
   </div>
-  <div class="log" id="eventLog"></div>
- </section>
-
- <div class="disclaimer" data-i18n="disclaimer">
-  AVISO: esta é uma simulação visual educativa, sem ligação aos sistemas da INNOSPACE, AEB ou Força Aérea Brasileira. A trajetória, a altitude, a velocidade e os restantes valores são ilustrativos, não são telemetria oficial nem previsão operacional do voo.
- </div>
-
- <footer>
-  <span>SEBIT MISSION CONTROL · EDUCATIONAL SIMULATOR</span>
-  <span>SUPERSONIC RIDER 2 · INNOSPACE</span>
-  <span id="clock">--:--:--</span>
- </footer>
-</main>
-
-<script>
-
-/* ==========================================================
-   SEBIT MISSION CONTROL
-   3D launch scene + smoke + flame + clouds + telemetry
-   Educational simulation. Not official flight telemetry.
-   ========================================================== */
-
-const $ = id => document.getElementById(id);
-
-const TEXT = {
- pt:{
-  online:"SISTEMAS ONLINE",
-  eyebrow:"MISSÃO SUBORBITAL · BRASIL / COREIA DO SUL",
-  title:"SEBIT — Centro de Controlo de Missão",
-  subtitle:"Supersonic Rider 2 · Centro de Lançamento de Alcântara",
-  mission:"IDENTIFICAÇÃO DA MISSÃO",
-  status:"ESTADO",elapsed:"TEMPO DECORRIDO",phase:"FASE DE VOO",
-  vehicle:"VEÍCULO",visual:"VISUALIZAÇÃO DO LANÇAMENTO",
-  visualSub:"Vista da plataforma · Seguimento vertical de voo",
-  modelNote:"MODELO 3D ILUSTRATIVO",
-  start:"INICIAR LANÇAMENTO",pause:"PAUSAR",resume:"CONTINUAR",
-  reset:"REINICIAR",speed:"VELOCIDADE",
-  telemetry:"TELEMETRIA",telemetrySub:"Valores produzidos pela simulação",
-  altitude:"ALTITUDE",velocity:"VELOCIDADE",mach:"NÚMERO DE MACH",
-  accel:"ACELERAÇÃO",temperature:"TEMPERATURA",
-  q:"PRESSÃO DINÂMICA",altNote:"ACIMA DO NÍVEL DO MAR",
-  accelNote:"ESTIMATIVA ILUSTRATIVA",atmosphere:"MODELO ATMOSFÉRICO",
-  qNote:"ESTIMATIVA TEÓRICA",progress:"PROGRESSO DA SIMULAÇÃO",
-  p0:"Preparação",p1:"Ignição e descolagem",
-  p2:"Subida propulsada",p3:"Subida de grande altitude",
-  p4:"Fase suborbital",p5:"Fim da simulação",
-  charts:"GRÁFICOS DE TELEMETRIA",
-  chartsSub:"Evolução calculada durante a simulação",
-  specs:"ESPECIFICAÇÕES DO SEBIT",
-  specsSub:"Dados públicos de referência",
-  length:"COMPRIMENTO",diameter:"DIÂMETRO",stages:"ESTÁGIOS",
-  single:"1 · ÚNICO",engine:"MOTOR",hybrid:"HÍBRIDO",
-  thrust:"CLASSE DE EMPUXO",missionType:"TIPO DE MISSÃO",
-  suborbital:"SUBORBITAL",mapTitle:"LOCALIZAÇÃO DO LANÇAMENTO",
-  mapNote:"Localização geral do Centro de Lançamento de Alcântara. O marcador não representa a posição exata da plataforma.",
-  log:"REGISTO DE EVENTOS",
-  logSub:"Eventos gerados pela simulação",
-  disclaimer:"AVISO: esta é uma simulação visual educativa, sem ligação aos sistemas da INNOSPACE, AEB ou Força Aérea Brasileira. A trajetória, a altitude, a velocidade e os restantes valores são ilustrativos, não são telemetria oficial nem previsão operacional do voo.",
-  ready:"PRONTA",running:"EM SIMULAÇÃO",paused:"EM PAUSA",
-  complete:"SIMULAÇÃO TERMINADA",
-  phase0:"PRÉ-LANÇAMENTO",phase1:"IGNIÇÃO",
-  phase2:"SUBIDA PROPULSADA",phase3:"ALTA ATMOSFERA",
-  phase4:"FASE SUBORBITAL",phase5:"FIM DA SIMULAÇÃO",
-  eventReady:"Sistemas visuais iniciados. À espera do lançamento.",
-  eventStart:"Sequência de lançamento iniciada.",
-  eventIgnition:"Ignição dos motores simulada.",
-  eventLiftoff:"Descolagem vertical simulada.",
-  eventClouds:"O veículo atravessou a camada de nuvens na simulação.",
-  eventHigh:"O veículo atingiu a região de grande altitude simulada.",
-  eventApogee:"Fim da sequência de subida simulada.",
-  eventPause:"Simulação em pausa.",
-  eventResume:"Simulação retomada.",
-  eventReset:"Simulação reiniciada.",
-  directionUp:"SUBIDA",directionDown:"DESCIDA",
-  altitudeChart:"Altitude (km)",speedChart:"Velocidade (m/s)",
-  mapPopup:"Centro de Lançamento de Alcântara",
-  google:"ABRIR GOOGLE MAPS",
-  skyGround:"SUPERFÍCIE · ALCÂNTARA",
-  skyClouds:"CAMADA DE NUVENS",
-  skyUpper:"ALTA ATMOSFERA",
-  skySpace:"GRANDE ALTITUDE"
- },
- en:{
-  online:"SYSTEMS ONLINE",
-  eyebrow:"SUBORBITAL MISSION · BRAZIL / SOUTH KOREA",
-  title:"SEBIT — Mission Control",
-  subtitle:"Supersonic Rider 2 · Alcântara Launch Center",
-  mission:"MISSION IDENTIFICATION",
-  status:"STATUS",elapsed:"ELAPSED TIME",phase:"FLIGHT PHASE",
-  vehicle:"VEHICLE",visual:"LAUNCH VISUALIZATION",
-  visualSub:"Launch pad view · Vertical flight tracking",
-  modelNote:"ILLUSTRATIVE 3D MODEL",
-  start:"START LAUNCH",pause:"PAUSE",resume:"RESUME",
-  reset:"RESET",speed:"SPEED",
-  telemetry:"TELEMETRY",telemetrySub:"Values generated by the simulation",
-  altitude:"ALTITUDE",velocity:"VELOCITY",mach:"MACH NUMBER",
-  accel:"ACCELERATION",temperature:"TEMPERATURE",
-  q:"DYNAMIC PRESSURE",altNote:"ABOVE SEA LEVEL",
-  accelNote:"ILLUSTRATIVE ESTIMATE",atmosphere:"ATMOSPHERIC MODEL",
-  qNote:"THEORETICAL ESTIMATE",progress:"SIMULATION PROGRESS",
-  p0:"Preparation",p1:"Ignition and liftoff",
-  p2:"Powered ascent",p3:"High-altitude ascent",
-  p4:"Suborbital phase",p5:"Simulation complete",
-  charts:"TELEMETRY CHARTS",
-  chartsSub:"Calculated evolution during simulation",
-  specs:"SEBIT SPECIFICATIONS",
-  specsSub:"Public reference data",
-  length:"LENGTH",diameter:"DIAMETER",stages:"STAGES",
-  single:"1 · SINGLE",engine:"ENGINE",hybrid:"HYBRID",
-  thrust:"THRUST CLASS",missionType:"MISSION TYPE",
-  suborbital:"SUBORBITAL",mapTitle:"LAUNCH LOCATION",
-  mapNote:"General location of Alcântara Launch Center. The marker does not indicate the exact launch pad position.",
-  log:"EVENT LOG",logSub:"Events generated by the simulation",
-  disclaimer:"NOTICE: this is an educational visual simulation, not connected to INNOSPACE, the Brazilian Space Agency or the Brazilian Air Force. Trajectory, altitude, speed and other values are illustrative, not official telemetry or an operational flight prediction.",
-  ready:"READY",running:"SIMULATING",paused:"PAUSED",
-  complete:"SIMULATION COMPLETE",
-  phase0:"PRE-LAUNCH",phase1:"IGNITION",
-  phase2:"POWERED ASCENT",phase3:"UPPER ATMOSPHERE",
-  phase4:"SUBORBITAL PHASE",phase5:"SIMULATION END",
-  eventReady:"Visual systems initialized. Waiting for launch.",
-  eventStart:"Launch sequence started.",
-  eventIgnition:"Simulated engine ignition.",
-  eventLiftoff:"Simulated vertical liftoff.",
-  eventClouds:"Vehicle passed through the cloud layer in the simulation.",
-  eventHigh:"Vehicle reached the simulated high-altitude region.",
-  eventApogee:"End of the simulated ascent sequence.",
-  eventPause:"Simulation paused.",
-  eventResume:"Simulation resumed.",
-  eventReset:"Simulation reset.",
-  directionUp:"ASCENT",directionDown:"DESCENT",
-  altitudeChart:"Altitude (km)",speedChart:"Speed (m/s)",
-  mapPopup:"Alcântara Launch Center",
-  google:"OPEN GOOGLE MAPS",
-  skyGround:"GROUND · ALCÂNTARA",
-  skyClouds:"CLOUD LAYER",
-  skyUpper:"UPPER ATMOSPHERE",
-  skySpace:"HIGH ALTITUDE"
- }
-};
-
-let language = "pt";
-let simTime = 0;
-let simSpeed = 1;
-let running = false;
-let paused = false;
-let finished = false;
-let lastFrame = 0;
-let current = {};
-let samples = [];
-let chart;
-let map;
-
-let scene, camera, renderer;
-let rocket, flame, flameCore, flameGlow;
-let launchTower, ground, smokePoints;
-let clouds = [], cloudMaterials = [];
-let stars, atmosphereGlow;
-let smokeData = [];
-let smokeGeometry;
-let sceneReady = false;
-
-const TOTAL_TIME = 145;
-const MAX_ALTITUDE = 105000;
-const phases = [
- "phase0","phase1","phase2","phase3","phase4","phase5"
-];
-
-function t(key) {
- return TEXT[language][key] || key;
-}
-
-/* ==========================================================
-   LANGUAGE
-   ========================================================== */
-
-function setLanguage(next) {
- language = next;
- document.documentElement.lang = next;
-
- $("ptBtn").classList.toggle("active",next === "pt");
- $("enBtn").classList.toggle("active",next === "en");
-
- document.querySelectorAll("[data-i18n]").forEach(el => {
-  const key = el.dataset.i18n;
-  if (TEXT[next][key]) el.textContent = TEXT[next][key];
- });
-
- updateInterface();
- refreshChart();
- if (map) map.invalidateSize();
-}
-
-/* ==========================================================
-   FLIGHT PROFILE
-   Conceptual profile for visual demonstration only.
-   ========================================================== */
-
-function flightModel(time) {
- const p = Math.max(0,Math.min(1,time/TOTAL_TIME));
-
- let altitude = 0;
- let velocity = 0;
- let acceleration = 0;
-
- if (p < .06) {
-  altitude = 0;
-  velocity = 0;
-  acceleration = 0;
- } else if (p < .18) {
-  const u = (p-.06)/.12;
-  altitude = 900*u*u;
-  velocity = 85*u;
-  acceleration = 2.4;
- } else if (p < .72) {
-  const u = (p-.18)/.54;
-  altitude = 900 + (MAX_ALTITUDE-900)*Math.pow(u,1.38);
-  velocity = 85 + 2150*Math.pow(u,.82);
-  acceleration = 2.8 - 1.5*u;
- } else if (p < .90) {
-  const u = (p-.72)/.18;
-  altitude = MAX_ALTITUDE - 1500*u;
-  velocity = 2235 - 500*u;
-  acceleration = .12;
- } else {
-  const u = (p-.90)/.10;
-  altitude = MAX_ALTITUDE-1500 - 2000*u;
-  velocity = 1735-200*u;
-  acceleration = -.1;
- }
-
- const hKm = altitude/1000;
-
- // Aproximação atmosférica simplificada.
- const density = 1.225*Math.exp(-altitude/8500);
- const temperature = hKm < 11
-  ? 27-6.5*hKm
-  : -44.5-Math.max(0,hKm-11)*.4;
-
- const soundSpeed = Math.max(280,340-altitude*.00035);
- const mach = Math.abs(velocity)/soundSpeed;
- const dynamicPressure = .5*density*velocity*velocity/1000;
-
- return {
-  altitude,
-  velocity,
-  acceleration,
-  mach,
-  temperature,
-  dynamicPressure
- };
-}
-
-function getPhase(time) {
- const p = time/TOTAL_TIME;
- if (p < .06) return 0;
- if (p < .18) return 1;
- if (p < .42) return 2;
- if (p < .72) return 3;
- if (p < .90) return 4;
- return 5;
-}
-
-/* ==========================================================
-   TIME AND INTERFACE
-   ========================================================== */
-
-function formatTime(seconds) {
- const minutes = Math.floor(seconds/60);
- const secs = Math.floor(seconds%60);
- return "T+" + String(minutes).padStart(2,"0") +
-  ":" + String(secs).padStart(2,"0");
-}
-
-function updateInterface() {
- const phase = getPhase(simTime);
-
- $("status").textContent = finished
-  ? t("complete")
-  : paused ? t("paused")
-  : running ? t("running")
-  : t("ready");
-
- $("elapsed").textContent = formatTime(simTime);
- $("phase").textContent = t(phases[phase]);
-
- $("altitude").innerHTML =
-  (current.altitude/1000).toFixed(2) +
-  ' <span class="unit">km</span>';
-
- $("velocity").innerHTML =
-  Math.round(Math.abs(current.velocity)).toLocaleString(
-   language === "pt" ? "pt-PT" : "en-US"
-  ) + ' <span class="unit">m/s</span>';
-
- $("mach").textContent = current.mach.toFixed(2);
-
- $("accel").innerHTML =
-  current.acceleration.toFixed(2) +
-  ' <span class="unit">g</span>';
-
- $("temperature").innerHTML =
-  current.temperature.toFixed(1) +
-  ' <span class="unit">°C</span>';
-
- $("q").innerHTML =
-  current.dynamicPressure.toFixed(2) +
-  ' <span class="unit">kPa</span>';
-
- $("velocityDirection").textContent =
-  current.velocity >= 0 ? "↑ "+t("directionUp") : "↓ "+t("directionDown");
-
- const progress = Math.min(100,simTime/TOTAL_TIME*100);
-
- $("progressText").textContent = progress.toFixed(0)+"%";
- $("progressBar").style.width = progress+"%";
- $("sceneAlt").textContent =
-  "ALT "+(current.altitude/1000).toFixed(2)+" KM";
-
- document.querySelectorAll(".phase").forEach((el,index) => {
-  el.classList.toggle("done",index < phase);
-  el.classList.toggle("current",index === phase);
- });
-
- $("startBtn").disabled = running || finished;
- $("pauseBtn").disabled = !running && !paused;
-
- $("pauseBtn").innerHTML = paused
-  ? "▶ "+t("resume")
-  : "Ⅱ "+t("pause");
-}
-
-function updateClock() {
- $("clock").textContent = new Date().toLocaleTimeString(
-  language === "pt" ? "pt-PT" : "en-GB",
-  {hour12:false}
- );
-}
-
-/* ==========================================================
-   EVENT LOG
-   ========================================================== */
-
-function addLog(key) {
- const item = document.createElement("div");
- item.className = "log-item";
-
- const time = document.createElement("span");
- time.className = "log-time";
- time.textContent = formatTime(simTime);
-
- const dot = document.createElement("span");
- dot.className = "log-dot";
-
- const message = document.createElement("span");
- message.className = "log-text";
- message.dataset.eventKey = key;
- message.textContent = t(key);
-
- item.append(time,dot,message);
- $("eventLog").prepend(item);
-
- while ($("eventLog").children.length > 14) {
-  $("eventLog").lastElementChild.remove();
- }
-}
-
-function updateEventLanguage() {
- document.querySelectorAll("[data-event-key]").forEach(el => {
-  el.textContent = t(el.dataset.eventKey);
- });
-}
-
-/* ==========================================================
-   SIMULATION CONTROLS
-   ========================================================== */
-
-function startMission() {
- if (finished || running) return;
-
- if (paused) {
-  paused = false;
-  addLog("eventResume");
- } else {
-  simTime = 0;
-  samples = [];
-  $("eventLog").innerHTML = "";
-  addLog("eventStart");
- }
-
- running = true;
- lastFrame = 0;
- updateInterface();
-}
-
-function togglePause() {
- if (running) {
-  running = false;
-  paused = true;
-  addLog("eventPause");
- } else if (paused) {
-  running = true;
-  paused = false;
-  lastFrame = 0;
-  addLog("eventResume");
- }
- updateInterface();
-}
-
-function resetMission() {
- running = false;
- paused = false;
- finished = false;
- simTime = 0;
- samples = [];
- current = flightModel(0);
-
- $("eventLog").innerHTML = "";
- addLog("eventReset");
-
- smokeData = [];
- updateInterface();
- updateChart();
- updateScenePosition();
-}
-
-/* ==========================================================
-   TEXTURES
-   ========================================================== */
-
-function flagTexture(type) {
- const c = document.createElement("canvas");
- c.width = 300;
- c.height = 180;
- const ctx = c.getContext("2d");
-
- if (type === "br") {
-  ctx.fillStyle = "#159447";
-  ctx.fillRect(0,0,300,180);
-  ctx.fillStyle = "#ffdf32";
-  ctx.beginPath();
-  ctx.moveTo(150,15);
-  ctx.lineTo(285,90);
-  ctx.lineTo(150,165);
-  ctx.lineTo(15,90);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = "#1765a6";
-  ctx.beginPath();
-  ctx.arc(150,90,42,0,Math.PI*2);
-  ctx.fill();
- } else {
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0,0,300,180);
-  ctx.fillStyle = "#c9273d";
-  ctx.beginPath();
-  ctx.ellipse(150,90,36,23,0,Math.PI,0);
-  ctx.fill();
-  ctx.fillStyle = "#1456a0";
-  ctx.beginPath();
-  ctx.ellipse(150,90,36,23,0,0,Math.PI);
-  ctx.fill();
-  ctx.fillStyle = "#111";
-  [[75,45],[225,45],[75,135],[225,135]].forEach(([x,y]) => {
-   ctx.fillRect(x-16,y-14,32,5);
-   ctx.fillRect(x-16,y-2,32,5);
-   ctx.fillRect(x-16,y+10,32,5);
-  });
- }
-
- const texture = new THREE.CanvasTexture(c);
- texture.colorSpace = THREE.SRGBColorSpace;
- return texture;
-}
-
-function textTexture(text) {
- const c = document.createElement("canvas");
- c.width = 512;
- c.height = 128;
- const ctx = c.getContext("2d");
- ctx.clearRect(0,0,512,128);
- ctx.font = "bold 62px Arial";
- ctx.fillStyle = "#e7edf3";
- ctx.textAlign = "center";
- ctx.fillText(text,256,83);
- const tex = new THREE.CanvasTexture(c);
- tex.colorSpace = THREE.SRGBColorSpace;
- return tex;
-}
-
-/* ==========================================================
-   ROCKET MODEL
-   Approximate exterior model, not an official CAD model.
-   Rocket base is at local y=0, nose at y=8.7.
-   ========================================================== */
-
-function buildRocket() {
- const group = new THREE.Group();
-
- const black = new THREE.MeshStandardMaterial({
-  color:0x10171e,metalness:.8,roughness:.29
- });
-
- const dark = new THREE.MeshStandardMaterial({
-  color:0x070b10,metalness:.75,roughness:.32
- });
-
- const steel = new THREE.MeshStandardMaterial({
-  color:0x82919c,metalness:.9,roughness:.22
- });
-
- const whiteMetal = new THREE.MeshStandardMaterial({
-  color:0xc2ccd4,metalness:.85,roughness:.22
- });
-
- // Corpo: comprimento visual aproximado de 6,3 m.
- const body = new THREE.Mesh(
-  new THREE.CylinderGeometry(.35,.35,6.3,48),
-  black
- );
- body.position.y = 3.75;
- group.add(body);
-
- // Nariz cónico.
- const nose = new THREE.Mesh(
-  new THREE.ConeGeometry(.35,1.4,48),
-  whiteMetal
- );
- nose.position.y = 7.6;
- group.add(nose);
-
- // Cone de transição.
- const shoulder = new THREE.Mesh(
-  new THREE.CylinderGeometry(.35,.35,.15,48),
-  steel
- );
- shoulder.position.y = 6.9;
- group.add(shoulder);
-
- // Anéis metálicos.
- for (let i=0;i<6;i++) {
-  const ring = new THREE.Mesh(
-   new THREE.TorusGeometry(.354,.018,8,48),
-   steel
-  );
-  ring.rotation.x = Math.PI/2;
-  ring.position.y = 1.1+i*.95;
-  group.add(ring);
- }
-
- // Faixa de identificação.
- const band = new THREE.Mesh(
-  new THREE.CylinderGeometry(.357,.357,.22,48),
-  steel
- );
- band.position.y = 5.3;
- group.add(band);
-
- // Aletas de base.
- for (let i=0;i<4;i++) {
-  const angle = i*Math.PI/2;
-  const fin = new THREE.Mesh(
-   new THREE.BoxGeometry(.09,1.15,.66),
-   dark
-  );
-  fin.position.set(
-   Math.sin(angle)*.48,
-   .8,
-   Math.cos(angle)*.48
-  );
-  fin.rotation.y = angle;
-  group.add(fin);
- }
-
- // Saia do motor.
- const skirt = new THREE.Mesh(
-  new THREE.CylinderGeometry(.36,.48,.55,48),
-  dark
- );
- skirt.position.y = .3;
- group.add(skirt);
-
- // Bocal.
- const nozzle = new THREE.Mesh(
-  new THREE.CylinderGeometry(.19,.32,.6,40,true),
-  steel
- );
- nozzle.position.y = -.25;
- group.add(nozzle);
-
- // Bandeiras na lateral frontal.
- const br = new THREE.Mesh(
-  new THREE.PlaneGeometry(.46,.28),
-  new THREE.MeshBasicMaterial({
-   map:flagTexture("br"),side:THREE.DoubleSide
-  })
- );
- br.position.set(-.04,4.7,.355);
- group.add(br);
-
- const kr = new THREE.Mesh(
-  new THREE.PlaneGeometry(.46,.28),
-  new THREE.MeshBasicMaterial({
-   map:flagTexture("kr"),side:THREE.DoubleSide
-  })
- );
- kr.position.set(-.04,4.25,.355);
- group.add(kr);
-
- // Inscrição SEBIT.
- const label = new THREE.Mesh(
-  new THREE.PlaneGeometry(.95,.23),
-  new THREE.MeshBasicMaterial({
-   map:textTexture("SEBIT"),
-   transparent:true,
-   side:THREE.DoubleSide
-  })
- );
- label.position.set(0,3.55,.356);
- group.add(label);
-
- // Detalhes longitudinais.
- for (let i=0;i<8;i++) {
-  const angle = i*Math.PI/4;
-  const rail = new THREE.Mesh(
-   new THREE.BoxGeometry(.025,5.7,.025),
-   steel
-  );
-  rail.position.set(
-   Math.sin(angle)*.35,
-   3.7,
-   Math.cos(angle)*.35
-  );
-  group.add(rail);
- }
-
- // Chama principal.
- flame = new THREE.Mesh(
-  new THREE.ConeGeometry(.35,3.5,32),
-  new THREE.MeshBasicMaterial({
-   color:0xff7b1b,
-   transparent:true,
-   opacity:.9
-  })
- );
- flame.rotation.x = Math.PI;
- flame.position.y = -2.0;
- group.add(flame);
-
- // Núcleo branco/amarelo da chama.
- flameCore = new THREE.Mesh(
-  new THREE.ConeGeometry(.17,2.7,24),
-  new THREE.MeshBasicMaterial({
-   color:0xffe6a3,
-   transparent:true,
-   opacity:.95
-  })
- );
- flameCore.rotation.x = Math.PI;
- flameCore.position.y = -1.7;
- group.add(flameCore);
-
- // Halo de luz da chama.
- flameGlow = new THREE.PointLight(0xff792a,0,13,2);
- flameGlow.position.y = -1.2;
- group.add(flameGlow);
-
- flame.visible = false;
- flameCore.visible = false;
-
- group.scale.setScalar(1);
- return group;
-}
-
-/* ==========================================================
-   LAUNCH TOWER AND PAD
-   ========================================================== */
-
-function buildLaunchPad() {
- const group = new THREE.Group();
-
- const concrete = new THREE.MeshStandardMaterial({
-  color:0x5b6268,roughness:.95
- });
-
- const darkMetal = new THREE.MeshStandardMaterial({
-  color:0x202a32,metalness:.7,roughness:.4
- });
-
- const warning = new THREE.MeshStandardMaterial({
-  color:0xd9a43c,metalness:.2,roughness:.7
- });
-
- // Plataforma de betão.
- const pad = new THREE.Mesh(
-  new THREE.BoxGeometry(15,.45,15),
-  concrete
- );
- pad.position.y = -.23;
- group.add(pad);
-
- // Base de lançamento.
- const base = new THREE.Mesh(
-  new THREE.CylinderGeometry(2.4,2.8,.65,48),
-  darkMetal
- );
- base.position.y = .15;
- group.add(base);
-
- // Trilhos de suporte.
- for (let i=0;i<4;i++) {
-  const a = i*Math.PI/2;
-  const rail = new THREE.Mesh(
-   new THREE.BoxGeometry(.15,.55,2.3),
-   warning
-  );
-  rail.position.set(Math.sin(a)*1.3,.5,Math.cos(a)*1.3);
-  rail.rotation.y = a;
-  group.add(rail);
- }
-
- // Torre de serviço ao lado do foguete.
- launchTower = new THREE.Group();
-
- const towerMat = new THREE.MeshStandardMaterial({
-  color:0x596c78,metalness:.7,roughness:.4
- });
-
- const towerX = 3.5;
- const towerZ = -.5;
- const height = 13;
-
- for (const x of [-.35,.35]) {
-  for (const z of [-.35,.35]) {
-   const beam = new THREE.Mesh(
-    new THREE.BoxGeometry(.12,height,.12),
-    towerMat
-   );
-   beam.position.set(towerX+x,height/2,towerZ+z);
-   launchTower.add(beam);
-  }
- }
-
- for (let y=1;y<height;y+=1.4) {
-  const bar1 = new THREE.Mesh(
-   new THREE.BoxGeometry(.8,.09,.09),towerMat
-  );
-  bar1.position.set(towerX,y,towerZ);
-  launchTower.add(bar1);
-
-  const bar2 = new THREE.Mesh(
-   new THREE.BoxGeometry(.09,.09,.8),towerMat
-  );
-  bar2.position.set(towerX,y,towerZ);
-  launchTower.add(bar2);
- }
-
- for (let y=1;y<height-1;y+=1.4) {
-  const brace = new THREE.Mesh(
-   new THREE.BoxGeometry(.09,1.5,.09),warning
-  );
-  brace.position.set(towerX,y+.7,towerZ);
-  brace.rotation.z=.45;
-  launchTower.add(brace);
- }
-
- group.add(launchTower);
-
- // Cabos e equipamento na base.
- for (let i=0;i<3;i++) {
-  const box = new THREE.Mesh(
-   new THREE.BoxGeometry(.8,.7,.8),
-   darkMetal
-  );
-  box.position.set(-3+i*1.1,.35,3);
-  group.add(box);
- }
-
- return group;
-}
-
-/* ==========================================================
-   SKY, GROUND, CLOUDS AND STARS
-   ========================================================== */
-
-function createSky() {
- const geometry = new THREE.SphereGeometry(450,48,32);
-
- const material = new THREE.ShaderMaterial({
-  side:THREE.BackSide,
-  uniforms:{
-   altitude:{value:0},
-   horizon:{value:new THREE.Color(0xc0e0ef)},
-   zenith:{value:new THREE.Color(0x397fb5)},
-   space:{value:new THREE.Color(0x020711)}
-  },
-  vertexShader:`
-   varying vec3 vWorld;
-   void main(){
-    vec4 worldPosition=modelMatrix*vec4(position,1.0);
-    vWorld=normalize(worldPosition.xyz);
-    gl_Position=projectionMatrix*viewMatrix*worldPosition;
-   }
-  `,
-  fragmentShader:`
-   uniform float altitude;
-   uniform vec3 horizon;
-   uniform vec3 zenith;
-   uniform vec3 space;
-   varying vec3 vWorld;
-   void main(){
-    float h=clamp(vWorld.y*.5+.5,0.0,1.0);
-    vec3 sky=mix(horizon,zenith,smoothstep(.15,.9,h));
-    float darken=smoothstep(18000.0,85000.0,altitude);
-    sky=mix(sky,space,darken);
-    gl_FragColor=vec4(sky,1.0);
-   }
-  `
- });
-
- const dome = new THREE.Mesh(geometry,material);
- dome.name="skyDome";
- scene.add(dome);
- return dome;
-}
-
-function createGround() {
- const groundGroup = new THREE.Group();
-
- const groundMat = new THREE.MeshStandardMaterial({
-  color:0x3f5846,roughness:1
- });
-
- const plane = new THREE.Mesh(
-  new THREE.PlaneGeometry(800,800),
-  groundMat
- );
- plane.rotation.x=-Math.PI/2;
- plane.position.y=-.55;
- groundGroup.add(plane);
-
- // Área de vegetação baixa.
- for (let i=0;i<100;i++) {
-  const x=(Math.random()-.5)*180;
-  const z=(Math.random()-.5)*180;
-  if (Math.abs(x)<12 && Math.abs(z)<12) continue;
-
-  const bush = new THREE.Mesh(
-   new THREE.SphereGeometry(.5+Math.random()*1.3,7,5),
-   new THREE.MeshStandardMaterial({
-    color:Math.random()>.5?0x274a37:0x385c40,
-    roughness:1
-   })
-  );
-  bush.scale.y=.35;
-  bush.position.set(x,-.3,z);
-  groundGroup.add(bush);
- }
-
- scene.add(groundGroup);
- ground=groundGroup;
-}
-
-function createCloudLayer(y,spread,amount) {
- const group = new THREE.Group();
-
- for (let i=0;i<amount;i++) {
-  const material = new THREE.MeshStandardMaterial({
-   color:0xf1f6fa,
-   roughness:1,
-   transparent:true,
-   opacity:.83,
-   depthWrite:false
-  });
-
-  const cloud = new THREE.Mesh(
-   new THREE.SphereGeometry(1,12,8),
-   material
-  );
-
-  cloud.scale.set(
-   4+Math.random()*8,
-   .7+Math.random()*1.4,
-   3+Math.random()*7
-  );
-
-  cloud.position.set(
-   (Math.random()-.5)*spread,
-   y+(Math.random()-.5)*3,
-   (Math.random()-.5)*spread
-  );
-
-  group.add(cloud);
- }
-
- scene.add(group);
- clouds.push(group);
-}
-
-/* ==========================================================
-   SMOKE PARTICLE SYSTEM
-   ========================================================== */
-
-const SMOKE_COUNT=1800;
-
-function createSmokeSystem() {
- smokeGeometry = new THREE.BufferGeometry();
-
- const positions = new Float32Array(SMOKE_COUNT*3);
- const colors = new Float32Array(SMOKE_COUNT*3);
- const sizes = new Float32Array(SMOKE_COUNT);
-
- for (let i=0;i<SMOKE_COUNT;i++) {
-  positions[i*3]=0;
-  positions[i*3+1]=-1000;
-  positions[i*3+2]=0;
-
-  colors[i*3]=.55;
-  colors[i*3+1]=.59;
-  colors[i*3+2]=.62;
-
-  sizes[i]=1;
-  smokeData.push({
-   active:false,
-   age:0,
-   life:1,
-   vx:0,vy:0,vz:0,
-   size:1
-  });
- }
-
- smokeGeometry.setAttribute(
-  "position",new THREE.BufferAttribute(positions,3)
- );
- smokeGeometry.setAttribute(
-  "color",new THREE.BufferAttribute(colors,3)
- );
- smokeGeometry.setAttribute(
-  "size",new THREE.BufferAttribute(sizes,1)
- );
-
- const material = new THREE.PointsMaterial({
-  size:1.5,
-  map:createSmokeTexture(),
-  transparent:true,
-  opacity:.65,
-  depthWrite:false,
-  vertexColors:true,
-  sizeAttenuation:true,
-  blending:THREE.NormalBlending
- });
-
- smokePoints = new THREE.Points(smokeGeometry,material);
- scene.add(smokePoints);
-}
-
-function createSmokeTexture() {
- const c=document.createElement("canvas");
- c.width=64;c.height=64;
- const ctx=c.getContext("2d");
- const g=ctx.createRadialGradient(32,32,2,32,32,31);
- g.addColorStop(0,"rgba(255,255,255,.9)");
- g.addColorStop(.45,"rgba(230,235,240,.55)");
- g.addColorStop(1,"rgba(200,210,220,0)");
- ctx.fillStyle=g;
- ctx.fillRect(0,0,64,64);
- return new THREE.CanvasTexture(c);
-}
-
-let smokeCursor=0;
-
-function emitSmoke(x,y,z,amount=10) {
- for (let n=0;n<amount;n++) {
-  const i=smokeCursor++%SMOKE_COUNT;
-  const p=smokeData[i];
-
-  p.active=true;
-  p.age=0;
-  p.life=3+Math.random()*5;
-  p.vx=(Math.random()-.5)*2.1;
-  p.vy=1.5+Math.random()*3.5;
-  p.vz=(Math.random()-.5)*2.1;
-  p.size=1.1+Math.random()*2.2;
-
-  const pos=smokeGeometry.attributes.position;
-  pos.array[i*3]=x+(Math.random()-.5)*.8;
-  pos.array[i*3+1]=y;
-  pos.array[i*3+2]=z+(Math.random()-.5)*.8;
- }
-}
-
-function updateSmoke(dt) {
- if (!smokeGeometry) return;
-
- const positions=smokeGeometry.attributes.position.array;
- const sizes=smokeGeometry.attributes.size.array;
-
- for (let i=0;i<SMOKE_COUNT;i++) {
-  const p=smokeData[i];
-  if (!p.active) continue;
-
-  p.age+=dt;
-  if (p.age>=p.life) {
-   p.active=false;
-   positions[i*3+1]=-1000;
-   continue;
-  }
-
-  p.vx*=1.001;
-  p.vy*=.99;
-  p.vz*=1.001;
-
-  positions[i*3]+=p.vx*dt;
-  positions[i*3+1]+=p.vy*dt;
-  positions[i*3+2]+=p.vz*dt;
-
-  sizes[i]=p.size*(1+p.age*.5);
- }
-
- smokeGeometry.attributes.position.needsUpdate=true;
- smokeGeometry.attributes.size.needsUpdate=true;
-}
-
-/* ==========================================================
-   INITIALIZE 3D WORLD
-   ========================================================== */
-
-function init3D() {
- const host=$("rocket3d");
-
- scene=new THREE.Scene();
- scene.fog=new THREE.Fog(0x9bbdce,100,330);
-
- camera=new THREE.PerspectiveCamera(
-  48,host.clientWidth/host.clientHeight,.1,1000
- );
-
- camera.position.set(19,11,26);
- camera.lookAt(0,4,0);
-
- renderer=new THREE.WebGLRenderer({
-  antialias:true,
-  alpha:false
- });
-
- renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
- renderer.setSize(host.clientWidth,host.clientHeight);
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.2;
-
- host.innerHTML="";
- host.appendChild(renderer.domElement);
-
- scene.add(new THREE.HemisphereLight(0xd6edff,0x40513b,2.0));
-
- const sun=new THREE.DirectionalLight(0xfff0d7,3.3);
- sun.position.set(-30,60,35);
- scene.add(sun);
-
- const fill=new THREE.DirectionalLight(0x74c9ff,1.2);
- fill.position.set(20,20,-30);
- scene.add(fill);
-
- createSky();
- createGround();
-
- const pad=buildLaunchPad();
- scene.add(pad);
-
- rocket=buildRocket();
- rocket.position.set(0,0,0);
- scene.add(rocket);
-
- createCloudLayer(20,150,30);
- createCloudLayer(28,220,36);
- createCloudLayer(37,280,28);
-
- // Estrelas aparecem gradualmente na alta atmosfera.
- const starGeometry=new THREE.BufferGeometry();
- const starPositions=[];
-
- for(let i=0;i<1300;i++){
-  starPositions.push(
-   (Math.random()-.5)*500,
-   Math.random()*300+50,
-   (Math.random()-.5)*500
-  );
- }
-
- starGeometry.setAttribute(
-  "position",
-  new THREE.Float32BufferAttribute(starPositions,3)
- );
-
- stars=new THREE.Points(
-  starGeometry,
-  new THREE.PointsMaterial({
-   color:0xffffff,size:.75,transparent:true,opacity:0
-  })
- );
- scene.add(stars);
-
- createSmokeSystem();
-
- sceneReady=true;
- updateScenePosition();
- resize3D();
-}
-
-function resize3D() {
- if(!renderer||!camera)return;
- const host=$("rocket3d");
- camera.aspect=host.clientWidth/host.clientHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(host.clientWidth,host.clientHeight);
-}
-
-/* ==========================================================
-   CAMERA TRACKING AND ROCKET ANIMATION
-   ========================================================== */
-
-function updateScenePosition() {
- if(!sceneReady)return;
-
- const altitude=current.altitude||0;
- const p=Math.min(1,simTime/TOTAL_TIME);
-
- // Escala de visualização: 100 km correspondem a 100 unidades.
- const visualY=altitude*.001;
-
- rocket.position.set(0,visualY,0);
-
- // Câmara segue o foguete sem perder a referência vertical.
- const targetY=visualY+4.2;
- const cameraY=visualY+10.5;
-
- camera.position.x=19;
- camera.position.y=cameraY;
- camera.position.z=26;
-
- camera.lookAt(0,targetY,0);
-
- // A câmara aproxima ligeiramente a vista durante a subida.
- camera.fov=48-Math.min(5,p*5);
- camera.updateProjectionMatrix();
-
- // O céu escurece com a altitude.
- const sky=scene.getObjectByName("skyDome");
- if(sky) {
-  sky.material.uniforms.altitude.value=altitude;
- }
-
- // Estrelas aparecem em grande altitude.
- if(stars) {
-  stars.material.opacity=THREE.MathUtils.smoothstep(
-   altitude,45000,90000
-  );
- }
-
- // Fumo e chama apenas na fase de propulsão.
- const powered=simTime>5&&simTime<105&&running;
-
- flame.visible=powered;
- flameCore.visible=powered;
- flameGlow.intensity=powered?5+Math.random()*3:0;
-
- if(powered) {
-  const flicker=.8+Math.random()*.35;
-  flame.scale.set(1,flicker,1);
-  flameCore.scale.set(1,flicker*1.15,1);
- }
-
- // Emissão de fumo perto da plataforma no início.
- if(simTime>5&&simTime<20&&running) {
-  emitSmoke(
-   (Math.random()-.5)*1.5,
-   1+Math.random()*1.5,
-   (Math.random()-.5)*1.5,
-   18
-  );
- }
-
- // Este rasto é visual e não representa uma pluma física calculada.
- if(simTime>20&&simTime<70&&running&&Math.random()<.5) {
-  emitSmoke(
-   rocket.position.x,
-   rocket.position.y-2,
-   rocket.position.z,
-   2
-  );
- }
-
- // A torre deixa de ser visível quando a câmara acompanha a subida.
- if(launchTower) {
-  launchTower.visible=altitude<10000;
- }
-}
-
-/* ==========================================================
-   FLIGHT EVENTS
-   ========================================================== */
-
-let eventFlags={};
-
-function checkFlightEvents() {
- if(simTime>5&&!eventFlags.ignition) {
-  eventFlags.ignition=true;
-  addLog("eventIgnition");
- }
-
- if(simTime>9&&!eventFlags.liftoff) {
-  eventFlags.liftoff=true;
-  addLog("eventLiftoff");
- }
-
- if(current.altitude>18000&&!eventFlags.clouds) {
-  eventFlags.clouds=true;
-  addLog("eventClouds");
- }
-
- if(current.altitude>80000&&!eventFlags.high) {
-  eventFlags.high=true;
-  addLog("eventHigh");
- }
-
- if(simTime>=TOTAL_TIME&&!eventFlags.apogee) {
-  eventFlags.apogee=true;
-  addLog("eventApogee");
- }
-}
-
-/* ==========================================================
-   CHARTS
-   ========================================================== */
-
-function initChart() {
- const ctx=$("telemetryChart").getContext("2d");
-
- chart=new Chart(ctx,{
-  type:"line",
-  data:{
-   labels:[],
-   datasets:[
-    {
-     label:t("altitudeChart"),
-     data:[],
-     borderColor:"#4bdcff",
-     backgroundColor:"rgba(75,220,255,.10)",
-     borderWidth:2,
-     fill:true,
-     tension:.28,
-     pointRadius:0,
-     yAxisID:"y"
-    },
-    {
-     label:t("speedChart"),
-     data:[],
-     borderColor:"#ffc16d",
-     backgroundColor:"transparent",
-     borderWidth:2,
-     tension:.28,
-     pointRadius:0,
-     yAxisID:"y1"
+
+
+  <!-- =========================================
+       7. ÁREA DE NOTIFICAÇÕES
+  ========================================= -->
+
+  <div class="toast-container" id="toastContainer">
+  </div>
+
+
+  <!-- =========================================
+       8. IMPORTAÇÃO DE BACKUP
+  ========================================= -->
+
+  <input
+    type="file"
+    id="backupFileInput"
+    accept=".json,application/json"
+    class="hidden"
+    onchange="importBackup(event)">
+
+
+  <!-- =========================================
+       9. DADOS E ESTRUTURA JAVASCRIPT
+       A Parte 3 continua a partir daqui.
+  ========================================= -->
+
+  <script>
+
+    /* =========================================
+       9.1 DADOS DE DEMONSTRAÇÃO
+    ========================================= */
+
+    const initialDatabase = {
+
+      leads: [
+
+        {
+          id: "L001",
+          firstName: "João",
+          lastName: "Silva",
+          company: "Tech Solutions",
+          email: "joao@techsolutions.pt",
+          phone: "+351 912 111 222",
+          source: "Website",
+          status: "Qualified",
+          rating: "Hot",
+          industry: "Technology",
+          createdAt: "2026-01-10",
+          notes: "Interessado numa solução CRM."
+        },
+
+        {
+          id: "L002",
+          firstName: "Maria",
+          lastName: "Costa",
+          company: "Costa Consulting",
+          email: "maria@costaconsulting.pt",
+          phone: "+351 913 222 333",
+          source: "Referral",
+          status: "New",
+          rating: "Warm",
+          industry: "Consulting",
+          createdAt: "2026-01-12",
+          notes: "Contacto recebido por recomendação."
+        },
+
+        {
+          id: "L003",
+          firstName: "Pedro",
+          lastName: "Santos",
+          company: "Digital Growth",
+          email: "pedro@digitalgrowth.pt",
+          phone: "+351 914 333 444",
+          source: "LinkedIn",
+          status: "Working",
+          rating: "Hot",
+          industry: "Marketing",
+          createdAt: "2026-01-15",
+          notes: "Pretende uma demonstração."
+        },
+
+        {
+          id: "L004",
+          firstName: "Ana",
+          lastName: "Ferreira",
+          company: "AF Retail",
+          email: "ana@afretail.pt",
+          phone: "+351 915 444 555",
+          source: "Campaign",
+          status: "Qualified",
+          rating: "Hot",
+          industry: "Retail",
+          createdAt: "2026-01-18",
+          notes: "Tem orçamento aprovado."
+        }
+
+      ],
+
+
+      accounts: [
+
+        {
+          id: "A001",
+          name: "Tech Solutions",
+          industry: "Technology",
+          website: "https://techsolutions.pt",
+          phone: "+351 210 111 222",
+          email: "geral@techsolutions.pt",
+          city: "Lisboa",
+          country: "Portugal",
+          type: "Customer",
+          annualRevenue: 250000,
+          description: "Empresa de tecnologia."
+        },
+
+        {
+          id: "A002",
+          name: "Global Consulting",
+          industry: "Consulting",
+          website: "https://globalconsulting.pt",
+          phone: "+351 210 222 333",
+          email: "info@globalconsulting.pt",
+          city: "Porto",
+          country: "Portugal",
+          type: "Prospect",
+          annualRevenue: 150000,
+          description: "Consultoria empresarial."
+        },
+
+        {
+          id: "A003",
+          name: "Digital Growth",
+          industry: "Marketing",
+          website: "https://digitalgrowth.pt",
+          phone: "+351 210 333 444",
+          email: "contacto@digitalgrowth.pt",
+          city: "Braga",
+          country: "Portugal",
+          type: "Customer",
+          annualRevenue: 180000,
+          description: "Agência de marketing digital."
+        }
+
+      ],
+
+
+      contacts: [
+
+        {
+          id: "C001",
+          firstName: "Carlos",
+          lastName: "Mendes",
+          accountId: "A001",
+          title: "CEO",
+          email: "carlos@techsolutions.pt",
+          phone: "+351 916 111 222",
+          department: "Management",
+          description: "Decisor principal."
+        },
+
+        {
+          id: "C002",
+          firstName: "Sofia",
+          lastName: "Ribeiro",
+          accountId: "A002",
+          title: "Diretora Comercial",
+          email: "sofia@globalconsulting.pt",
+          phone: "+351 917 222 333",
+          department: "Sales",
+          description: "Responsável comercial."
+        },
+
+        {
+          id: "C003",
+          firstName: "Miguel",
+          lastName: "Oliveira",
+          accountId: "A003",
+          title: "Marketing Manager",
+          email: "miguel@digitalgrowth.pt",
+          phone: "+351 918 333 444",
+          department: "Marketing",
+          description: "Gestor de marketing."
+        }
+
+      ],
+
+
+      opportunities: [
+
+        {
+          id: "O001",
+          name: "CRM Enterprise",
+          accountId: "A001",
+          contactId: "C001",
+          amount: 45000,
+          stage: "Proposal",
+          probability: 60,
+          closeDate: "2026-12-20",
+          type: "New Business",
+          description: "Implementação de CRM."
+        },
+
+        {
+          id: "O002",
+          name: "Marketing Automation",
+          accountId: "A003",
+          contactId: "C003",
+          amount: 25000,
+          stage: "Negotiation",
+          probability: 80,
+          closeDate: "2026-12-15",
+          type: "New Business",
+          description: "Automação de marketing."
+        },
+
+        {
+          id: "O003",
+          name: "Consultoria Digital",
+          accountId: "A002",
+          contactId: "C002",
+          amount: 15000,
+          stage: "Qualification",
+          probability: 20,
+          closeDate: "2027-01-15",
+          type: "Existing Business",
+          description: "Serviços de consultoria."
+        },
+
+        {
+          id: "O004",
+          name: "Licenciamento Software",
+          accountId: "A001",
+          contactId: "C001",
+          amount: 12000,
+          stage: "Closed Won",
+          probability: 100,
+          closeDate: "2026-11-15",
+          type: "Existing Business",
+          description: "Venda de licenças."
+        }
+
+      ],
+
+
+      tasks: [
+
+        {
+          id: "T001",
+          subject: "Ligar para João Silva",
+          type: "Call",
+          status: "Open",
+          priority: "High",
+          dueDate: "2026-12-05",
+          relatedTo: "L001",
+          description: "Apresentar a solução CRM."
+        },
+
+        {
+          id: "T002",
+          subject: "Enviar proposta comercial",
+          type: "Email",
+          status: "In Progress",
+          priority: "High",
+          dueDate: "2026-12-06",
+          relatedTo: "O001",
+          description: "Preparar proposta para o cliente."
+        },
+
+        {
+          id: "T003",
+          subject: "Reunião de demonstração",
+          type: "Meeting",
+          status: "Completed",
+          priority: "Medium",
+          dueDate: "2026-11-25",
+          relatedTo: "A003",
+          description: "Demonstração do produto."
+        }
+
+      ],
+
+
+      history: [
+
+        {
+          id: "H001",
+          action: "CREATE",
+          module: "leads",
+          recordId: "L001",
+          description: "Lead João Silva criado.",
+          date: "2026-01-10T09:00:00"
+        },
+
+        {
+          id: "H002",
+          action: "CREATE",
+          module: "accounts",
+          recordId: "A001",
+          description: "Account Tech Solutions criada.",
+          date: "2026-01-10T10:00:00"
+        },
+
+        {
+          id: "H003",
+          action: "UPDATE",
+          module: "opportunities",
+          recordId: "O001",
+          description: "Oportunidade CRM Enterprise atualizada.",
+          date: "2026-01-12T14:30:00"
+        }
+
+      ]
+
+    };
+
+
+    /* =========================================
+       9.2 CONFIGURAÇÃO DOS MÓDULOS
+    ========================================= */
+
+    const moduleConfig = {
+
+      leads: {
+        title: "Leads",
+        singular: "Lead",
+        description: "Gestão de potenciais clientes.",
+        icon: "◎"
+      },
+
+      accounts: {
+        title: "Accounts",
+        singular: "Account",
+        description: "Gestão de empresas e organizações.",
+        icon: "▣"
+      },
+
+      contacts: {
+        title: "Contacts",
+        singular: "Contact",
+        description: "Gestão de contactos comerciais.",
+        icon: "♙"
+      },
+
+      opportunities: {
+        title: "Opportunities",
+        singular: "Opportunity",
+        description: "Gestão de oportunidades comerciais.",
+        icon: "◈"
+      },
+
+      tasks: {
+        title: "Tasks & Activities",
+        singular: "Task",
+        description: "Gestão de tarefas e atividades.",
+        icon: "☑"
+      }
+
+    };
+
+
+    /* =========================================
+       9.3 FIM DA PARTE 2
+       A Parte 3 começa antes de fechar este script.
+    ========================================= */
+
+   
+    /* =========================================
+       1. ESTADO E ARMAZENAMENTO
+    ========================================= */
+
+    const STORAGE_KEY = "crm_pro_database_v1";
+
+    let database = {};
+    let currentPage = "dashboard";
+    let currentFilter = "";
+    let currentSearch = "";
+
+
+    /* =========================================
+       2. FUNÇÕES UTILITÁRIAS
+    ========================================= */
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        const entities = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        };
+
+        return entities[char];
+      });
     }
-   ]
-  },
-  options:{
-   responsive:true,
-   maintainAspectRatio:false,
-   animation:false,
-   interaction:{mode:"index",intersect:false},
-   plugins:{
-    legend:{
-     labels:{color:"#c1d1df",font:{size:10},boxWidth:10}
-    },
-    tooltip:{
-     backgroundColor:"#101e2d",
-     borderColor:"#29445c",
-     borderWidth:1
+
+
+    function generateId(prefix) {
+      const random = Math.random().toString(36).substring(2, 7).toUpperCase();
+      return prefix + Date.now().toString(36).toUpperCase() + random;
     }
-   },
-   scales:{
-    x:{
-     ticks:{color:"#8296aa",maxTicksLimit:8},
-     grid:{color:"rgba(120,150,180,.12)"}
-    },
-    y:{
-     min:0,max:110,
-     title:{display:true,text:"Altitude (km)",color:"#4bdcff"},
-     ticks:{color:"#4bdcff"},
-     grid:{color:"rgba(120,150,180,.12)"}
-    },
-    y1:{
-     min:0,max:2500,
-     position:"right",
-     title:{display:true,text:"Speed (m/s)",color:"#ffc16d"},
-     ticks:{color:"#ffc16d"},
-     grid:{drawOnChartArea:false}
+
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat("pt-PT", {
+        style: "currency",
+        currency: "EUR"
+      }).format(Number(value) || 0);
     }
-   }
-  }
- });
-}
 
-function updateChart() {
- if(!chart)return;
 
- chart.data.labels=samples.map(s=>Math.round(s.time)+"s");
- chart.data.datasets[0].data=samples.map(s=>s.altitude/1000);
- chart.data.datasets[1].data=samples.map(s=>Math.abs(s.velocity));
- chart.update("none");
-}
+    function formatDate(value) {
+      if (!value) return "—";
 
-function refreshChart() {
- if(!chart)return;
- chart.data.datasets[0].label=t("altitudeChart");
- chart.data.datasets[1].label=t("speedChart");
- chart.update("none");
-}
+      const date = new Date(value + "T00:00:00");
 
-/* ==========================================================
-   MAP
-   ========================================================== */
+      if (Number.isNaN(date.getTime())) {
+        return escapeHTML(value);
+      }
 
-function initMap() {
- const lat=-2.3717;
- const lon=-44.3908;
+      return date.toLocaleDateString("pt-PT");
+    }
 
- map=L.map("map").setView([lat,lon],11);
 
- L.tileLayer(
-  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-  {
-   maxZoom:19,
-   attribution:'&copy; OpenStreetMap contributors'
-  }
- ).addTo(map);
+    function formatDateTime(value) {
+      if (!value) return "—";
 
- const icon=L.divIcon({
-  className:"",
-  html:'<div style="width:34px;height:34px;border-radius:50%;background:#081522;border:2px solid #4bdcff;display:grid;place-items:center;font-size:17px;box-shadow:0 0 14px #4bdcff99">🚀</div>',
-  iconSize:[34,34],
-  iconAnchor:[17,17]
- });
+      const date = new Date(value);
 
- L.marker([lat,lon],{icon})
-  .addTo(map)
-  .bindPopup(t("mapPopup"))
-  .openPopup();
+      if (Number.isNaN(date.getTime())) {
+        return escapeHTML(value);
+      }
 
- L.circle([lat,lon],{
-  radius:3500,
-  color:"#4bdcff",
-  weight:1,
-  fillColor:"#4bdcff",
-  fillOpacity:.06
- }).addTo(map);
+      return date.toLocaleString("pt-PT");
+    }
 
- const control=L.control({position:"topright"});
- control.onAdd=function(){
-  const div=L.DomUtil.create("div");
-  div.innerHTML=
-   '<a href="https://www.google.com/maps/search/?api=1&query=-2.3717%2C-44.3908" target="_blank" rel="noopener" style="display:block;padding:8px 10px;background:white;color:#142536;font:bold 10px Arial;text-decoration:none;border-radius:4px">'+
-   t("google")+'</a>';
-  L.DomEvent.disableClickPropagation(div);
-  return div;
- };
- control.addTo(map);
-}
 
-/* ==========================================================
-   MAIN ANIMATION LOOP
-   ========================================================== */
+    function today() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
 
-function updateSimulation(delta) {
- if(!running)return;
+      return `${year}-${month}-${day}`;
+    }
 
- simTime+=delta*simSpeed;
 
- if(simTime>=TOTAL_TIME) {
-  simTime=TOTAL_TIME;
-  finished=true;
-  running=false;
- }
+    function getFullName(record) {
+      return [
+        record.firstName || "",
+        record.lastName || ""
+      ].filter(Boolean).join(" ");
+    }
 
- current=flightModel(simTime);
 
- checkFlightEvents();
+    function getAccountName(accountId) {
+      const account = database.accounts.find(item => item.id === accountId);
 
- if(
-  samples.length===0 ||
-  simTime-samples[samples.length-1].time>=.8
- ) {
-  samples.push({time:simTime,...current});
-  if(samples.length>250)samples.shift();
-  updateChart();
- }
+      return account ? account.name : "Sem empresa associada";
+    }
 
- updateInterface();
-}
 
-function animate(timestamp) {
- requestAnimationFrame(animate);
+    function getContactName(contactId) {
+      const contact = database.contacts.find(item => item.id === contactId);
 
- if(!lastFrame)lastFrame=timestamp;
+      return contact ? getFullName(contact) : "Sem contacto associado";
+    }
 
- const delta=Math.min((timestamp-lastFrame)/1000,.05);
- lastFrame=timestamp;
 
- updateSimulation(delta);
+    function getRelatedName(id) {
+      if (!id) return "Não associado";
 
- if(sceneReady) {
-  updateScenePosition();
-  updateSmoke(delta);
+      const collections = [
+        "leads",
+        "accounts",
+        "contacts",
+        "opportunities",
+        "tasks"
+      ];
 
-  // Movimento suave das nuvens.
-  clouds.forEach((cloud,index)=>{
-   cloud.position.x+=Math.sin(timestamp*.00003+index)*.002;
-  });
+      for (const module of collections) {
+        const record = database[module].find(item => item.id === id);
 
-  renderer.render(scene,camera);
- }
-}
+        if (record) {
+          if (module === "leads" || module === "contacts") {
+            return getFullName(record);
+          }
 
-/* ==========================================================
-   BOOT
-   ========================================================== */
+          return record.name || record.subject || record.id;
+        }
+      }
 
-function boot() {
- current=flightModel(0);
- eventFlags={};
+      return "Registo não encontrado";
+    }
 
- init3D();
- initChart();
- initMap();
 
- addLog("eventReady");
- updateInterface();
- updateClock();
+    function getModuleLabel(module) {
+      return moduleConfig[module]?.title || module;
+    }
 
- setInterval(updateClock,1000);
 
- window.addEventListener("resize",()=>{
-  resize3D();
-  if(map)map.invalidateSize();
- });
+    function getRecord(module, id) {
+      if (!database[module]) return null;
 
- requestAnimationFrame(animate);
-}
+      return database[module].find(item => item.id === id) || null;
+    }
 
-boot();
 
-</script>
+    function getStageProbability(stage) {
+      const probabilities = {
+        "Qualification": 20,
+        "Needs Analysis": 30,
+        "Proposal": 60,
+        "Negotiation": 80,
+        "Closed Won": 100,
+        "Closed Lost": 0
+      };
+
+      return probabilities[stage] ?? 10;
+    }
+
+
+    function emptyDatabase() {
+      return {
+        leads: [],
+        accounts: [],
+        contacts: [],
+        opportunities: [],
+        tasks: [],
+        history: []
+      };
+    }
+
+
+    /* =========================================
+       3. LOCALSTORAGE
+    ========================================= */
+
+    function saveDatabase() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
+      } catch (error) {
+        console.error("Erro ao guardar dados:", error);
+        showToast("Não foi possível guardar os dados.", "error");
+      }
+    }
+
+
+    function loadDatabase() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+
+        if (stored) {
+          const parsed = JSON.parse(stored);
+
+          const requiredCollections = [
+            "leads",
+            "accounts",
+            "contacts",
+            "opportunities",
+            "tasks",
+            "history"
+          ];
+
+          for (const collection of requiredCollections) {
+            if (!Array.isArray(parsed[collection])) {
+              throw new Error("Estrutura de dados inválida.");
+            }
+          }
+
+          database = parsed;
+
+        } else {
+          database = JSON.parse(JSON.stringify(initialDatabase));
+          saveDatabase();
+        }
+
+      } catch (error) {
+        console.error("Erro ao carregar base de dados:", error);
+
+        database = JSON.parse(JSON.stringify(initialDatabase));
+
+        saveDatabase();
+      }
+    }
+
+
+    /* =========================================
+       4. HISTÓRICO DE ATIVIDADES
+    ========================================= */
+
+    function logActivity(action, module, recordId, description) {
+      const entry = {
+        id: generateId("H"),
+        action,
+        module,
+        recordId,
+        description,
+        date: new Date().toISOString()
+      };
+
+      database.history.unshift(entry);
+
+      if (database.history.length > 500) {
+        database.history = database.history.slice(0, 500);
+      }
+    }
+
+
+    /* =========================================
+       5. NOTIFICAÇÕES
+    ========================================= */
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+
+      if (!container) return;
+
+      const toast = document.createElement("div");
+
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3500);
+    }
+
+
+    /* =========================================
+       6. NAVEGAÇÃO
+    ========================================= */
+
+    function navigate(page) {
+      currentPage = page;
+      currentFilter = "";
+      currentSearch = "";
+
+      document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.toggle(
+          "active",
+          item.dataset.page === page
+        );
+      });
+
+      const breadcrumb = document.getElementById("breadcrumb");
+
+      if (breadcrumb) {
+        breadcrumb.innerHTML =
+          `CRM Pro / <strong>${escapeHTML(getModuleLabel(page))}</strong>`;
+      }
+
+      const searchInput = document.getElementById("globalSearch");
+
+      if (searchInput) {
+        searchInput.value = "";
+      }
+
+      const sidebar = document.getElementById("sidebar");
+
+      if (sidebar) {
+        sidebar.classList.remove("open");
+      }
+
+      renderPage();
+    }
+
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+
+    function renderPage() {
+      switch (currentPage) {
+        case "dashboard":
+          renderDashboard();
+          break;
+
+        case "leads":
+        case "accounts":
+        case "contacts":
+        case "tasks":
+          renderModuleTable(currentPage);
+          break;
+
+        case "opportunities":
+          renderPipeline();
+          break;
+
+        case "history":
+          renderHistory();
+          break;
+
+        case "settings":
+          renderSettings();
+          break;
+
+        default:
+          renderDashboard();
+      }
+    }
+
+
+    /* =========================================
+       7. CONFIGURAÇÃO DOS CAMPOS
+    ========================================= */
+
+    const fieldConfig = {
+
+      leads: [
+        {
+          name: "firstName",
+          label: "Primeiro nome",
+          type: "text",
+          required: true
+        },
+        {
+          name: "lastName",
+          label: "Apelido",
+          type: "text",
+          required: true
+        },
+        {
+          name: "company",
+          label: "Empresa",
+          type: "text",
+          required: true
+        },
+        {
+          name: "email",
+          label: "Email",
+          type: "email"
+        },
+        {
+          name: "phone",
+          label: "Telefone",
+          type: "text"
+        },
+        {
+          name: "source",
+          label: "Origem",
+          type: "select",
+          options: [
+            "Website",
+            "Referral",
+            "LinkedIn",
+            "Campaign",
+            "Cold Call",
+            "Other"
+          ]
+        },
+        {
+          name: "status",
+          label: "Status",
+          type: "select",
+          options: [
+            "New",
+            "Working",
+            "Qualified",
+            "Unqualified",
+            "Converted"
+          ]
+        },
+        {
+          name: "rating",
+          label: "Classificação",
+          type: "select",
+          options: ["Hot", "Warm", "Cold"]
+        },
+        {
+          name: "industry",
+          label: "Setor",
+          type: "text"
+        },
+        {
+          name: "notes",
+          label: "Notas",
+          type: "textarea",
+          full: true
+        }
+      ],
+
+
+      accounts: [
+        {
+          name: "name",
+          label: "Nome da empresa",
+          type: "text",
+          required: true
+        },
+        {
+          name: "industry",
+          label: "Setor",
+          type: "text"
+        },
+        {
+          name: "website",
+          label: "Website",
+          type: "url"
+        },
+        {
+          name: "phone",
+          label: "Telefone",
+          type: "text"
+        },
+        {
+          name: "email",
+          label: "Email",
+          type: "email"
+        },
+        {
+          name: "city",
+          label: "Cidade",
+          type: "text"
+        },
+        {
+          name: "country",
+          label: "País",
+          type: "text"
+        },
+        {
+          name: "type",
+          label: "Tipo de empresa",
+          type: "select",
+          options: ["Customer", "Prospect", "Partner", "Other"]
+        },
+        {
+          name: "annualRevenue",
+          label: "Receita anual (€)",
+          type: "number"
+        },
+        {
+          name: "description",
+          label: "Descrição",
+          type: "textarea",
+          full: true
+        }
+      ],
+
+
+      contacts: [
+        {
+          name: "firstName",
+          label: "Primeiro nome",
+          type: "text",
+          required: true
+        },
+        {
+          name: "lastName",
+          label: "Apelido",
+          type: "text",
+          required: true
+        },
+        {
+          name: "accountId",
+          label: "Empresa",
+          type: "account"
+        },
+        {
+          name: "title",
+          label: "Cargo",
+          type: "text"
+        },
+        {
+          name: "email",
+          label: "Email",
+          type: "email"
+        },
+        {
+          name: "phone",
+          label: "Telefone",
+          type: "text"
+        },
+        {
+          name: "department",
+          label: "Departamento",
+          type: "text"
+        },
+        {
+          name: "description",
+          label: "Descrição",
+          type: "textarea",
+          full: true
+        }
+      ],
+
+
+      opportunities: [
+        {
+          name: "name",
+          label: "Nome da oportunidade",
+          type: "text",
+          required: true
+        },
+        {
+          name: "accountId",
+          label: "Empresa",
+          type: "account",
+          required: true
+        },
+        {
+          name: "contactId",
+          label: "Contacto",
+          type: "contact"
+        },
+        {
+          name: "amount",
+          label: "Valor (€)",
+          type: "number",
+          required: true
+        },
+        {
+          name: "stage",
+          label: "Etapa",
+          type: "select",
+          options: [
+            "Qualification",
+            "Needs Analysis",
+            "Proposal",
+            "Negotiation",
+            "Closed Won",
+            "Closed Lost"
+          ]
+        },
+        {
+          name: "probability",
+          label: "Probabilidade (%)",
+          type: "number"
+        },
+        {
+          name: "closeDate",
+          label: "Data prevista de fecho",
+          type: "date"
+        },
+        {
+          name: "type",
+          label: "Tipo",
+          type: "select",
+          options: ["New Business", "Existing Business"]
+        },
+        {
+          name: "description",
+          label: "Descrição",
+          type: "textarea",
+          full: true
+        }
+      ],
+
+
+      tasks: [
+        {
+          name: "subject",
+          label: "Assunto",
+          type: "text",
+          required: true
+        },
+        {
+          name: "type",
+          label: "Tipo",
+          type: "select",
+          options: ["Call", "Email", "Meeting", "Other"]
+        },
+        {
+          name: "status",
+          label: "Estado",
+          type: "select",
+          options: ["Open", "In Progress", "Completed", "Cancelled"]
+        },
+        {
+          name: "priority",
+          label: "Prioridade",
+          type: "select",
+          options: ["Low", "Medium", "High"]
+        },
+        {
+          name: "dueDate",
+          label: "Data limite",
+          type: "date"
+        },
+        {
+          name: "relatedTo",
+          label: "Associar a registo",
+          type: "related"
+        },
+        {
+          name: "description",
+          label: "Descrição",
+          type: "textarea",
+          full: true
+        }
+      ]
+
+    };
+
+
+    /* =========================================
+       8. CRIAÇÃO DE CAMPOS DINÂMICOS
+    ========================================= */
+
+    function createFormField(field, value = "") {
+      const wrapper = document.createElement("div");
+
+      wrapper.className = "form-group" + (field.full ? " full" : "");
+
+      const label = document.createElement("label");
+
+      label.className = "form-label";
+      label.textContent = field.label;
+
+      wrapper.appendChild(label);
+
+      let input;
+
+      if (field.type === "textarea") {
+        input = document.createElement("textarea");
+        input.className = "form-control";
+        input.value = value ?? "";
+
+      } else {
+        input = document.createElement("input");
+
+        if (field.type === "select" ||
+            field.type === "account" ||
+            field.type === "contact" ||
+            field.type === "related") {
+
+          input = document.createElement("select");
+          input.className = "form-control";
+
+          const placeholder = document.createElement("option");
+
+          placeholder.value = "";
+          placeholder.textContent = "Selecionar...";
+
+          input.appendChild(placeholder);
+
+          let options = [];
+
+          if (field.type === "select") {
+            options = field.options.map(option => ({
+              value: option,
+              label: option
+            }));
+          }
+
+          if (field.type === "account") {
+            options = database.accounts.map(account => ({
+              value: account.id,
+              label: account.name
+            }));
+          }
+
+          if (field.type === "contact") {
+            options = database.contacts.map(contact => ({
+              value: contact.id,
+              label: getFullName(contact)
+            }));
+          }
+
+          if (field.type === "related") {
+            const collections = [
+              "leads",
+              "accounts",
+              "contacts",
+              "opportunities"
+            ];
+
+            options = collections.flatMap(module => {
+              return database[module].map(record => ({
+                value: record.id,
+                label: `${getModuleLabel(module)}: ${record.name || record.subject || getFullName(record)}`
+              }));
+            });
+          }
+
+          options.forEach(option => {
+            const element = document.createElement("option");
+
+            element.value = option.value;
+            element.textContent = option.label;
+
+            input.appendChild(element);
+          });
+
+        } else {
+          input.type = field.type;
+          input.className = "form-control";
+        }
+      }
+
+      input.name = field.name;
+      input.id = "field_" + field.name;
+      input.value = value ?? "";
+
+      if (field.required) {
+        input.required = true;
+      }
+
+      if (field.type === "number") {
+        input.min = "0";
+        input.step = "any";
+      }
+
+      if (field.name === "probability") {
+        input.min = "0";
+        input.max = "100";
+      }
+
+      wrapper.appendChild(input);
+
+      return wrapper;
+    }
+
+
+    /* =========================================
+       9. ABRIR MODAL E CRIAR REGISTOS
+    ========================================= */
+
+    function openCreateForm(module) {
+      openRecordForm(module, null);
+    }
+
+
+    function editRecord(module, id) {
+      const record = getRecord(module, id);
+
+      if (!record) {
+        showToast("Registo não encontrado.", "error");
+        return;
+      }
+
+      openRecordForm(module, record);
+    }
+
+
+    function openRecordForm(module, record) {
+      if (!fieldConfig[module]) return;
+
+      const config = moduleConfig[module];
+
+      document.getElementById("formModalTitle").textContent =
+        record ? `Editar ${config.singular}` : `Novo ${config.singular}`;
+
+      document.getElementById("recordModule").value = module;
+      document.getElementById("recordId").value = record?.id || "";
+
+      const fieldsContainer = document.getElementById("formFields");
+
+      fieldsContainer.innerHTML = "";
+
+      fieldConfig[module].forEach(field => {
+        const value = record ? record[field.name] : "";
+
+        fieldsContainer.appendChild(
+          createFormField(field, value)
+        );
+      });
+
+      document.getElementById("formModal").classList.add("show");
+    }
+
+
+    /* =========================================
+       10. GUARDAR REGISTOS
+    ========================================= */
+
+    function saveRecord(event) {
+      event.preventDefault();
+
+      const form = document.getElementById("recordForm");
+
+      if (!form.reportValidity()) return;
+
+      const module = document.getElementById("recordModule").value;
+      const id = document.getElementById("recordId").value;
+
+      if (!fieldConfig[module]) return;
+
+      const formData = new FormData(form);
+      const recordData = {};
+
+      fieldConfig[module].forEach(field => {
+        let value = formData.get(field.name) ?? "";
+
+        if (field.type === "number") {
+          value = value === "" ? 0 : Number(value);
+        }
+
+        recordData[field.name] = value;
+      });
+
+      if (module === "opportunities") {
+        const probability = Number(recordData.probability);
+
+        recordData.probability = Math.min(
+          100,
+          Math.max(0, Number.isFinite(probability) ? probability : 0)
+        );
+      }
+
+      if (module === "leads" && !id) {
+        recordData.status = recordData.status || "New";
+        recordData.createdAt = today();
+      }
+
+      const collection = database[module];
+
+      if (id) {
+        const index = collection.findIndex(item => item.id === id);
+
+        if (index === -1) {
+          showToast("Não foi possível encontrar o registo.", "error");
+          return;
+        }
+
+        collection[index] = {
+          ...collection[index],
+          ...recordData
+        };
+
+        logActivity(
+          "UPDATE",
+          module,
+          id,
+          `${moduleConfig[module].singular} atualizado.`
+        );
+
+        showToast("Registo atualizado com sucesso.");
+
+      } else {
+        const prefix = moduleConfig[module].singular.substring(0, 1).toUpperCase();
+
+        const newRecord = {
+          id: generateId(prefix),
+          ...recordData
+        };
+
+        collection.unshift(newRecord);
+
+        logActivity(
+          "CREATE",
+          module,
+          newRecord.id,
+          `${moduleConfig[module].singular} criado.`
+        );
+
+        showToast("Registo criado com sucesso.");
+      }
+
+      saveDatabase();
+      closeModal("formModal");
+      renderPage();
+    }
+
+
+    /* =========================================
+       11. FECHAR MODAIS
+    ========================================= */
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("show");
+    }
+
+
+    document.querySelectorAll(".modal-overlay").forEach(modal => {
+      modal.addEventListener("click", event => {
+        if (event.target === modal) {
+          modal.classList.remove("show");
+        }
+      });
+    });
+
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        document.querySelectorAll(".modal-overlay").forEach(modal => {
+          modal.classList.remove("show");
+        });
+      }
+    });
+
+
+    /* =========================================
+       12. ESTILIZAÇÃO DE STATUS
+    ========================================= */
+
+    function statusBadge(status) {
+      const styles = {
+        "New": "badge-blue",
+        "Working": "badge-orange",
+        "Qualified": "badge-green",
+        "Unqualified": "badge-red",
+        "Converted": "badge-purple",
+
+        "Customer": "badge-green",
+        "Prospect": "badge-blue",
+        "Partner": "badge-purple",
+
+        "Open": "badge-blue",
+        "In Progress": "badge-orange",
+        "Completed": "badge-green",
+        "Cancelled": "badge-red",
+
+        "Low": "badge-gray",
+        "Medium": "badge-orange",
+        "High": "badge-red",
+
+        "Qualification": "badge-blue",
+        "Needs Analysis": "badge-blue",
+        "Proposal": "badge-purple",
+        "Negotiation": "badge-orange",
+        "Closed Won": "badge-green",
+        "Closed Lost": "badge-red",
+
+        "Hot": "badge-red",
+        "Warm": "badge-orange",
+        "Cold": "badge-blue"
+      };
+
+      const style = styles[status] || "badge-gray";
+
+      return `<span class="badge ${style}">${escapeHTML(status || "—")}</span>`;
+    }
+
+
+    /* =========================================
+       13. TABELA HTML REUTILIZÁVEL
+    ========================================= */
+
+    function simpleTable(headers, rows) {
+      if (!rows.length) {
+        return `
+          <div class="empty-state">
+            <div class="empty-state-icon">▤</div>
+            <strong>Não existem registos</strong>
+            <p>Adicione um registo para começar.</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                ${headers.map(header => `<th>${escapeHTML(header)}</th>`).join("")}
+              </tr>
+            </thead>
+
+            <tbody>
+              ${rows.map(row => `
+                <tr>
+                  ${row.map(cell => `<td>${cell ?? ""}</td>`).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+
+    /* =========================================
+       14. TABELAS DOS MÓDULOS
+    ========================================= */
+
+    function renderModuleTable(module) {
+      const config = moduleConfig[module];
+      const records = database[module];
+
+      const filtered = records.filter(record => {
+        const searchText = currentSearch.toLowerCase();
+
+        const matchesSearch = !searchText ||
+          JSON.stringify(record).toLowerCase().includes(searchText);
+
+        const matchesFilter = !currentFilter ||
+          record.status === currentFilter ||
+          record.type === currentFilter ||
+          record.priority === currentFilter;
+
+        return matchesSearch && matchesFilter;
+      });
+
+      let headers = [];
+      let rows = [];
+
+      if (module === "leads") {
+        headers = [
+          "Nome",
+          "Empresa",
+          "Email",
+          "Telefone",
+          "Origem",
+          "Status",
+          "Classificação",
+          "Ações"
+        ];
+
+        rows = filtered.map(record => [
+          `<div class="table-primary-text">${escapeHTML(getFullName(record))}</div>
+           <div class="table-secondary-text">${escapeHTML(record.id)}</div>`,
+
+          escapeHTML(record.company),
+
+          escapeHTML(record.email),
+
+          escapeHTML(record.phone),
+
+          escapeHTML(record.source),
+
+          statusBadge(record.status),
+
+          statusBadge(record.rating),
+
+          `
+            <div class="table-actions">
+              <button class="action-btn" onclick="viewRecord('leads','${record.id}')">Ver</button>
+              <button class="action-btn" onclick="editRecord('leads','${record.id}')">Editar</button>
+              ${record.status === "Qualified"
+                ? `<button class="action-btn" onclick="openConvertLead('${record.id}')">Converter</button>`
+                : ""}
+              <button class="action-btn" onclick="deleteRecord('leads','${record.id}')">Excluir</button>
+            </div>
+          `
+        ]);
+      }
+
+
+      if (module === "accounts") {
+        headers = [
+          "Empresa",
+          "Setor",
+          "Email",
+          "Telefone",
+          "Cidade",
+          "Tipo",
+          "Receita anual",
+          "Ações"
+        ];
+
+        rows = filtered.map(record => [
+          `<div class="table-primary-text">${escapeHTML(record.name)}</div>
+           <div class="table-secondary-text">${escapeHTML(record.id)}</div>`,
+
+          escapeHTML(record.industry),
+
+          escapeHTML(record.email),
+
+          escapeHTML(record.phone),
+
+          escapeHTML(record.city),
+
+          statusBadge(record.type),
+
+          formatCurrency(record.annualRevenue),
+
+          `
+            <div class="table-actions">
+              <button class="action-btn" onclick="viewRecord('accounts','${record.id}')">Ver</button>
+              <button class="action-btn" onclick="editRecord('accounts','${record.id}')">Editar</button>
+              <button class="action-btn" onclick="deleteRecord('accounts','${record.id}')">Excluir</button>
+            </div>
+          `
+        ]);
+      }
+
+
+      if (module === "contacts") {
+        headers = [
+          "Nome",
+          "Empresa",
+          "Cargo",
+          "Email",
+          "Telefone",
+          "Departamento",
+          "Ações"
+        ];
+
+        rows = filtered.map(record => [
+          `<div class="table-primary-text">${escapeHTML(getFullName(record))}</div>
+           <div class="table-secondary-text">${escapeHTML(record.id)}</div>`,
+
+          escapeHTML(getAccountName(record.accountId)),
+
+          escapeHTML(record.title),
+
+          escapeHTML(record.email),
+
+          escapeHTML(record.phone),
+
+          escapeHTML(record.department),
+
+          `
+            <div class="table-actions">
+              <button class="action-btn" onclick="viewRecord('contacts','${record.id}')">Ver</button>
+              <button class="action-btn" onclick="editRecord('contacts','${record.id}')">Editar</button>
+              <button class="action-btn" onclick="deleteRecord('contacts','${record.id}')">Excluir</button>
+            </div>
+          `
+        ]);
+      }
+
+
+      if (module === "tasks") {
+        headers = [
+          "Assunto",
+          "Tipo",
+          "Estado",
+          "Prioridade",
+          "Data limite",
+          "Associado a",
+          "Ações"
+        ];
+
+        rows = filtered.map(record => [
+          `<div class="table-primary-text">${escapeHTML(record.subject)}</div>
+           <div class="table-secondary-text">${escapeHTML(record.id)}</div>`,
+
+          escapeHTML(record.type),
+
+          statusBadge(record.status),
+
+          statusBadge(record.priority),
+
+          formatDate(record.dueDate),
+
+          escapeHTML(getRelatedName(record.relatedTo)),
+
+          `
+            <div class="table-actions">
+              <button class="action-btn" onclick="viewRecord('tasks','${record.id}')">Ver</button>
+              <button class="action-btn" onclick="editRecord('tasks','${record.id}')">Editar</button>
+              <button class="action-btn" onclick="deleteRecord('tasks','${record.id}')">Excluir</button>
+            </div>
+          `
+        ]);
+      }
+
+
+      const statusOptions = [
+        ...new Set(
+          records.map(record => record.status || record.type || record.priority)
+            .filter(Boolean)
+        )
+      ];
+
+      document.getElementById("mainContent").innerHTML = `
+
+        <div class="page-header">
+
+          <div>
+            <h1 class="page-title">${escapeHTML(config.title)}</h1>
+
+            <p class="page-description">
+              ${escapeHTML(config.description)}
+            </p>
+          </div>
+
+          <div class="page-actions">
+            <button
+              class="btn btn-primary"
+              onclick="openCreateForm('${module}')">
+              + Novo ${escapeHTML(config.singular)}
+            </button>
+          </div>
+
+        </div>
+
+
+        <div class="stats-grid">
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Total de registos</span>
+              <span class="stat-icon blue">▤</span>
+            </div>
+            <div class="stat-value">${records.length}</div>
+            <div class="stat-footer">Registos existentes</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Resultados</span>
+              <span class="stat-icon green">✓</span>
+            </div>
+            <div class="stat-value">${filtered.length}</div>
+            <div class="stat-footer">Após filtros e pesquisa</div>
+          </div>
+
+        </div>
+
+
+        <div class="table-panel">
+
+          <div class="table-toolbar">
+
+            <div class="table-toolbar-left">
+
+              <input
+                class="table-search"
+                id="moduleSearch"
+                placeholder="Pesquisar registos..."
+                value="${escapeHTML(currentSearch)}"
+                oninput="filterModuleTable('${module}', this.value)">
+
+              <select
+                class="form-control"
+                style="width:auto"
+                onchange="filterModuleStatus(this.value)">
+
+                <option value="">Todos os estados</option>
+
+                ${statusOptions.map(option => `
+                  <option
+                    value="${escapeHTML(option)}"
+                    ${currentFilter === option ? "selected" : ""}>
+                    ${escapeHTML(option)}
+                  </option>
+                `).join("")}
+
+              </select>
+
+            </div>
+
+            <div class="table-toolbar-right">
+
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="exportCSV('${module}')">
+                Exportar CSV
+              </button>
+
+            </div>
+
+          </div>
+
+          ${simpleTable(headers, rows)}
+
+          <div style="padding:14px 18px;color:#64748b;font-size:11px">
+            A apresentar ${filtered.length} de ${records.length} registos.
+          </div>
+
+        </div>
+      `;
+    }
+
+
+    function filterModuleTable(module, value) {
+      currentSearch = value;
+      renderModuleTable(module);
+
+      const input = document.getElementById("moduleSearch");
+
+      if (input) {
+        input.focus();
+        input.setSelectionRange(value.length, value.length);
+      }
+    }
+
+
+    function filterModuleStatus(value) {
+      currentFilter = value;
+      renderModuleTable(currentPage);
+    }
+
+
+    /* =========================================
+       15. DASHBOARD
+    ========================================= */
+
+    function renderDashboard() {
+      const totalLeads = database.leads.length;
+      const totalAccounts = database.accounts.length;
+      const totalContacts = database.contacts.length;
+
+      const openOpportunities = database.opportunities.filter(item =>
+        !["Closed Won", "Closed Lost"].includes(item.stage)
+      );
+
+      const pipelineValue = openOpportunities.reduce(
+        (total, item) => total + Number(item.amount || 0),
+        0
+      );
+
+      const wonOpportunities = database.opportunities.filter(
+        item => item.stage === "Closed Won"
+      );
+
+      const wonValue = wonOpportunities.reduce(
+        (total, item) => total + Number(item.amount || 0),
+        0
+      );
+
+      const pendingTasks = database.tasks.filter(
+        item => item.status !== "Completed" && item.status !== "Cancelled"
+      );
+
+      const stageNames = [
+        "Qualification",
+        "Needs Analysis",
+        "Proposal",
+        "Negotiation"
+      ];
+
+      const stageBars = stageNames.map(stage => {
+        const items = database.opportunities.filter(item => item.stage === stage);
+
+        const amount = items.reduce(
+          (total, item) => total + Number(item.amount || 0),
+          0
+        );
+
+        return {
+          stage,
+          count: items.length,
+          amount
+        };
+      });
+
+      const maxAmount = Math.max(
+        ...stageBars.map(item => item.amount),
+        1
+      );
+
+      const recentHistory = database.history.slice(0, 5);
+
+      document.getElementById("mainContent").innerHTML = `
+
+        <div class="page-header">
+
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-description">
+              Visão geral da atividade comercial da empresa.
+            </p>
+          </div>
+
+          <div class="page-actions">
+
+            <button
+              class="btn btn-secondary"
+              onclick="exportBackup()">
+              Exportar backup
+            </button>
+
+            <button
+              class="btn btn-primary"
+              onclick="openCreateForm('leads')">
+              + Novo Lead
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <div class="stats-grid">
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Total de Leads</span>
+              <span class="stat-icon blue">◎</span>
+            </div>
+
+            <div class="stat-value">${totalLeads}</div>
+
+            <div class="stat-footer">
+              Potenciais clientes
+            </div>
+          </div>
+
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Accounts</span>
+              <span class="stat-icon green">▣</span>
+            </div>
+
+            <div class="stat-value">${totalAccounts}</div>
+
+            <div class="stat-footer">
+              Empresas registadas
+            </div>
+          </div>
+
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Pipeline aberto</span>
+              <span class="stat-icon orange">◈</span>
+            </div>
+
+            <div class="stat-value" style="font-size:21px">
+              ${formatCurrency(pipelineValue)}
+            </div>
+
+            <div class="stat-footer">
+              ${openOpportunities.length} oportunidades abertas
+            </div>
+          </div>
+
+
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Negócios ganhos</span>
+              <span class="stat-icon purple">✓</span>
+            </div>
+
+            <div class="stat-value" style="font-size:21px">
+              ${formatCurrency(wonValue)}
+            </div>
+
+            <div class="stat-footer">
+              ${wonOpportunities.length} oportunidades fechadas
+            </div>
+          </div>
+
+        </div>
+
+
+        <div class="dashboard-grid">
+
+          <div class="panel">
+
+            <div class="panel-header">
+
+              <div>
+                <h3 class="panel-title">Pipeline comercial</h3>
+
+                <p class="panel-subtitle">
+                  Valor das oportunidades por etapa
+                </p>
+              </div>
+
+              <button
+                class="btn btn-secondary btn-small"
+                onclick="navigate('opportunities')">
+                Ver pipeline
+              </button>
+
+            </div>
+
+
+            <div class="chart-area">
+
+              ${stageBars.map(item => {
+                const height = Math.max(
+                  5,
+                  (item.amount / maxAmount) * 145
+                );
+
+                return `
+                  <div class="chart-column">
+
+                    <div class="chart-value">
+                      ${formatCurrency(item.amount)}
+                    </div>
+
+                    <div
+                      class="chart-bar"
+                      style="height:${height}px">
+                    </div>
+
+                    <div class="chart-label">
+                      ${escapeHTML(item.stage)}
+                    </div>
+
+                  </div>
+                `;
+              }).join("")}
+
+            </div>
+
+          </div>
+
+
+          <div class="panel">
+
+            <div class="panel-header">
+
+              <div>
+                <h3 class="panel-title">Resumo comercial</h3>
+
+                <p class="panel-subtitle">
+                  Indicadores operacionais
+                </p>
+              </div>
+
+            </div>
+
+
+            <div class="activity-list">
+
+              <div class="activity-item">
+                <div class="activity-icon">♙</div>
+
+                <div class="activity-content">
+                  <div class="activity-title">Contactos</div>
+                  <div class="activity-description">
+                    ${totalContacts} contactos registados
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="activity-item">
+                <div class="activity-icon">☑</div>
+
+                <div class="activity-content">
+                  <div class="activity-title">Tarefas pendentes</div>
+                  <div class="activity-description">
+                    ${pendingTasks.length} tarefas por concluir
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="activity-item">
+                <div class="activity-icon">◎</div>
+
+                <div class="activity-content">
+                  <div class="activity-title">Leads qualificados</div>
+                  <div class="activity-description">
+                    ${database.leads.filter(item => item.status === "Qualified").length}
+                    leads qualificados
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="activity-item">
+                <div class="activity-icon">◈</div>
+
+                <div class="activity-content">
+                  <div class="activity-title">Oportunidades abertas</div>
+                  <div class="activity-description">
+                    ${openOpportunities.length} negócios em andamento
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="panel mb-20">
+
+          <div class="panel-header">
+
+            <div>
+              <h3 class="panel-title">Últimas atividades</h3>
+
+              <p class="panel-subtitle">
+                Alterações recentes no CRM
+              </p>
+            </div>
+
+            <button
+              class="btn btn-secondary btn-small"
+              onclick="navigate('history')">
+              Ver histórico
+            </button>
+
+          </div>
+
+
+          ${recentHistory.length
+            ? `<div class="activity-list">
+                ${recentHistory.map(item => `
+                  <div class="activity-item">
+
+                    <div class="activity-icon">
+                      ${item.action === "CREATE" ? "+" : item.action === "DELETE" ? "×" : "↻"}
+                    </div>
+
+                    <div class="activity-content">
+
+                      <div class="activity-title">
+                        ${escapeHTML(item.description)}
+                      </div>
+
+                      <div class="activity-description">
+                        ${escapeHTML(getModuleLabel(item.module))}
+                      </div>
+
+                      <div class="activity-date">
+                        ${formatDateTime(item.date)}
+                      </div>
+
+                    </div>
+
+                  </div>
+                `).join("")}
+              </div>`
+            : `<div class="empty-state">
+                <strong>Sem atividades registadas</strong>
+                <p>As alterações aparecerão aqui.</p>
+              </div>`
+          }
+
+        </div>
+
+      `;
+    }
+
+
+    /* =========================================
+       16. PIPELINE DE OPORTUNIDADES
+    ========================================= */
+
+    function renderPipeline() {
+      const stages = [
+        "Qualification",
+        "Needs Analysis",
+        "Proposal",
+        "Negotiation",
+        "Closed Won",
+        "Closed Lost"
+      ];
+
+      const opportunities = database.opportunities.filter(item => {
+        return !currentSearch ||
+          JSON.stringify(item).toLowerCase().includes(currentSearch.toLowerCase()) ||
+          getAccountName(item.accountId).toLowerCase().includes(currentSearch.toLowerCase());
+      });
+
+      const columns = stages.map(stage => {
+        const items = opportunities.filter(item => item.stage === stage);
+
+        const total = items.reduce(
+          (sum, item) => sum + Number(item.amount || 0),
+          0
+        );
+
+        return `
+          <div class="pipeline-column">
+
+            <div class="pipeline-heading">
+
+              <span>${escapeHTML(stage)}</span>
+
+              <span class="pipeline-count">
+                ${items.length}
+              </span>
+
+            </div>
+
+            <div class="panel-subtitle" style="margin-bottom:12px">
+              ${formatCurrency(total)}
+            </div>
+
+
+            ${items.map(item => `
+              <div class="pipeline-card">
+
+                <strong>
+                  ${escapeHTML(item.name)}
+                </strong>
+
+                <small>
+                  ${escapeHTML(getAccountName(item.accountId))}
+                </small>
+
+                <span class="pipeline-value">
+                  ${formatCurrency(item.amount)}
+                </span>
+
+                <div style="display:flex;gap:5px;margin-top:12px;flex-wrap:wrap">
+
+                  <button
+                    class="action-btn"
+                    onclick="viewRecord('opportunities','${item.id}')">
+                    Ver
+                  </button>
+
+                  <button
+                    class="action-btn"
+                    onclick="editRecord('opportunities','${item.id}')">
+                    Editar
+                  </button>
+
+                </div>
+
+              </div>
+            `).join("")}
+
+            ${items.length === 0
+              ? `<div class="text-muted" style="font-size:11px;text-align:center;padding:15px 0">
+                  Sem oportunidades
+                </div>`
+              : ""
+            }
+
+          </div>
+        `;
+      }).join("");
+
+
+      document.getElementById("mainContent").innerHTML = `
+
+        <div class="page-header">
+
+          <div>
+            <h1 class="page-title">Opportunities</h1>
+
+            <p class="page-description">
+              Acompanhe os negócios em cada etapa do processo comercial.
+            </p>
+          </div>
+
+          <div class="page-actions">
+
+            <button
+              class="btn btn-secondary"
+              onclick="exportCSV('opportunities')">
+              Exportar CSV
+            </button>
+
+            <button
+              class="btn btn-primary"
+              onclick="openCreateForm('opportunities')">
+              + Nova oportunidade
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <div class="stats-grid">
+
+          <div class="stat-card">
+            <div class="stat-label">Total de oportunidades</div>
+            <div class="stat-value">${database.opportunities.length}</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Pipeline aberto</div>
+            <div class="stat-value">
+              ${formatCurrency(
+                opportunities
+                  .filter(item => !["Closed Won", "Closed Lost"].includes(item.stage))
+                  .reduce((sum, item) => sum + Number(item.amount || 0), 0)
+              )}
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Negócios ganhos</div>
+            <div class="stat-value">
+              ${database.opportunities.filter(item => item.stage === "Closed Won").length}
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Negócios perdidos</div>
+            <div class="stat-value">
+              ${database.opportunities.filter(item => item.stage === "Closed Lost").length}
+            </div>
+          </div>
+
+        </div>
+
+
+        <div class="table-panel">
+
+          <div class="table-toolbar">
+
+            <div class="table-toolbar-left">
+              <strong>Pipeline de vendas</strong>
+            </div>
+
+            <div class="table-toolbar-right">
+
+              <input
+                class="table-search"
+                placeholder="Pesquisar oportunidades..."
+                value="${escapeHTML(currentSearch)}"
+                oninput="filterPipeline(this.value)">
+
+            </div>
+
+          </div>
+
+
+          <div style="padding:18px">
+
+            <div class="pipeline">
+              ${columns}
+            </div>
+
+          </div>
+
+        </div>
+
+      `;
+    }
+
+
+    function filterPipeline(value) {
+      currentSearch = value;
+      renderPipeline();
+
+      const input = document.querySelector(".table-search");
+
+      if (input) {
+        input.focus();
+        input.setSelectionRange(value.length, value.length);
+      }
+    }
+
+
+    /* =========================================
+       17. DETALHES DE REGISTOS
+    ========================================= */
+
+    function viewRecord(module, id) {
+      const record = getRecord(module, id);
+
+      if (!record) {
+        showToast("Registo não encontrado.", "error");
+        return;
+      }
+
+      const config = moduleConfig[module];
+
+      document.getElementById("detailModalTitle").textContent =
+        `${config.singular}: ${record.name || record.subject || getFullName(record)}`;
+
+      let fields = [];
+
+      if (module === "leads") {
+        fields = [
+          ["Nome", getFullName(record)],
+          ["Empresa", record.company],
+          ["Email", record.email],
+          ["Telefone", record.phone],
+          ["Origem", record.source],
+          ["Estado", record.status],
+          ["Classificação", record.rating],
+          ["Setor", record.industry],
+          ["Data de criação", formatDate(record.createdAt)],
+          ["Notas", record.notes]
+        ];
+      }
+
+      if (module === "accounts") {
+        fields = [
+          ["Empresa", record.name],
+          ["Setor", record.industry],
+          ["Website", record.website],
+          ["Email", record.email],
+          ["Telefone", record.phone],
+          ["Cidade", record.city],
+          ["País", record.country],
+          ["Tipo", record.type],
+          ["Receita anual", formatCurrency(record.annualRevenue)],
+          ["Descrição", record.description]
+        ];
+      }
+
+      if (module === "contacts") {
+        fields = [
+          ["Nome", getFullName(record)],
+          ["Empresa", getAccountName(record.accountId)],
+          ["Cargo", record.title],
+          ["Email", record.email],
+          ["Telefone", record.phone],
+          ["Departamento", record.department],
+          ["Descrição", record.description]
+        ];
+      }
+
+      if (module === "opportunities") {
+        fields = [
+          ["Oportunidade", record.name],
+          ["Empresa", getAccountName(record.accountId)],
+          ["Contacto", getContactName(record.contactId)],
+          ["Valor", formatCurrency(record.amount)],
+          ["Etapa", record.stage],
+          ["Probabilidade", `${record.probability}%`],
+          ["Data prevista", formatDate(record.closeDate)],
+          ["Tipo", record.type],
+          ["Descrição", record.description]
+        ];
+      }
+
+      if (module === "tasks") {
+        fields = [
+          ["Assunto", record.subject],
+          ["Tipo", record.type],
+          ["Estado", record.status],
+          ["Prioridade", record.priority],
+          ["Data limite", formatDate(record.dueDate)],
+          ["Associado a", getRelatedName(record.relatedTo)],
+          ["Descrição", record.description]
+        ];
+      }
+
+      const html = `
+        <div class="detail-grid">
+
+          ${fields.map(([label, value]) => `
+            <div class="detail-item">
+
+              <div class="detail-label">
+                ${escapeHTML(label)}
+              </div>
+
+              <div class="detail-value">
+                ${escapeHTML(value || "—")}
+              </div>
+
+            </div>
+          `).join("")}
+
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="text-muted" style="font-size:11px">
+          ID do registo: ${escapeHTML(record.id)}
+        </div>
+      `;
+
+      document.getElementById("detailModalBody").innerHTML = html;
+
+      document.getElementById("detailModal").classList.add("show");
+    }
+
+
+    /* =========================================
+       18. ELIMINAR REGISTOS
+    ========================================= */
+
+    function deleteRecord(module, id) {
+      const record = getRecord(module, id);
+
+      if (!record) return;
+
+      const name =
+        record.name ||
+        record.subject ||
+        getFullName(record) ||
+        record.id;
+
+      const confirmed = confirm(
+        `Tem a certeza de que pretende eliminar "${name}"?`
+      );
+
+      if (!confirmed) return;
+
+      database[module] = database[module].filter(
+        item => item.id !== id
+      );
+
+      logActivity(
+        "DELETE",
+        module,
+        id,
+        `${moduleConfig[module].singular} ${name} eliminado.`
+      );
+
+      saveDatabase();
+
+      showToast("Registo eliminado.");
+
+      renderPage();
+    }
+
+
+    /* =========================================
+       19. CONVERSÃO DE LEADS
+    ========================================= */
+
+    function openConvertLead(id) {
+      const lead = getRecord("leads", id);
+
+      if (!lead) {
+        showToast("Lead não encontrado.", "error");
+        return;
+      }
+
+      if (lead.status !== "Qualified") {
+        showToast("Apenas Leads qualificados podem ser convertidos.", "error");
+        return;
+      }
+
+      document.getElementById("convertLeadId").value = id;
+
+      document.getElementById("convertLeadInfo").innerHTML = `
+        <div class="detail-grid">
+
+          <div class="detail-item">
+            <div class="detail-label">Nome</div>
+            <div class="detail-value">${escapeHTML(getFullName(lead))}</div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-label">Empresa</div>
+            <div class="detail-value">${escapeHTML(lead.company)}</div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-label">Email</div>
+            <div class="detail-value">${escapeHTML(lead.email)}</div>
+          </div>
+
+          <div class="detail-item">
+            <div class="detail-label">Telefone</div>
+            <div class="detail-value">${escapeHTML(lead.phone)}</div>
+          </div>
+
+        </div>
+      `;
+
+      document.getElementById("convertOpportunityName").value =
+        `Novo negócio - ${lead.company}`;
+
+      document.getElementById("convertOpportunityAmount").value = "";
+
+      document.getElementById("convertCloseDate").value = "";
+
+      document.getElementById("convertModal").classList.add("show");
+    }
+
+
+    function convertLead() {
+      const leadId = document.getElementById("convertLeadId").value;
+      const lead = getRecord("leads", leadId);
+
+      if (!lead || lead.status !== "Qualified") {
+        showToast("Não foi possível converter este Lead.", "error");
+        return;
+      }
+
+      const opportunityName =
+        document.getElementById("convertOpportunityName").value.trim();
+
+      const amount =
+        Number(document.getElementById("convertOpportunityAmount").value);
+
+      const closeDate =
+        document.getElementById("convertCloseDate").value;
+
+      if (!opportunityName) {
+        showToast("Informe o nome da oportunidade.", "error");
+        return;
+      }
+
+      if (!Number.isFinite(amount) || amount < 0) {
+        showToast("Informe um valor válido.", "error");
+        return;
+      }
+
+      if (!closeDate) {
+        showToast("Informe a data prevista de fecho.", "error");
+        return;
+      }
+
+      let account = database.accounts.find(item =>
+        item.name.trim().toLowerCase() === lead.company.trim().toLowerCase()
+      );
+
+      if (!account) {
+        account = {
+          id: generateId("A"),
+          name: lead.company,
+          industry: lead.industry || "",
+          website: "",
+          phone: lead.phone || "",
+          email: lead.email || "",
+          city: "",
+          country: "Portugal",
+          type: "Prospect",
+          annualRevenue: 0,
+          description: "Account criada através da conversão de Lead."
+        };
+
+        database.accounts.push(account);
+
+        logActivity(
+          "CREATE",
+          "accounts",
+          account.id,
+          `Account ${account.name} criada pela conversão de Lead.`
+        );
+      }
+
+      const contact = {
+        id: generateId("C"),
+        firstName: lead.firstName,
+        lastName: lead.lastName,
+        accountId: account.id,
+        title: "",
+        email: lead.email,
+        phone: lead.phone,
+        department: "",
+        description: "Contact criado através da conversão de Lead."
+      };
+
+      database.contacts.push(contact);
+
+      logActivity(
+        "CREATE",
+        "contacts",
+        contact.id,
+        `Contact ${getFullName(contact)} criado pela conversão de Lead.`
+      );
+
+      const opportunity = {
+        id: generateId("O"),
+        name: opportunityName,
+        accountId: account.id,
+        contactId: contact.id,
+        amount,
+        stage: "Qualification",
+        probability: getStageProbability("Qualification"),
+        closeDate,
+        type: "New Business",
+        description: `Oportunidade criada pela conversão do Lead ${getFullName(lead)}.`
+      };
+
+      database.opportunities.push(opportunity);
+
+      logActivity(
+        "CREATE",
+        "opportunities",
+        opportunity.id,
+        `Oportunidade ${opportunity.name} criada pela conversão de Lead.`
+      );
+
+      lead.status = "Converted";
+
+      logActivity(
+        "CONVERT",
+        "leads",
+        lead.id,
+        `Lead ${getFullName(lead)} convertido em Account, Contact e Opportunity.`
+      );
+
+      saveDatabase();
+
+      closeModal("convertModal");
+
+      showToast("Lead convertido com sucesso!");
+
+      navigate("opportunities");
+    }
+
+
+    /* =========================================
+       20. HISTÓRICO DE ATIVIDADES
+    ========================================= */
+
+    function renderHistory() {
+      const history = database.history;
+
+      const headers = [
+        "Ação",
+        "Módulo",
+        "Descrição",
+        "Data",
+        "ID do registo"
+      ];
+
+      const rows = history.map(item => [
+        statusBadge(item.action),
+        escapeHTML(getModuleLabel(item.module)),
+        escapeHTML(item.description),
+        formatDateTime(item.date),
+        escapeHTML(item.recordId)
+      ]);
+
+      document.getElementById("mainContent").innerHTML = `
+
+        <div class="page-header">
+
+          <div>
+            <h1 class="page-title">Activity History</h1>
+
+            <p class="page-description">
+              Histórico de alterações realizadas no CRM.
+            </p>
+          </div>
+
+          <div class="page-actions">
+
+            <button
+              class="btn btn-secondary"
+              onclick="exportCSV('history')">
+              Exportar histórico
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <div class="stats-grid">
+
+          <div class="stat-card">
+            <div class="stat-label">Total de atividades</div>
+            <div class="stat-value">${history.length}</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Criações</div>
+            <div class="stat-value">
+              ${history.filter(item => item.action === "CREATE").length}
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Atualizações</div>
+            <div class="stat-value">
+              ${history.filter(item => item.action === "UPDATE").length}
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Eliminações</div>
+            <div class="stat-value">
+              ${history.filter(item => item.action === "DELETE").length}
+            </div>
+          </div>
+
+        </div>
+
+
+        <div class="table-panel">
+
+          <div class="table-toolbar">
+            <strong>Registo de atividades</strong>
+            <span class="text-muted">${history.length} eventos</span>
+          </div>
+
+          ${simpleTable(headers, rows)}
+
+        </div>
+
+      `;
+    }
+
+
+    /* =========================================
+       21. PESQUISA GLOBAL
+    ========================================= */
+
+    function globalSearch(value) {
+      const search = value.trim().toLowerCase();
+
+      if (!search) {
+        return;
+      }
+
+      const results = [];
+
+      const collections = [
+        "leads",
+        "accounts",
+        "contacts",
+        "opportunities",
+        "tasks"
+      ];
+
+      collections.forEach(module => {
+        database[module].forEach(record => {
+          const searchable = JSON.stringify(record).toLowerCase();
+
+          if (searchable.includes(search)) {
+            let name =
+              record.name ||
+              record.subject ||
+              getFullName(record);
+
+            results.push({
+              module,
+              id: record.id,
+              name
+            });
+          }
+        });
+      });
+
+      document.getElementById("mainContent").innerHTML = `
+
+        <div class="page-header">
+
+          <div>
+            <h1 class="page-title">Pesquisa global</h1>
+
+            <p class="page-description">
+              Resultados encontrados para:
+              <strong>${escapeHTML(value)}</strong>
+            </p>
+          </div>
+
+          <div class="page-actions">
+            <button
+              class="btn btn-secondary"
+              onclick="navigate('dashboard')">
+              Voltar ao dashboard
+            </button>
+          </div>
+
+        </div>
+
+
+        <div class="table-panel">
+
+          <div class="table-toolbar">
+            <strong>${results.length} resultado(s)</strong>
+          </div>
+
+          ${simpleTable(
+            ["Nome", "Módulo", "ID", "Ações"],
+            results.map(item => [
+              `<strong>${escapeHTML(item.name)}</strong>`,
+              escapeHTML(getModuleLabel(item.module)),
+              escapeHTML(item.id),
+              `
+                <button
+                  class="action-btn"
+                  onclick="viewRecord('${item.module}','${item.id}')">
+                  Ver registo
+                </button>
+              `
+            ])
+          )}
+
+        </div>
+
+      `;
+    }
+
+
+    /* =========================================
+       22. EXPORTAÇÃO CSV
+    ========================================= */
+
+    function exportCSV(module) {
+      const records = database[module];
+
+      if (!Array.isArray(records) || records.length === 0) {
+        showToast("Não existem dados para exportar.", "error");
+        return;
+      }
+
+      const headers = [...new Set(
+        records.flatMap(record => Object.keys(record))
+      )];
+
+      function csvValue(value) {
+        if (value === null || value === undefined) {
+          return '""';
+        }
+
+        const text = String(value).replace(/"/g, '""');
+
+        return `"${text}"`;
+      }
+
+      const lines = [
+        headers.map(csvValue).join(";"),
+        ...records.map(record =>
+          headers.map(header => csvValue(record[header])).join(";")
+        )
+      ];
+
+      const csv = "\uFEFF" + lines.join("\r\n");
+
+      const blob = new Blob(
+        [csv],
+        { type: "text/csv;charset=utf-8;" }
+      );
+
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `crm_${module}_${today()}.csv`;
+
+      document.body.appendChild(link);
+
+      link.click();
+
+      link.remove();
+
+      URL.revokeObjectURL(url);
+
+      showToast("Ficheiro CSV exportado.");
+    }
+
+
+    /* =========================================
+       23. BACKUP JSON
+    ========================================= */
+
+    function exportBackup() {
+      const backup = {
+        application: "CRM Pro",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        database
+      };
+
+      const json = JSON.stringify(backup, null, 2);
+
+      const blob = new Blob(
+        [json],
+        { type: "application/json" }
+      );
+
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `crm_backup_${today()}.json`;
+
+      document.body.appendChild(link);
+
+      link.click();
+
+      link.remove();
+
+      URL.revokeObjectURL(url);
+
+      showToast("Backup exportado com sucesso.");
+    }
+
+
+    /* =========================================
+       24. IMPORTAÇÃO DE BACKUP
+    ========================================= */
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+
+      if (!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = function() {
+        try {
+          const parsed = JSON.parse(reader.result);
+
+          const imported = parsed.database || parsed;
+
+          const requiredCollections = [
+            "leads",
+            "accounts",
+            "contacts",
+            "opportunities",
+            "tasks",
+            "history"
+          ];
+
+          for (const collection of requiredCollections) {
+            if (!Array.isArray(imported[collection])) {
+              throw new Error(`Coleção inválida: ${collection}`);
+            }
+          }
+
+          const confirmed = confirm(
+            "A importação substituirá os dados atuais. Deseja continuar?"
+          );
+
+          if (!confirmed) return;
+
+          database = imported;
+
+          saveDatabase();
+
+          showToast("Backup importado com sucesso.");
+
+          navigate("dashboard");
+
+        } catch (error) {
+          console.error(error);
+
+          showToast(
+            "Ficheiro inválido ou backup incompatível.",
+            "error"
+          );
+        } finally {
+          event.target.value = "";
+        }
+      };
+
+      reader.onerror = function() {
+        showToast("Erro ao ler o ficheiro.", "error");
+      };
+
+      reader.readAsText(file);
+    }
+
+
+    /* =========================================
+       25. CONFIGURAÇÕES
+    ========================================= */
+
+    function renderSettings() {
+      const totalRecords =
+        database.leads.length +
+        database.accounts.length +
+        database.contacts.length +
+        database.opportunities.length +
+        database.tasks.length;
+
+      document.getElementById("mainContent").innerHTML = `
+
+        <div class="page-header">
+
+          <div>
+            <h1 class="page-title">Settings & Backup</h1>
+
+            <p class="page-description">
+              Administração, armazenamento e manutenção do CRM.
+            </p>
+          </div>
+
+        </div>
+
+
+        <div class="dashboard-grid">
+
+          <div class="panel">
+
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Backup e restauração</h3>
+
+                <p class="panel-subtitle">
+                  Guarde os seus dados ou restaure uma cópia anterior.
+                </p>
+              </div>
+            </div>
+
+
+            <div class="activity-list">
+
+              <div class="activity-item">
+
+                <div class="activity-icon">↓</div>
+
+                <div class="activity-content">
+                  <div class="activity-title">Exportar backup</div>
+
+                  <div class="activity-description">
+                    Descarrega todos os dados num ficheiro JSON.
+                  </div>
+
+                  <button
+                    class="btn btn-primary mt-10"
+                    onclick="exportBackup()">
+                    Exportar JSON
+                  </button>
+                </div>
+
+              </div>
+
+
+              <div class="activity-item">
+
+                <div class="activity-icon">↑</div>
+
+                <div class="activity-content">
+                  <div class="activity-title">Importar backup</div>
+
+                  <div class="activity-description">
+                    Restaura os dados de um ficheiro JSON.
+                  </div>
+
+                  <button
+                    class="btn btn-secondary mt-10"
+                    onclick="document.getElementById('backupFileInput').click()">
+                    Selecionar ficheiro
+                  </button>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <div class="panel">
+
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Informação do sistema</h3>
+
+                <p class="panel-subtitle">
+                  Estado atual da aplicação.
+                </p>
+              </div>
+            </div>
+
+
+            <div class="activity-list">
+
+              <div class="activity-item">
+                <div class="activity-content">
+                  <div class="activity-title">Aplicação</div>
+                  <div class="activity-description">CRM Pro</div>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-content">
+                  <div class="activity-title">Versão</div>
+                  <div class="activity-description">1.0.0</div>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-content">
+                  <div class="activity-title">Armazenamento</div>
+                  <div class="activity-description">Browser LocalStorage</div>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-content">
+                  <div class="activity-title">Total de registos</div>
+                  <div class="activity-description">${totalRecords}</div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="panel mt-20">
+
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Zona de manutenção</h3>
+
+              <p class="panel-subtitle">
+                Operações que podem alterar ou eliminar dados.
+              </p>
+            </div>
+          </div>
+
+
+          <div class="activity-item">
+
+            <div class="activity-icon" style="background:#fee2e2;color:#991b1b">
+              !
+            </div>
+
+            <div class="activity-content">
+
+              <div class="activity-title">
+                Restaurar dados de demonstração
+              </div>
+
+              <div class="activity-description">
+                Substitui os dados atuais pelos dados iniciais do projeto.
+              </div>
+
+              <button
+                class="btn btn-danger mt-10"
+                onclick="resetDatabase()">
+                Restaurar dados iniciais
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      `;
+    }
+
+
+    /* =========================================
+       26. RESTAURAR DADOS INICIAIS
+    ========================================= */
+
+    function resetDatabase() {
+      const confirmed = confirm(
+        "ATENÇÃO: todos os dados atuais serão substituídos pelos dados de demonstração. Deseja continuar?"
+      );
+
+      if (!confirmed) return;
+
+      database = JSON.parse(JSON.stringify(initialDatabase));
+
+      saveDatabase();
+
+      showToast("Dados iniciais restaurados.");
+
+      navigate("dashboard");
+    }
+
+
+    /* =========================================
+       27. INICIALIZAÇÃO DA APLICAÇÃO
+    ========================================= */
+
+    function initCRM() {
+      loadDatabase();
+
+      navigate("dashboard");
+
+      console.log("CRM Pro iniciado com sucesso.");
+      console.log("Base de dados:", database);
+    }
+
+
+    /* =========================================
+       28. EXECUTAR A APLICAÇÃO
+    ========================================= */
+
+    initCRM();
+
+  </script>
+
 </body>
 </html>
+
