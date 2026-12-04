@@ -3,298 +3,335 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GRAVITY HELL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andromeda vs Via Láctea</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#030510;color:white;font-family:Arial,sans-serif;overflow:hidden}
-canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
-#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;gap:8px;flex-wrap:wrap}
-.panel{background:#080d20cc;border:1px solid #334b80;border-radius:12px;padding:10px 14px;box-shadow:0 0 18px #1769ff33}
-.big{font-size:21px;font-weight:900;color:#6dfcff}
-.small{font-size:11px;color:#aab8d8;margin-top:3px}
-#message{position:fixed;top:28%;width:100%;text-align:center;font-size:clamp(25px,6vw,58px);font-weight:1000;text-shadow:0 0 25px #00d9ff;pointer-events:none}
-#help{position:fixed;bottom:12px;left:12px;color:#b8c8ed;background:#080d20bb;padding:9px 12px;border-radius:10px;font-size:12px;pointer-events:none}
-#mobile{position:fixed;bottom:18px;right:14px;display:none;gap:12px}
-#mobile button{border:1px solid #60eaff;background:#071b39cc;color:white;border-radius:50%;width:65px;height:65px;font-size:22px;font-weight:bold}
-#mobile button:active{background:#087eae}
-@media(max-width:700px){#mobile{display:flex}#help{bottom:95px;font-size:10px}.panel{padding:7px 9px}.big{font-size:16px}}
+body{margin:0;background:#02030b;color:white;font-family:Arial;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
+.panel{background:#071225dd;border:1px solid #38577d;border-radius:12px;padding:10px 14px;box-shadow:0 0 20px #1a69bb33}
+h1{font-size:clamp(16px,3vw,25px);margin:0;color:#8ceaff}
+.small{font-size:11px;color:#aabbd4;margin-top:5px}
+#controls{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:95%}
+button{background:#0b1c36;color:white;border:1px solid #4d9dd5;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer}
+button:hover{background:#164a78}
+#info{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#071225dd;padding:10px 16px;border-radius:10px;text-align:center;font-size:12px;color:#d7eaff;max-width:90%;pointer-events:none}
+#title{position:fixed;top:28%;width:100%;text-align:center;pointer-events:none;text-shadow:0 0 25px #54baff}
+#title strong{font-size:clamp(25px,6vw,65px);letter-spacing:3px}
+#title div{font-size:14px;color:#b9d8ff;margin-top:8px}
+#solarLabel{position:fixed;right:14px;top:100px;background:#08172cdd;border:1px solid #4382ba;border-radius:12px;padding:12px;font-size:12px;max-width:180px;display:none}
+#solarLabel b{color:#7deaff}
+@media(max-width:600px){.panel{padding:7px 9px}.small{font-size:9px}button{padding:9px;font-size:11px}#info{bottom:105px}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
+<canvas id="space"></canvas>
+
 <div id="hud">
- <div class="panel"><div class="big">🚀 GRAVITY HELL</div><div class="small">SOBREVIVE NO ESPAÇO</div></div>
- <div class="panel"><div class="big" id="score">0</div><div class="small">PONTOS</div></div>
- <div class="panel"><div class="big" id="kills">0</div><div class="small">ELIMINAÇÕES</div></div>
- <div class="panel"><div class="big" id="wave">1</div><div class="small">NÍVEL DE CAOS</div></div>
- <div class="panel"><div class="big" id="life">❤️❤️❤️</div><div class="small">ENERGIA DA NAVE</div></div>
+ <div class="panel">
+  <h1>🌌 COSMIC COLLISION</h1>
+  <div class="small">ANDRÓMEDA × VIA LÁCTEA</div>
+ </div>
+ <div class="panel">
+  <div id="phase">FASE: APROXIMAÇÃO</div>
+  <div class="small">SIMULAÇÃO VISUAL</div>
+ </div>
+ <div class="panel">
+  <div id="year">0 MIL MILHÕES DE ANOS</div>
+  <div class="small">TEMPO SIMULADO</div>
+ </div>
 </div>
-<div id="message">GRAVITY HELL</div>
-<div id="help">WASD / SETAS: mover · RATO: apontar · ESPAÇO: disparar · SHIFT: impulso · P: pausa</div>
-<div id="mobile">
- <button id="boost">⚡</button>
- <button id="fire">🔥</button>
+
+<div id="title">
+ <strong>O GRANDE ENCONTRO</strong>
+ <div>Duas galáxias. Milhares de milhões de estrelas. Um novo universo.</div>
 </div>
+
+<div id="solarLabel">
+ <b>☀ SISTEMA SOLAR</b><br><br>
+ ☿ Mercúrio<br>
+ ♀ Vénus<br>
+ 🌍 Terra<br>
+ ♂ Marte<br>
+ ♃ Júpiter<br>
+ ♄ Saturno<br>
+ ♅ Urano<br>
+ ♆ Neptuno<br><br>
+ <span style="color:#9bb8d7">O Sol e os planetas estão destacados na simulação.</span>
+</div>
+
+<div id="info">Observa as duas galáxias a aproximarem-se. Usa os controlos para explorar o Sistema Solar.</div>
+
+<div id="controls">
+ <button onclick="togglePause()" id="pauseBtn">⏸ PAUSAR</button>
+ <button onclick="changeSpeed(.5)">🐢 LENTO</button>
+ <button onclick="changeSpeed(1)">▶ NORMAL</button>
+ <button onclick="changeSpeed(2)">⚡ RÁPIDO</button>
+ <button onclick="solarView()">☀ SISTEMA SOLAR</button>
+ <button onclick="wideView()">🌌 GALÁXIAS</button>
+ <button onclick="restart()">↻ RECOMEÇAR</button>
+</div>
+
 <script>
-const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
-let W,H,stars=[],bullets=[],enemyBullets=[],enemies=[],rocks=[],particles=[],planets=[],texts=[];
-let score=0,kills=0,wave=1,paused=false,over=false,spawnTimer=0,rockTimer=0,bossTimer=0;
-let keys={},mouse={x:innerWidth/2,y:innerHeight/2,down:false};
-let last=0,shake=0,boosting=false,audio=null;
+const canvas=document.getElementById("space");
+const ctx=canvas.getContext("2d");
+let W,H,DPR;
+let stars=[],galaxyA=[],galaxyB=[],dust=[],particles=[];
+let time=0,speed=1,paused=false,view="wide";
+let cameraZoom=1,targetZoom=1;
+let collisionStarted=false,merged=false;
+let solarAngle=0;
+const TAU=Math.PI*2;
 const rand=(a,b)=>Math.random()*(b-a)+a;
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const player={x:0,y:0,vx:0,vy:0,angle:0,hp:3,maxhp:3,fire:0,boost:0,inv:0};
+const planets=[
+ {name:"Mercúrio",r:2.5,d:13,color:"#aaa6a0",period:0.24},
+ {name:"Vénus",r:3.5,d:19,color:"#e5b879",period:0.62},
+ {name:"Terra",r:4,d:27,color:"#38aaff",period:1},
+ {name:"Marte",r:3,d:35,color:"#df6849",period:1.88},
+ {name:"Júpiter",r:8,d:50,color:"#d9ad83",period:11.86},
+ {name:"Saturno",r:7,d:67,color:"#e5ce91",period:29.4},
+ {name:"Urano",r:5,d:83,color:"#85e6e9",period:84},
+ {name:"Neptuno",r:5,d:99,color:"#527bff",period:165}
+];
 function resize(){
- W=canvas.width=innerWidth*devicePixelRatio;
- H=canvas.height=innerHeight*devicePixelRatio;
- ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ DPR=Math.min(devicePixelRatio||1,2);
  W=innerWidth;H=innerHeight;
- if(!player.x){player.x=W/2;player.y=H/2}
- stars=Array.from({length:180},()=>({x:rand(0,W),y:rand(0,H),s:rand(.4,2),a:rand(.2,1)}));
+ canvas.width=W*DPR;canvas.height=H*DPR;
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ createStars();
+ createGalaxies();
 }
-addEventListener("resize",resize);resize();
-function sound(freq=300,duration=.06,type="square"){
- try{
-  audio ||= new (window.AudioContext||window.webkitAudioContext)();
-  const o=audio.createOscillator(),g=audio.createGain();
-  o.type=type;o.frequency.value=freq;g.gain.value=.045;
-  o.connect(g);g.connect(audio.destination);o.start();
-  g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
-  o.stop(audio.currentTime+duration);
- }catch(e){}
+addEventListener("resize",resize);
+function createStars(){
+ stars=Array.from({length:450},()=>({
+  x:rand(0,W),y:rand(0,H),r:rand(.3,1.8),
+  alpha:rand(.2,1),phase:rand(0,TAU)
+ }));
 }
-function say(t,x=player.x,y=player.y){
- texts.push({t,x,y,life:100});
-}
-function burst(x,y,color,n=15,power=4){
- for(let i=0;i<n;i++){
-  const a=rand(0,Math.PI*2),s=rand(.5,power);
-  particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(20,55),max:55,color,size:rand(1,4)});
+function createGalaxy(cx,cy,count,scale,rotation,color){
+ const arr=[];
+ for(let i=0;i<count;i++){
+  const arm=Math.floor(rand(0,5));
+  const radius=Math.sqrt(Math.random())*scale;
+  const angle=arm*TAU/5+radius*.035+rand(-.4,.4);
+  const a=angle+rotation;
+  arr.push({
+   x:cx+Math.cos(a)*radius*1.6,
+   y:cy+Math.sin(a)*radius*.75,
+   radius:rand(.4,1.7),
+   alpha:rand(.25,.95),
+   color:Math.random()<.14?"#ffffff":color,
+   orbit:rand(0,TAU),
+   arm
+  });
  }
+ return arr;
 }
-function makePlanet(){
- const r=rand(22,52);
- planets.push({x:rand(80,W-80),y:rand(80,H-80),r,mass:r*rand(1.3,2),color:["#7047bd","#147d9a","#9b3b69","#b87936"][Math.floor(rand(0,4))],ring:Math.random()>.5});
+function createGalaxies(){
+ const cy=H*.49;
+ galaxyA=createGalaxy(W*.26,cy,2200,Math.min(W,H)*.22,0,"#a4d8ff");
+ galaxyB=createGalaxy(W*.76,cy,2200,Math.min(W,H)*.22,1.4,"#e8b8ff");
 }
-for(let i=0;i<4;i++)makePlanet();
-function wrap(o){
- if(o.x< -30)o.x=W+30;if(o.x>W+30)o.x=-30;
- if(o.y< -30)o.y=H+30;if(o.y>H+30)o.y=-30;
-}
-function gravity(o){
- for(const p of planets){
-  let dx=p.x-o.x,dy=p.y-o.y,d2=dx*dx+dy*dy;
-  let d=Math.sqrt(d2)||1;
-  if(d<p.r+12)continue;
-  const force=p.mass*100/(d2+180);
-  o.vx+=dx/d*force;o.vy+=dy/d*force;
- }
-}
-function shoot(){
- if(player.fire>0||over||paused)return;
- player.fire=6;
- const a=player.angle;
- for(let side of [-1,1]){
-  const offset=side*5;
-  bullets.push({x:player.x+Math.cos(a)*20-Math.sin(a)*offset,y:player.y+Math.sin(a)*20+Math.cos(a)*offset,vx:Math.cos(a)*10+player.vx*.3,vy:Math.sin(a)*10+player.vy*.3,life:75});
- }
- sound(440,.045,"sawtooth");
-}
-function spawnEnemy(){
- const edge=Math.floor(rand(0,4));
- let x=edge===0?0:edge===1?W:rand(0,W),y=edge===2?0:edge===3?H:rand(0,H);
- const type=Math.random()<.17?"heavy":Math.random()<.35?"fast":"normal";
- enemies.push({x,y,vx:0,vy:0,hp:type==="heavy"?5:type==="fast"?1:2,max:type==="heavy"?5:type==="fast"?1:2,type,fire:rand(50,140),angle:0});
-}
-function spawnRock(){
- const a=rand(0,Math.PI*2),s=rand(1,3);
- rocks.push({x:rand(0,W),y:rand(0,H),vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:rand(13,30),rot:rand(0,6),spin:rand(-.04,.04)});
-}
-function boss(){
- enemies.push({x:W/2,y:60,vx:0,vy:0,hp:35+wave*8,max:35+wave*8,type:"boss",fire:45,angle:0});
- say("⚠️ BOSS DETETADO!");
- sound(90,.7,"sawtooth");
-}
-function damage(){
- if(player.inv>0||over)return;
- player.hp--;player.inv=100;shake=18;
- burst(player.x,player.y,"#ff244f",28,7);
- sound(100,.3,"sawtooth");
- say(["AI! A MINHA NAVE!","ESCUDOS A FALHAR!","ISTO VAI ACABAR MAL!"][Math.floor(rand(0,3))]);
- if(player.hp<=0){
-  over=true;document.getElementById("message").innerHTML="💥 FIM DE JOGO<br><small style='font-size:18px'>Carrega ENTER para tentar outra vez</small>";
- }
-}
-function killEnemy(e){
- score+=e.type==="boss"?1500:e.type==="heavy"?180:100;
- kills++;wave=1+Math.floor(kills/12);
- burst(e.x,e.y,e.type==="boss"?"#ff3df2":"#ff663d",e.type==="boss"?100:24,7);
- shake=e.type==="boss"?28:8;
- say(e.type==="boss"?"BOSS DESTRUÍDO!": ["APANHA ESTA!","MAIS UM!","BOOM!","VAI DORMIR!"][Math.floor(rand(0,4))],e.x,e.y);
- sound(e.type==="boss"?60:150,.2,"sawtooth");
- if(e.type==="boss"){score+=2000;makePlanet()}
-}
-function update(dt){
- if(paused||over)return;
- const step=Math.min(dt/16.67,2);
- if(keys.ArrowLeft||keys.a)player.vx-=.24*step;
- if(keys.ArrowRight||keys.d)player.vx+=.24*step;
- if(keys.ArrowUp||keys.w)player.vy-=.24*step;
- if(keys.ArrowDown||keys.s)player.vy+=.24*step;
- if(keys.Shift||boosting){
-  player.vx+=Math.cos(player.angle)*.55*step;
-  player.vy+=Math.sin(player.angle)*.55*step;
-  if(Math.random()<.5)burst(player.x-Math.cos(player.angle)*12,player.y-Math.sin(player.angle)*12,"#25ddff",1,2);
- }
- player.angle=Math.atan2(mouse.y-player.y,mouse.x-player.x);
- player.vx*=Math.pow(.985,step);player.vy*=Math.pow(.985,step);
- gravity(player);
- player.x+=player.vx*step;player.y+=player.vy*step;wrap(player);
- player.fire-=step;player.inv-=step;player.boost-=step;
- if(keys[" "]||mouse.down||keys.fire)shoot();
+resize();
 
- spawnTimer-=step;
- if(spawnTimer<=0){spawnEnemy();spawnTimer=Math.max(15,75-wave*3)}
- rockTimer-=step;
- if(rockTimer<=0){spawnRock();rockTimer=rand(80,140)}
- bossTimer-=step;
- if(kills>0&&kills%25===0&&bossTimer<=0&&!enemies.some(e=>e.type==="boss")){
-  boss();bossTimer=999999;
- }
- if(kills%25!==0)bossTimer=0;
-
- for(const e of enemies){
-  let dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
-  e.angle=Math.atan2(dy,dx);
-  const speed=e.type==="boss"?1.1:e.type==="heavy"?.8:e.type==="fast"?2.8:1.55;
-  e.vx+=dx/d*speed*.055*step;e.vy+=dy/d*speed*.055*step;
-  gravity(e);
-  e.vx*=.99;e.vy*=.99;e.x+=e.vx*step;e.y+=e.vy*step;wrap(e);
-  e.fire-=step;
-  if(e.fire<=0&&d<430){
-   const count=e.type==="boss"?12:1;
-   for(let i=0;i<count;i++){
-    const a=e.angle+(count>1?i*Math.PI*2/count:0);
-    enemyBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*3.3,vy:Math.sin(a)*3.3,life:160});
-   }
-   e.fire=e.type==="boss"?95:rand(95,160);
-  }
-  if(d<22)damage();
- }
- for(let i=enemies.length-1;i>=0;i--)if(enemies[i].hp<=0){killEnemy(enemies[i]);enemies.splice(i,1)}
- for(const b of bullets){b.x+=b.vx*step;b.y+=b.vy*step;b.life-=step}
- for(let i=bullets.length-1;i>=0;i--){
-  const b=bullets[i];let hit=false;
-  for(const e of enemies){
-   if(dist(b,e)<(e.type==="boss"?34:20)){
-    e.hp--;burst(b.x,b.y,"#ffb34e",3,2);hit=true;break;
-   }
-  }
-  if(hit||b.life<=0||b.x<0||b.x>W||b.y<0||b.y>H)bullets.splice(i,1);
- }
- for(const b of enemyBullets){b.x+=b.vx*step;b.y+=b.vy*step;b.life-=step;if(dist(b,player)<15){b.life=0;damage()}}
- enemyBullets=enemyBullets.filter(b=>b.life>0);
- for(const r of rocks){
-  r.x+=r.vx*step;r.y+=r.vy*step;r.rot+=r.spin*step;gravity(r);wrap(r);
-  if(dist(r,player)<r.r+10)damage();
-  for(let i=bullets.length-1;i>=0;i--)if(dist(r,bullets[i])<r.r){burst(r.x,r.y,"#a9a9ba",8,3);rocks.splice(rocks.indexOf(r),1);bullets.splice(i,1);score+=15;break}
- }
- for(const p of particles){p.x+=p.vx*step;p.y+=p.vy*step;p.vx*=.98;p.vy*=.98;p.life-=step}
- particles=particles.filter(p=>p.life>0);
- for(const t of texts){t.y-=.35*step;t.life-=step}
- texts=texts.filter(t=>t.life>0);
- if(shake>0)shake*=.85;
- document.getElementById("score").textContent=score.toLocaleString("pt-PT");
- document.getElementById("kills").textContent=kills;
- document.getElementById("wave").textContent=wave;
- document.getElementById("life").textContent="❤️".repeat(Math.max(0,player.hp))+"🖤".repeat(3-player.hp);
- document.getElementById("message").textContent="";
+function galaxyPosition(which){
+ const p=time;
+ const cx=which==="A"?W*(.26+.23*Math.min(p/100,1)):W*(.76-.23*Math.min(p/100,1));
+ const cy=H*.49+(which==="A"?Math.sin(p*.025)*H*.04:-Math.sin(p*.025)*H*.04);
+ const rotation=(which==="A"?1:-1)*p*.004;
+ return {x:cx,y:cy,rotation};
 }
-function polygon(x,y,r,n,rot,color,stroke){
- ctx.beginPath();
- for(let i=0;i<n;i++){let a=rot+i*Math.PI*2/n;let px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
- ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}
-}
-function draw(){
+function drawGalaxy(points,pos,scale=1,stretch=1){
  ctx.save();
- if(shake>1)ctx.translate(rand(-shake,shake),rand(-shake,shake));
- ctx.fillStyle="#030510";ctx.fillRect(-30,-30,W+60,H+60);
- for(const s of stars){ctx.globalAlpha=s.a;ctx.fillStyle="#c7eaff";ctx.fillRect(s.x,s.y,s.s,s.s)}
+ ctx.translate(pos.x,pos.y);
+ ctx.rotate(pos.rotation);
+ ctx.scale(scale,scale*stretch);
+ for(const s of points){
+  ctx.globalAlpha=s.alpha;
+  ctx.fillStyle=s.color;
+  ctx.beginPath();
+  ctx.arc(s.x-(pos.x),s.y-(pos.y),s.radius,0,TAU);
+  ctx.fill();
+ }
+ ctx.restore();
  ctx.globalAlpha=1;
- // Gravidade e planetas
+}
+function glow(x,y,r,color){
+ const g=ctx.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,color);
+ g.addColorStop(1,"transparent");
+ ctx.fillStyle=g;
+ ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+}
+function drawNebula(){
+ glow(W*.25,H*.45,Math.min(W,H)*.5,"#173c7a19");
+ glow(W*.78,H*.5,Math.min(W,H)*.5,"#772c9b19");
+ if(merged)glow(W*.5,H*.5,Math.min(W,H)*.55,"#a14eff25");
+}
+function drawSolarSystem(cx,cy,scale=1){
+ ctx.save();
+ ctx.translate(cx,cy);
+ ctx.scale(scale,scale);
+ // Órbitas
  for(const p of planets){
-  const g=ctx.createRadialGradient(p.x,p.y,p.r*.2,p.x,p.y,p.r*2.7);
-  g.addColorStop(0,p.color+"aa");g.addColorStop(1,"transparent");
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r*2.7,0,7);ctx.fill();
-  if(p.ring){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-.35);ctx.strokeStyle="#c7a6ff77";ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,p.r*1.7,p.r*.55,0,0,7);ctx.stroke();ctx.restore()}
-  const grad=ctx.createRadialGradient(p.x-p.r*.3,p.y-p.r*.35,2,p.x,p.y,p.r);
-  grad.addColorStop(0,"#ffffff");grad.addColorStop(.2,p.color);grad.addColorStop(1,"#08091c");
-  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,p.d,0,TAU);
+  ctx.strokeStyle="#b6d8ff38";ctx.lineWidth=.7;ctx.stroke();
  }
- // Asteroides
- for(const r of rocks){ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);polygon(0,0,r.r,9,0,"#777889","#c4c7d7");ctx.restore()}
- // Tiros
- ctx.shadowBlur=15;ctx.shadowColor="#4afaff";ctx.fillStyle="#aaffff";
- for(const b of bullets){ctx.beginPath();ctx.arc(b.x,b.y,3,0,7);ctx.fill()}
- ctx.shadowColor="#ff315e";ctx.fillStyle="#ff315e";
- for(const b of enemyBullets){ctx.beginPath();ctx.arc(b.x,b.y,4,0,7);ctx.fill()}
+ glow(0,0,32,"#ff9b20aa");
+ ctx.fillStyle="#ffcf48";
+ ctx.shadowColor="#ffae28";ctx.shadowBlur=25;
+ ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.fill();
  ctx.shadowBlur=0;
- // Inimigos
- for(const e of enemies){
-  ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.angle);
-  const col=e.type==="boss"?"#d52bff":e.type==="heavy"?"#ff8b2c":e.type==="fast"?"#ffe05c":"#ff365e";
-  ctx.shadowBlur=e.type==="boss"?28:12;ctx.shadowColor=col;
-  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(-14,-13);ctx.lineTo(-8,0);ctx.lineTo(-14,13);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(2,0,3,0,7);ctx.fill();
-  ctx.restore();ctx.shadowBlur=0;
-  ctx.fillStyle="#301020";ctx.fillRect(e.x-16,e.y-25,32,4);
-  ctx.fillStyle=col;ctx.fillRect(e.x-16,e.y-25,32*Math.max(0,e.hp/e.max),4);
- }
- // Jogador
- ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle);
- if(player.inv>0&&Math.floor(player.inv/6)%2===0)ctx.globalAlpha=.35;
- ctx.shadowBlur=25;ctx.shadowColor="#22ddff";
- ctx.fillStyle="#31dfff";ctx.beginPath();ctx.moveTo(23,0);ctx.lineTo(-15,-13);ctx.lineTo(-9,0);ctx.lineTo(-15,13);ctx.closePath();ctx.fill();
- ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(2,0,4,0,7);ctx.fill();
- ctx.fillStyle="#ff9d35";ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(-25,-5);ctx.lineTo(-21,0);ctx.lineTo(-25,5);ctx.closePath();ctx.fill();
- ctx.restore();ctx.shadowBlur=0;ctx.globalAlpha=1;
- // Partículas
- for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill()}
- ctx.globalAlpha=1;
- for(const t of texts){ctx.globalAlpha=Math.min(1,t.life/25);ctx.fillStyle="#fff";ctx.font="bold 16px Arial";ctx.textAlign="center";ctx.fillText(t.t,t.x,t.y)}
- ctx.globalAlpha=1;
- // Mira
- ctx.strokeStyle="#70faff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(mouse.x,mouse.y,10,0,7);ctx.moveTo(mouse.x-15,mouse.y);ctx.lineTo(mouse.x-5,mouse.y);ctx.moveTo(mouse.x+5,mouse.y);ctx.lineTo(mouse.x+15,mouse.y);ctx.moveTo(mouse.x,mouse.y-15);ctx.lineTo(mouse.x,mouse.y-5);ctx.moveTo(mouse.x,mouse.y+5);ctx.lineTo(mouse.x,mouse.y+15);ctx.stroke();
+ // Planetas
+ planets.forEach((p,i)=>{
+  const a=solarAngle/(p.period*.8)+i*.5;
+  const x=Math.cos(a)*p.d,y=Math.sin(a)*p.d;
+  glow(x,y,p.r*3,p.color+"55");
+  ctx.fillStyle=p.color;
+  ctx.beginPath();ctx.arc(x,y,p.r,0,TAU);ctx.fill();
+  if(p.name==="Saturno"){
+   ctx.save();ctx.translate(x,y);ctx.rotate(-.3);
+   ctx.strokeStyle="#f2d89a";ctx.lineWidth=2;
+   ctx.beginPath();ctx.ellipse(0,0,p.r*1.8,p.r*.65,0,0,TAU);ctx.stroke();
+   ctx.restore();
+  }
+  if(view==="solar"&&scale>1){
+   ctx.fillStyle="white";ctx.font="11px Arial";
+   ctx.fillText(p.name,x+p.r+4,y-4);
+  }
+ });
  ctx.restore();
 }
-function loop(t){
- const dt=t-last||16;last=t;update(dt);draw();requestAnimationFrame(loop)
+function draw(){
+ ctx.fillStyle="#02030b";
+ ctx.fillRect(0,0,W,H);
+ for(const s of stars){
+  const flicker=.65+.35*Math.sin(time*.06+s.phase);
+  ctx.globalAlpha=s.alpha*flicker;
+  ctx.fillStyle="#d8eaff";
+  ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,TAU);ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ drawNebula();
+ const a=galaxyPosition("A"),b=galaxyPosition("B");
+ const separation=Math.abs(b.x-a.x);
+ const mergeFactor=Math.max(0,1-separation/(W*.55));
+ const distortion=mergeFactor*1.3;
+ if(time<105){
+  drawGalaxy(galaxyA,a,1+distortion*.2,1+distortion*.3);
+  drawGalaxy(galaxyB,b,1+distortion*.2,1+distortion*.3);
+  // Núcleos luminosos
+  glow(a.x,a.y,80,"#5baeff44");
+  glow(b.x,b.y,80,"#d98cff44");
+  ctx.fillStyle="#eaf7ff";ctx.beginPath();ctx.arc(a.x,a.y,4,0,TAU);ctx.fill();
+  ctx.fillStyle="#fff0ff";ctx.beginPath();ctx.arc(b.x,b.y,4,0,TAU);ctx.fill();
+ }else{
+  merged=true;
+  const cx=W*.5,cy=H*.49;
+  // Galáxia final elíptica simplificada
+  ctx.save();
+  ctx.translate(cx,cy);ctx.rotate(.2);
+  const g=ctx.createRadialGradient(0,0,5,0,0,Math.min(W,H)*.4);
+  g.addColorStop(0,"#fff5d9");
+  g.addColorStop(.12,"#c79aff");
+  g.addColorStop(.4,"#714cbd88");
+  g.addColorStop(1,"transparent");
+  ctx.fillStyle=g;
+  ctx.beginPath();ctx.ellipse(0,0,Math.min(W,H)*.42,Math.min(W,H)*.19,0,0,TAU);ctx.fill();
+  ctx.restore();
+  // Espirais de estrelas remanescentes
+  for(let i=0;i<350;i++){
+   const ang=i*.17+time*.003;
+   const r=rand(30,Math.min(W,H)*.32);
+   const x=cx+Math.cos(ang)*r*1.3;
+   const y=cy+Math.sin(ang)*r*.55;
+   ctx.fillStyle=i%4?"#c5a5ff":"#fff";
+   ctx.globalAlpha=rand(.2,.8);
+   ctx.fillRect(x,y,rand(1,2),rand(1,2));
+  }
+  ctx.globalAlpha=1;
+  glow(cx,cy,80,"#fff0c966");
+ }
+ // Sistema solar: permanece assinalado durante a colisão
+ let solarX=W*.5,solarY=H*.5;
+ if(time<105){
+  const p=galaxyPosition("A");
+  solarX=p.x+Math.min(W,H)*.045;
+  solarY=p.y+Math.min(W,H)*.012;
+ }else{
+  solarX=W*.5+Math.min(W,H)*.12;
+  solarY=H*.5+Math.min(W,H)*.04;
+ }
+ if(view==="solar"){
+  ctx.fillStyle="#02030b";
+  ctx.fillRect(0,0,W,H);
+  drawNebula();
+  drawSolarSystem(W/2,H/2,Math.min(W,H)/260);
+  ctx.fillStyle="#fff";
+  ctx.font="bold 20px Arial";ctx.textAlign="center";
+  ctx.fillText("O SISTEMA SOLAR",W/2,45);
+  ctx.font="12px Arial";
+  ctx.fillStyle="#a9c8ef";
+  ctx.fillText("Representação ampliada — distâncias e tamanhos não estão à escala",W/2,65);
+ }else{
+  // Marca do Sistema Solar
+  glow(solarX,solarY,35,"#ffe67a66");
+  ctx.strokeStyle="#fff1a3";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(solarX,solarY,13+Math.sin(time*.12)*3,0,TAU);ctx.stroke();
+  ctx.fillStyle="#ffe78a";
+  ctx.beginPath();ctx.arc(solarX,solarY,4,0,TAU);ctx.fill();
+  ctx.font="bold 12px Arial";ctx.textAlign="left";
+  ctx.fillText("☀ SISTEMA SOLAR",solarX+18,solarY-12);
+ }
+ // Partículas da colisão
+ if(time>55&&time<130){
+  for(let i=0;i<3;i++){
+   const x=W*.5+rand(-W*.3,W*.3),y=H*.5+rand(-H*.25,H*.25);
+   ctx.globalAlpha=.5;
+   glow(x,y,rand(10,30),"#c58bff22");
+  }
+  ctx.globalAlpha=1;
+ }
+ ctx.textAlign="left";
+}
+function loop(){
+ if(!paused){
+  time+=.025*speed;
+  solarAngle+=.025*speed;
+ }
+ draw();
+ document.getElementById("year").textContent=(time*0.05).toFixed(1)+" MIL MILHÕES DE ANOS";
+ let phase="APROXIMAÇÃO";
+ if(time>40)phase="INTERAÇÃO GRAVITACIONAL";
+ if(time>75)phase="COLISÃO E FUSÃO";
+ if(time>105)phase="NOVA GALÁXIA";
+ document.getElementById("phase").textContent="FASE: "+phase;
+ requestAnimationFrame(loop);
+}
+function togglePause(){
+ paused=!paused;
+ document.getElementById("pauseBtn").textContent=paused?"▶ CONTINUAR":"⏸ PAUSAR";
+}
+function changeSpeed(s){speed=s}
+function solarView(){
+ view="solar";
+ document.getElementById("solarLabel").style.display="block";
+ document.getElementById("title").style.display="none";
+ document.getElementById("info").textContent="Vista ampliada do Sistema Solar. Os tamanhos e distâncias são ilustrativos, não estão à escala.";
+}
+function wideView(){
+ view="wide";
+ document.getElementById("solarLabel").style.display="none";
+ document.getElementById("title").style.display="block";
+ document.getElementById("info").textContent="Acompanhe a aproximação, interação gravitacional e fusão das galáxias.";
 }
 function restart(){
- score=0;kills=0;wave=1;over=false;paused=false;spawnTimer=0;rockTimer=0;bossTimer=0;
- bullets=[];enemyBullets=[];enemies=[];rocks=[];particles=[];texts=[];
- player.x=W/2;player.y=H/2;player.vx=0;player.vy=0;player.hp=3;player.inv=100;
- document.getElementById("message").textContent="";
+ time=0;solarAngle=0;merged=false;paused=false;
+ document.getElementById("pauseBtn").textContent="⏸ PAUSAR";
+ wideView();
 }
-addEventListener("keydown",e=>{
- keys[e.key]=true;keys[e.key.toLowerCase()]=true;
- if([" ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))e.preventDefault();
- if(e.key.toLowerCase()==="p"&&!over){paused=!paused;document.getElementById("message").textContent=paused?"⏸ PAUSA":""}
- if(e.key==="Enter"&&over)restart();
-});
-addEventListener("keyup",e=>{keys[e.key]=false;keys[e.key.toLowerCase()]=false});
-canvas.addEventListener("pointermove",e=>{mouse.x=e.clientX;mouse.y=e.clientY});
-canvas.addEventListener("pointerdown",e=>{mouse.down=true;mouse.x=e.clientX;mouse.y=e.clientY});
-addEventListener("pointerup",()=>mouse.down=false);
-document.getElementById("fire").onpointerdown=()=>keys.fire=true;
-document.getElementById("fire").onpointerup=()=>keys.fire=false;
-document.getElementById("fire").onpointerleave=()=>keys.fire=false;
-document.getElementById("boost").onpointerdown=()=>boosting=true;
-document.getElementById("boost").onpointerup=()=>boosting=false;
-document.getElementById("boost").onpointerleave=()=>boosting=false;
-requestAnimationFrame(loop);
+loop();
 </script>
 </body>
 </html>
