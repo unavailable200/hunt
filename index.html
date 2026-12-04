@@ -3,905 +3,1106 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>CHROMA RUSH — Neon Arcade</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b13">
+<title>AFTERLIGHT — O Último Segredo</title>
 
-:root{
- --bg:#080711;
- --panel:#111021;
- --cyan:#35f5ff;
- --pink:#ff36bd;
- --purple:#9b5cff;
- --yellow:#ffe45c;
- --green:#51ffae;
- --white:#f6f5ff;
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --gold: #d7b77a;
+  --white: #f3f0e9;
+  --muted: #a4a4ad;
+  --panel: rgba(10,13,22,.88);
 }
-*{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;
- background:var(--bg);color:var(--white);
- font-family:'Rajdhani',sans-serif;
- overflow:hidden;
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  background: #080b13;
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
 }
-body{
- background:
- radial-gradient(ellipse at 50% 40%,#21153e 0%,transparent 55%),
- radial-gradient(ellipse at 10% 90%,#102342 0%,transparent 50%),
- #080711;
+
+button { font: inherit; }
+
+#game {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(90deg, rgba(4,7,14,.86), rgba(4,7,14,.25) 60%, rgba(4,7,14,.68)),
+    linear-gradient(0deg, #080b13 0%, transparent 65%),
+    url('https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=2200&q=90') center/cover;
 }
-button{font:inherit}
-#app{
- width:100%;height:100dvh;
- display:flex;flex-direction:column;
- align-items:center;
- padding:10px 12px;
+
+#game::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 70% 40%, rgba(85,104,144,.18), transparent 50%),
+    linear-gradient(180deg, rgba(4,7,13,.25), transparent 40%, #080b13 100%);
+  z-index: -1;
 }
-header{
- width:min(100%,760px);
- display:flex;justify-content:space-between;
- align-items:center;padding:4px 5px 12px;
+
+.noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .09;
+  z-index: 20;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
 }
-.logo{
- font-family:Orbitron,sans-serif;
- font-weight:900;font-size:clamp(21px,5vw,36px);
- letter-spacing:2px;
- color:#fff;
- text-shadow:0 0 8px var(--cyan),0 0 24px #a44cff;
+
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 27px 5vw;
 }
-.logo span{color:var(--pink)}
-.tag{
- font-family:Orbitron,sans-serif;
- font-size:9px;letter-spacing:2px;
- color:var(--cyan);opacity:.8;
+
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 23px;
+  letter-spacing: 7px;
+  color: var(--gold);
 }
-.layout{
- display:grid;
- grid-template-columns:145px minmax(240px,360px) 145px;
- gap:12px;
- align-items:start;
- width:min(100%,690px);
- justify-content:center;
+
+.chapter {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #b6b3ad;
+  text-transform: uppercase;
 }
-.panel{
- background:linear-gradient(145deg,#19152bdf,#0d0c19f5);
- border:1px solid #ffffff17;
- border-radius:13px;
- padding:12px;
- box-shadow:0 8px 30px #0007,inset 0 1px #ffffff12;
+
+.top-actions { display: flex; gap: 10px; }
+
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255,255,255,.2);
+  background: rgba(10,13,22,.4);
+  color: white;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: .25s;
+  backdrop-filter: blur(12px);
 }
-.panel-title{
- font-family:Orbitron,sans-serif;
- font-size:9px;letter-spacing:2px;
- color:#9e9ab8;margin-bottom:9px;
+
+.icon-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: translateY(-2px);
 }
-.score{
- font-family:Orbitron,sans-serif;
- font-size:23px;font-weight:800;
- color:white;
- text-shadow:0 0 14px var(--cyan);
+
+.scene-label {
+  position: absolute;
+  top: 19%;
+  left: 7%;
+  z-index: 5;
+  color: rgba(255,255,255,.56);
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
 }
-.stat{margin-bottom:15px}
-.stat small{display:block;color:#8f8ba8;font-size:12px}
-.value{
- font-family:Orbitron,sans-serif;
- font-size:17px;font-weight:700;
+
+.scene-label span { color: var(--gold); }
+
+.character-area {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  z-index: 2;
 }
-#score{color:var(--cyan)}
-#best{color:var(--yellow)}
-#combo{color:var(--pink)}
-#level{color:var(--green)}
-.preview{
- display:flex;align-items:center;justify-content:center;
- min-height:105px;
+
+.character {
+  position: absolute;
+  height: min(78vh, 790px);
+  width: min(46vw, 600px);
+  bottom: -5%;
+  left: 50%;
+  transform: translateX(-50%);
+  object-fit: cover;
+  object-position: center 22%;
+  mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
+  filter: brightness(.84) contrast(1.06);
+  opacity: 0;
+  transition: opacity .8s ease, transform 1s ease, filter .5s ease;
 }
-.preview canvas{max-width:100%}
-#holdPreview{min-height:90px}
-.game-wrap{
- position:relative;
- border-radius:14px;
- padding:5px;
- background:linear-gradient(135deg,#35f5ff,#9b5cff,#ff36bd);
- box-shadow:0 0 18px #9b5cff55,0 0 45px #35f5ff20;
+
+.character.active {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  animation: arrive 1.1s ease both;
 }
-.game-inner{
- position:relative;
- overflow:hidden;
- border-radius:10px;
- background:#080914;
+
+.character.left {
+  left: 29%;
+  transform: translateX(-50%) scale(.91);
 }
-#game{
- display:block;width:100%;height:auto;
- image-rendering:pixelated;
+
+.character.right {
+  left: 72%;
+  transform: translateX(-50%) scale(.91);
 }
-#flash{
- position:absolute;inset:0;
- pointer-events:none;opacity:0;
- background:white;
+
+@keyframes arrive {
+  from { opacity: 0; transform: translate(-50%, 25px) scale(.97); }
+  to { opacity: 1; }
 }
-#overlay{
- position:absolute;inset:0;
- display:flex;flex-direction:column;
- align-items:center;justify-content:center;
- background:#080711df;
- backdrop-filter:blur(8px);
- text-align:center;padding:20px;
- z-index:5;
+
+.character-glow {
+  position: absolute;
+  width: 45vw;
+  height: 45vw;
+  max-width: 650px;
+  max-height: 650px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(173,139,92,.13), transparent 68%);
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: -1;
 }
-#overlay h1{
- font-family:Orbitron,sans-serif;
- font-size:clamp(25px,7vw,39px);
- margin:0 0 9px;
- color:white;
- text-shadow:0 0 12px var(--cyan),0 0 28px var(--pink);
+
+.dialogue-wrap {
+  position: absolute;
+  z-index: 10;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0 6vw 5vh;
+  background: linear-gradient(0deg, rgba(5,7,13,.99) 0%, rgba(5,7,13,.94) 65%, transparent 100%);
 }
-#overlay p{color:#c3bddc;font-size:16px;margin:6px 0 18px}
-.primary{
- border:0;border-radius:8px;
- padding:13px 25px;
- background:linear-gradient(100deg,#35dfff,#a45aff,#ff36bd);
- color:white;font-family:Orbitron,sans-serif;
- font-size:12px;font-weight:800;letter-spacing:1px;
- cursor:pointer;
- box-shadow:0 0 20px #9b5cff66;
- transition:.15s;
+
+.dialogue {
+  max-width: 980px;
+  margin: 0 auto;
+  padding-top: 60px;
 }
-.primary:active{transform:scale(.94)}
-.small-btn{
- width:100%;border:1px solid #ffffff1b;
- border-radius:7px;background:#ffffff09;
- color:#e7e3ff;padding:9px 5px;
- margin-top:7px;cursor:pointer;
- font-weight:700;
+
+.speaker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
 }
-.small-btn:active{background:#ffffff20}
-.side-buttons{margin-top:12px}
-.controls{
- width:min(100%,690px);
- display:flex;justify-content:space-between;
- gap:8px;margin-top:12px;
+
+.speaker-line {
+  height: 1px;
+  width: 32px;
+  background: var(--gold);
 }
-.control-group{display:flex;gap:7px}
-.ctrl{
- min-width:48px;height:43px;
- border:1px solid #ffffff22;
- background:linear-gradient(145deg,#242039,#111020);
- color:white;border-radius:9px;
- font-size:17px;font-weight:700;
- box-shadow:0 4px 12px #0007;
- touch-action:none;
+
+.speaker-name {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-transform: uppercase;
+  font-weight: 600;
 }
-.ctrl:active{background:#6540a0;transform:scale(.94)}
-.ctrl.wide{min-width:65px;font-size:12px}
-.footer{
- width:min(100%,690px);
- display:flex;justify-content:space-between;
- color:#77738e;font-size:11px;
- margin-top:10px;
+
+.dialogue-text {
+  min-height: 86px;
+  max-width: 850px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(24px, 3.2vw, 39px);
+  line-height: 1.25;
+  letter-spacing: .2px;
+  color: #f5f0e8;
+  text-shadow: 0 2px 20px rgba(0,0,0,.4);
 }
-#toast{
- position:absolute;top:17%;left:50%;
- transform:translateX(-50%) scale(.6);
- opacity:0;pointer-events:none;
- font-family:Orbitron,sans-serif;
- font-size:clamp(19px,5vw,29px);
- font-weight:900;white-space:nowrap;
- color:white;
- text-shadow:0 0 10px var(--cyan),0 0 25px var(--pink);
- z-index:4;
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: .85em;
+  background: var(--gold);
+  margin-left: 4px;
+  animation: blink .7s infinite;
+  vertical-align: middle;
 }
-#toast.show{animation:toast .85s ease-out}
-@keyframes toast{
- 0%{opacity:0;transform:translateX(-50%) scale(.5)}
- 25%{opacity:1;transform:translateX(-50%) scale(1.2)}
- 75%{opacity:1;transform:translateX(-50%) scale(1)}
- 100%{opacity:0;transform:translateX(-50%) scale(.9)}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.dialogue-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-top: 28px;
 }
-@media(max-width:540px){
- #app{padding:7px 8px}
- .layout{grid-template-columns:65px minmax(0,1fr) 65px;gap:7px}
- .panel{padding:7px}
- .panel-title{font-size:7px;letter-spacing:1px}
- .score{font-size:15px}
- .value{font-size:13px}
- .stat{margin-bottom:10px}
- .preview{min-height:75px}
- #holdPreview{min-height:65px}
- .small-btn{font-size:10px;padding:7px 2px}
- .controls{margin-top:9px}
- .ctrl{min-width:40px;height:40px}
- .footer{font-size:9px}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #777984;
+  font-size: 10px;
+  letter-spacing: 2px;
 }
-@media(max-height:680px){
- #app{padding-top:3px}
- header{padding-bottom:5px}
- .panel{padding:7px}
- .stat{margin-bottom:7px}
- .preview{min-height:65px}
- .controls{margin-top:5px}
- .ctrl{height:36px}
- .footer{margin-top:4px}
+
+.progress-track {
+  width: 110px;
+  height: 2px;
+  background: rgba(255,255,255,.15);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--gold);
+  transition: width .5s;
+}
+
+.next-btn {
+  border: 1px solid rgba(215,183,122,.65);
+  background: transparent;
+  color: var(--gold);
+  padding: 13px 22px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.next-btn:hover {
+  background: var(--gold);
+  color: #101018;
+}
+
+.next-btn:disabled { opacity: .35; cursor: default; }
+
+.choices {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+  max-width: 850px;
+  margin-top: 24px;
+}
+
+.choice {
+  position: relative;
+  text-align: left;
+  padding: 17px 19px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.045);
+  color: #eee9df;
+  cursor: pointer;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  transition: .25s;
+  backdrop-filter: blur(8px);
+}
+
+.choice::before {
+  content: "↗";
+  color: var(--gold);
+  margin-right: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+}
+
+.choice:hover {
+  border-color: var(--gold);
+  background: rgba(215,183,122,.12);
+  transform: translateY(-3px);
+}
+
+.choice:disabled { opacity: .4; }
+
+.hint {
+  color: rgba(255,255,255,.35);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+  background: rgba(4,6,12,.76);
+  backdrop-filter: blur(12px);
+  transition: opacity .7s;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.title-card { max-width: 700px; }
+
+.eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+}
+
+.main-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(60px, 10vw, 112px);
+  font-weight: 400;
+  line-height: .9;
+  letter-spacing: 5px;
+  margin: 25px 0;
+  text-shadow: 0 10px 60px rgba(0,0,0,.6);
+}
+
+.main-title span {
+  display: block;
+  color: var(--gold);
+  font-style: italic;
+}
+
+.subtitle {
+  max-width: 430px;
+  margin: 0 auto;
+  color: #c1bdba;
+  line-height: 1.8;
+  font-size: 13px;
+}
+
+.start-btn {
+  margin-top: 40px;
+  padding: 17px 38px;
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: #11121a;
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.start-btn:hover {
+  background: transparent;
+  color: var(--gold);
+  transform: scale(1.04);
+}
+
+.footer-note {
+  margin-top: 35px;
+  color: rgba(255,255,255,.32);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flash.active { animation: flash .55s ease; }
+
+@keyframes flash {
+  0% { opacity: .65; }
+  100% { opacity: 0; }
+}
+
+#rain {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: .45;
+}
+
+.ending-tag {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 8px 14px;
+  border: 1px solid rgba(215,183,122,.5);
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+@media(max-width:700px) {
+  #game { min-height: 540px; }
+  .topbar { padding: 18px 20px; }
+  .logo { font-size: 17px; letter-spacing: 4px; }
+  .chapter { display: none; }
+  .scene-label { top: 13%; left: 22px; font-size: 8px; }
+  .character {
+    height: 65vh;
+    width: 90vw;
+    bottom: 20%;
+    object-position: center 18%;
+  }
+  .character.left { left: 50%; }
+  .character.right { left: 50%; }
+  .dialogue-wrap { padding: 0 22px 24px; }
+  .dialogue { padding-top: 45px; }
+  .dialogue-text { font-size: 29px; min-height: 105px; }
+  .dialogue-bottom { margin-top: 18px; }
+  .choices { grid-template-columns: 1fr; gap: 8px; margin-top: 17px; }
+  .choice { padding: 13px 14px; font-size: 18px; }
+  .hint { display: none; }
+  .progress-track { width: 65px; }
+  .next-btn { padding: 12px 15px; }
+  .character-glow { top: 8%; width: 90vw; height: 90vw; }
 }
 </style>
 </head>
+
 <body>
-<div id="app">
-<header>
- <div>
-  <div class="logo">CHROMA<span> RUSH</span></div>
-  <div class="tag">COLOR DESTRUCTION SYSTEM</div>
- </div>
- <div class="tag">ARCADE 01</div>
-</header>
+<div id="game">
 
-<div class="layout">
- <aside class="panel">
-  <div class="panel-title">YOUR SCORE</div>
-  <div class="stat"><div class="score" id="score">000000</div><small>PONTUAÇÃO</small></div>
-  <div class="stat"><div class="value" id="best">000000</div><small>RECORDE</small></div>
-  <div class="stat"><div class="value" id="combo">x0</div><small>COMBO</small></div>
-  <div class="stat"><div class="value" id="level">01</div><small>NÍVEL</small></div>
-  <div class="stat"><div class="value" id="lines">0</div><small>LINHAS</small></div>
- </aside>
+  <div class="noise"></div>
+  <canvas id="rain"></canvas>
+  <div class="flash" id="flash"></div>
 
- <main class="game-wrap" id="gameWrap">
-  <div class="game-inner">
-   <canvas id="game" width="300" height="600"></canvas>
-   <div id="flash"></div>
-   <div id="toast"></div>
-   <div id="overlay">
-    <h1>CHROMA RUSH</h1>
-    <p>Encaixa as peças. Destrói as linhas.<br>Entra no modo de combos infinitos.</p>
-    <button class="primary" id="startBtn">START GAME</button>
-    <p style="font-size:11px;margin-top:16px">WASD / SETAS para jogar</p>
-   </div>
+  <header class="topbar">
+    <div class="logo">AFTERLIGHT</div>
+    <div class="chapter" id="chapter">PRÓLOGO · A TEMPESTADE</div>
+    <div class="top-actions">
+      <button class="icon-btn" id="soundBtn" title="Som">♫</button>
+      <button class="icon-btn" id="voiceBtn" title="Voz">◉</button>
+    </div>
+  </header>
+
+  <div class="scene-label">
+    <span>23:47</span> &nbsp; · &nbsp; HOTEL MONTE NEGRO
   </div>
- </main>
 
- <aside class="panel">
-  <div class="panel-title">NEXT BLOCK</div>
-  <div class="preview"><canvas id="next" width="120" height="110"></canvas></div>
-  <div class="panel-title" style="margin-top:12px">HOLD BLOCK</div>
-  <div class="preview" id="holdPreview"><canvas id="hold" width="120" height="90"></canvas></div>
-  <button class="small-btn" id="holdBtn">HOLD [C]</button>
-  <button class="small-btn" id="pauseBtn">PAUSE [P]</button>
-  <button class="small-btn" id="soundBtn">SOUND: ON</button>
- </aside>
-</div>
+  <div class="character-area">
+    <div class="character-glow"></div>
+    <img class="character" id="portrait"
+      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=90"
+      alt="Personagem principal">
+  </div>
 
-<div class="controls">
- <div class="control-group">
-  <button class="ctrl" data-action="left">◀</button>
-  <button class="ctrl" data-action="right">▶</button>
-  <button class="ctrl" data-action="down">▼</button>
- </div>
- <div class="control-group">
-  <button class="ctrl wide" data-action="rotate">ROTATE</button>
-  <button class="ctrl wide" data-action="drop">DROP</button>
- </div>
-</div>
-<div class="footer">
- <span>CHROMA RUSH © ARCADE</span>
- <span>BUILD YOUR LEGEND</span>
-</div>
+  <section class="dialogue-wrap">
+    <div class="dialogue">
+      <div class="speaker">
+        <div class="speaker-line"></div>
+        <div class="speaker-name" id="speaker">Narrador</div>
+      </div>
+
+      <div class="dialogue-text" id="dialogueText">
+        A chuva não parava...
+      </div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="dialogue-bottom" id="dialogueBottom">
+        <div class="progress">
+          <span id="sceneNumber">01</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span>HISTÓRIA</span>
+        </div>
+
+        <div class="hint">ESPAÇO PARA CONTINUAR</div>
+        <button class="next-btn" id="nextBtn">Continuar →</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="overlay" id="intro">
+    <div class="title-card">
+      <div class="eyebrow">UMA EXPERIÊNCIA INTERATIVA</div>
+      <h1 class="main-title">AFTER<span>LIGHT</span></h1>
+      <p class="subtitle">
+        Algumas pessoas entram nas nossas vidas por acaso.
+        Outras regressam para terminar aquilo que começaram.
+        Esta noite, vais descobrir a diferença.
+      </p>
+      <button class="start-btn" id="startBtn">COMEÇAR A HISTÓRIA</button>
+      <div class="footer-note">USA AUSCULTADORES · ESCOLHE COM CUIDADO</div>
+    </div>
+  </div>
+
 </div>
 
 <script>
-'use strict';
-
-// =============================
-// CONFIGURAÇÃO
-// =============================
-
-const COLS=10,ROWS=20,SIZE=30;
-const canvas=document.getElementById('game');
-const ctx=canvas.getContext('2d');
-const nextCanvas=document.getElementById('next');
-const nextCtx=nextCanvas.getContext('2d');
-const holdCanvas=document.getElementById('hold');
-const holdCtx=holdCanvas.getContext('2d');
-
-const COLORS=[
- '#35f5ff','#ff36bd','#a45aff',
- '#ffe45c','#51ffae','#ff914d','#638cff'
-];
-
-const SHAPES=[
- [[1,1,1,1]],
- [[1,1],[1,1]],
- [[0,1,0],[1,1,1]],
- [[1,0,0],[1,1,1]],
- [[0,0,1],[1,1,1]],
- [[1,1,0],[0,1,1]],
- [[0,1,1],[1,1,0]]
-];
-
-let board=[];
-let current=null,next=null,held=null;
-let canHold=true;
-let score=0,lines=0,level=1,combo=0;
-let best=Number(localStorage.getItem('chromaBest')||0);
-let running=false,paused=false,gameOver=false;
-let lastTime=0,dropTimer=0;
-let dropInterval=850;
-let particles=[];
-let floatingTexts=[];
-let shake=0,flash=0;
-let soundOn=true,audio=null;
-let lastClear=0;
-let animationId=0;
-
-const $=id=>document.getElementById(id);
-$('best').textContent=String(best).padStart(6,'0');
-
-// =============================
-// AUDIO PROCEDURAL
-// =============================
-
-function initAudio(){
- if(audio)return;
- const AC=window.AudioContext||window.webkitAudioContext;
- if(AC)audio=new AC();
-}
-
-function tone(freq,duration=.12,type='sine',volume=.06){
- if(!soundOn)return;
- initAudio();
- if(!audio)return;
- const osc=audio.createOscillator();
- const gain=audio.createGain();
- osc.type=type;
- osc.frequency.setValueAtTime(freq,audio.currentTime);
- gain.gain.setValueAtTime(volume,audio.currentTime);
- gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
- osc.connect(gain);gain.connect(audio.destination);
- osc.start();osc.stop(audio.currentTime+duration);
-}
-
-function playClear(count,mono){
- const base=mono?850:500;
- for(let i=0;i<count;i++){
-  setTimeout(()=>tone(base+i*150,.3,'sine',.075),i*65);
- }
- tone(110,.22,'sawtooth',.045);
-}
-function playDrop(){tone(100,.09,'triangle',.04)}
-function playMove(){tone(250,.045,'sine',.018)}
-function playRotate(){tone(420,.065,'triangle',.035)}
-function playCombo(){tone(1000,.4,'sawtooth',.07)}
-
-// =============================
-// TABULEIRO E PEÇAS
-// =============================
-
-function emptyBoard(){
- return Array.from({length:ROWS},()=>Array(COLS).fill(null));
-}
-
-function randomPiece(){
- const i=Math.floor(Math.random()*SHAPES.length);
- return {
-  shape:SHAPES[i].map(row=>row.slice()),
-  color:COLORS[i],
-  id:i,
-  x:3,y:0
- };
-}
-
-function spawn(){
- current=next||randomPiece();
- current.x=Math.floor((COLS-current.shape[0].length)/2);
- current.y=0;
- next=randomPiece();
- canHold=true;
- drawPreviews();
- if(collides(current,0,0))endGame();
-}
-
-function collides(piece,dx,dy,shape=piece.shape){
- for(let y=0;y<shape.length;y++){
-  for(let x=0;x<shape[y].length;x++){
-   if(!shape[y][x])continue;
-   const bx=piece.x+x+dx;
-   const by=piece.y+y+dy;
-   if(bx<0||bx>=COLS||by>=ROWS)return true;
-   if(by>=0&&board[by][bx])return true;
-  }
- }
- return false;
-}
-
-function rotateMatrix(matrix){
- return matrix[0].map((_,i)=>matrix.map(row=>row[i]).reverse());
-}
-
-function rotate(){
- if(!running||paused||!current)return;
- const rotated=rotateMatrix(current.shape);
- for(const offset of [0,-1,1,-2,2]){
-  if(!collides(current,offset,0,rotated)){
-   current.x+=offset;
-   current.shape=rotated;
-   playRotate();
-   return;
-  }
- }
-}
-
-function move(dx,dy){
- if(!running||paused||!current)return false;
- if(!collides(current,dx,dy)){
-  current.x+=dx;
-  current.y+=dy;
-  if(dx)playMove();
-  return true;
- }
- return false;
-}
-
-function lockPiece(){
- if(!current)return;
- for(let y=0;y<current.shape.length;y++){
-  for(let x=0;x<current.shape[y].length;x++){
-   if(!current.shape[y][x])continue;
-   const by=current.y+y,bx=current.x+x;
-   if(by<0){endGame();return;}
-   board[by][bx]=current.color;
-  }
- }
- playDrop();
- clearLines();
- if(!gameOver)spawn();
-}
-
-function hardDrop(){
- if(!running||paused||!current)return;
- let distance=0;
- while(!collides(current,0,1)){
-  current.y++;distance++;
- }
- score+=distance*2;
- updateStats();
- lockPiece();
- shake=Math.max(shake,2);
-}
-
-function holdPiece(){
- if(!running||paused||!canHold||!current)return;
- const old=current;
- if(held){
-  current=held;
-  current.x=Math.floor((COLS-current.shape[0].length)/2);
-  current.y=0;
- }else{
-  spawn();
- }
- held={shape:old.shape.map(r=>r.slice()),color:old.color,id:old.id,x:0,y:0};
- canHold=false;
- drawPreviews();
-}
-
-// =============================
-// LINHAS E COMBOS
-// =============================
-
-function clearLines(){
- let removed=[];
- for(let y=ROWS-1;y>=0;y--){
-  if(board[y].every(Boolean)){
-   const colors=board[y];
-   const mono=colors.every(c=>c===colors[0]);
-   removed.push({row:y,mono,color:colors[0]});
-   board.splice(y,1);
-   board.unshift(Array(COLS).fill(null));
-   y++;
-  }
- }
-
- if(!removed.length){
-  combo=0;
-  updateStats();
-  return;
- }
-
- const count=removed.length;
- const monoCount=removed.filter(r=>r.mono).length;
- combo++;
- lines+=count;
-
- const base=[0,100,300,500,800][Math.min(count,4)];
- const bonus=monoCount*250;
- const comboBonus=Math.max(0,combo-1)*150;
- const points=(base+bonus+comboBonus)*level;
- score+=points;
-
- level=1+Math.floor(lines/8);
- dropInterval=Math.max(90,850-(level-1)*65);
-
- removed.forEach((r,index)=>{
-  for(let x=0;x<COLS;x++){
-   burst((x+.5)*SIZE,(r.row+.5)*SIZE,r.color,5);
-  }
- });
-
- shake=Math.min(14,4+count*3+monoCount*2);
- flash=monoCount?1:.5;
- playClear(count,monoCount>0);
-
- if(count>=4)showToast('ULTRA CLEAR!');
- else if(monoCount>0)showToast('MONOCHROME BONUS!');
- else if(combo>=3)showToast('MEGA COMBO x'+combo);
- else if(count>=2)showToast('MULTI CLEAR!');
-
- floatingTexts.push({
-  x:150,y:270,text:'+'+points,
-  life:1,color:monoCount?'#ffe45c':'#35f5ff'
- });
-
- if(combo>=2)playCombo();
- updateStats();
-}
-
-function updateStats(){
- $('score').textContent=String(score).padStart(6,'0');
- $('best').textContent=String(best).padStart(6,'0');
- $('combo').textContent='x'+combo;
- $('level').textContent=String(level).padStart(2,'0');
- $('lines').textContent=lines;
-
- if(score>best){
-  best=score;
-  localStorage.setItem('chromaBest',best);
-  $('best').textContent=String(best).padStart(6,'0');
- }
-}
-
-// =============================
-// EFEITOS E PARTÍCULAS
-// =============================
-
-function burst(x,y,color,count=12){
- for(let i=0;i<count;i++){
-  const a=Math.random()*Math.PI*2;
-  const speed=50+Math.random()*240;
-  particles.push({
-   x,y,
-   vx:Math.cos(a)*speed,
-   vy:Math.sin(a)*speed,
-   life:.45+Math.random()*.65,
-   maxLife:.9,
-   size:2+Math.random()*5,
-   color
-  });
- }
-}
-
-function updateEffects(dt){
- for(let i=particles.length-1;i>=0;i--){
-  const p=particles[i];
-  p.x+=p.vx*dt;
-  p.y+=p.vy*dt;
-  p.vx*=Math.pow(.08,dt);
-  p.vy*=Math.pow(.08,dt);
-  p.vy+=130*dt;
-  p.life-=dt;
-  if(p.life<=0)particles.splice(i,1);
- }
- for(let i=floatingTexts.length-1;i>=0;i--){
-  const f=floatingTexts[i];
-  f.y-=45*dt;
-  f.life-=dt;
-  if(f.life<=0)floatingTexts.splice(i,1);
- }
- shake=Math.max(0,shake-25*dt);
- flash=Math.max(0,flash-3*dt);
-}
-
-function drawEffects(){
- for(const p of particles){
-  ctx.save();
-  ctx.globalAlpha=Math.max(0,p.life/p.maxLife);
-  ctx.shadowBlur=15;
-  ctx.shadowColor=p.color;
-  ctx.fillStyle=p.color;
-  ctx.fillRect(p.x,p.y,p.size,p.size);
-  ctx.restore();
- }
- for(const f of floatingTexts){
-  ctx.save();
-  ctx.globalAlpha=Math.max(0,f.life);
-  ctx.font='bold 27px Orbitron, sans-serif';
-  ctx.textAlign='center';
-  ctx.shadowBlur=18;
-  ctx.shadowColor=f.color;
-  ctx.fillStyle=f.color;
-  ctx.fillText(f.text,f.x,f.y);
-  ctx.restore();
- }
-}
-
-// =============================
-// RENDERIZAÇÃO
-// =============================
-
-function drawBlock(context,x,y,size,color,ghost=false){
- context.save();
- context.globalAlpha=ghost?.22:1;
-
- const grad=context.createLinearGradient(x,y,x+size,y+size);
- grad.addColorStop(0,'#ffffff');
- grad.addColorStop(.2,color);
- grad.addColorStop(1,color);
-
- context.fillStyle=ghost?color:grad;
- context.shadowBlur=ghost?0:12;
- context.shadowColor=color;
- context.fillRect(x+2,y+2,size-4,size-4);
-
- context.shadowBlur=0;
- context.strokeStyle=ghost?'#ffffff30':'#ffffff88';
- context.lineWidth=1;
- context.strokeRect(x+3,y+3,size-6,size-6);
-
- if(!ghost){
-  context.fillStyle='#ffffff45';
-  context.fillRect(x+5,y+5,size-10,3);
-  context.fillRect(x+5,y+5,3,size-10);
- }
- context.restore();
-}
-
-function drawBoard(){
- ctx.clearRect(0,0,300,600);
-
- const bg=ctx.createLinearGradient(0,0,300,600);
- bg.addColorStop(0,'#0e0d1d');
- bg.addColorStop(1,'#080914');
- ctx.fillStyle=bg;
- ctx.fillRect(0,0,300,600);
-
- // Grelha
- ctx.strokeStyle='#ffffff0a';
- ctx.lineWidth=1;
- for(let x=0;x<=COLS;x++){
-  ctx.beginPath();ctx.moveTo(x*SIZE,0);
-  ctx.lineTo(x*SIZE,600);ctx.stroke();
- }
- for(let y=0;y<=ROWS;y++){
-  ctx.beginPath();ctx.moveTo(0,y*SIZE);
-  ctx.lineTo(300,y*SIZE);ctx.stroke();
- }
-
- // Peças fixas
- for(let y=0;y<ROWS;y++){
-  for(let x=0;x<COLS;x++){
-   if(board[y][x]){
-    drawBlock(ctx,x*SIZE,y*SIZE,SIZE,board[y][x]);
-   }
-  }
- }
-
- if(current){
-  // Sombra da peça
-  let ghostY=current.y;
-  while(!collides({...current,y:ghostY},0,1))ghostY++;
-
-  current.shape.forEach((row,y)=>{
-   row.forEach((v,x)=>{
-    if(v)drawBlock(
-     ctx,(current.x+x)*SIZE,
-     (ghostY+y)*SIZE,SIZE,current.color,true
-    );
-   });
-  });
-
-  // Peça atual
-  current.shape.forEach((row,y)=>{
-   row.forEach((v,x)=>{
-    if(v)drawBlock(
-     ctx,(current.x+x)*SIZE,
-     (current.y+y)*SIZE,SIZE,current.color
-    );
-   });
-  });
- }
-
- drawEffects();
-
- if(flash>0){
-  ctx.fillStyle='rgba(255,255,255,'+(flash*.28)+')';
-  ctx.fillRect(0,0,300,600);
- }
-}
-
-function drawMini(context,piece,width,height){
- context.clearRect(0,0,width,height);
- if(!piece)return;
-
- const shape=piece.shape;
- const cell=Math.min(23,width/(shape[0].length+1),height/(shape.length+1));
- const ox=(width-shape[0].length*cell)/2;
- const oy=(height-shape.length*cell)/2;
-
- shape.forEach((row,y)=>{
-  row.forEach((v,x)=>{
-   if(v)drawBlock(context,ox+x*cell,oy+y*cell,cell,piece.color);
-  });
- });
-}
-
-function drawPreviews(){
- drawMini(nextCtx,next,120,110);
- drawMini(holdCtx,held,120,90);
-}
-
-// =============================
-// LOOP DO JOGO
-// =============================
-
-function update(dt){
- if(!running||paused)return;
-
- dropTimer+=dt*1000;
-
- if(dropTimer>=dropInterval){
-  dropTimer=0;
-  if(!move(0,1))lockPiece();
- }
-
- updateEffects(dt);
-}
-
-function render(){
- ctx.save();
- if(shake>0){
-  ctx.translate(
-   (Math.random()-.5)*shake,
-   (Math.random()-.5)*shake
-  );
- }
- drawBoard();
- ctx.restore();
-}
-
-function loop(time){
- const dt=Math.min((time-lastTime)/1000||0,.04);
- lastTime=time;
- update(dt);
- render();
- animationId=requestAnimationFrame(loop);
-}
-
-// =============================
-// ESTADOS DO JOGO
-// =============================
-
-function startGame(){
- initAudio();
- if(audio&&audio.state==='suspended')audio.resume();
-
- board=emptyBoard();
- particles=[];
- floatingTexts=[];
- score=0;lines=0;level=1;combo=0;
- dropInterval=850;
- dropTimer=0;
- held=null;next=null;current=null;
- canHold=true;
- gameOver=false;paused=false;running=true;
- $('overlay').style.display='none';
- $('pauseBtn').textContent='PAUSE [P]';
- spawn();
- updateStats();
- lastTime=performance.now();
-}
-
-function endGame(){
- running=false;
- gameOver=true;
- showToast('GAME OVER');
- $('overlay').style.display='flex';
- $('overlay').innerHTML=`
-  <h1>GAME OVER</h1>
-  <p>Score: ${score.toLocaleString('pt-PT')}<br>
-  ${lines} linhas destruídas<br>
-  Recorde: ${best.toLocaleString('pt-PT')}</p>
-  <button class="primary" id="restart">TRY AGAIN</button>
- `;
- $('restart').onclick=startGame;
- tone(180,.5,'sawtooth',.06);
-}
-
-function togglePause(){
- if(!running)return;
- paused=!paused;
- $('pauseBtn').textContent=paused?'RESUME [P]':'PAUSE [P]';
-
- if(paused){
-  $('overlay').style.display='flex';
-  $('overlay').innerHTML=`
-   <h1>PAUSED</h1>
-   <p>Respira. O próximo combo está à tua espera.</p>
-   <button class="primary" id="resume">CONTINUAR</button>
-  `;
-  $('resume').onclick=togglePause;
- }else{
-  $('overlay').style.display='none';
-  lastTime=performance.now();
- }
-}
-
-function showToast(text){
- const t=$('toast');
- t.textContent=text;
- t.classList.remove('show');
- void t.offsetWidth;
- t.classList.add('show');
-}
-
-// =============================
-// INPUT
-// =============================
-
-const keyActions={
- ArrowLeft:()=>move(-1,0),
- KeyA:()=>move(-1,0),
- ArrowRight:()=>move(1,0),
- KeyD:()=>move(1,0),
- ArrowDown:()=>{if(move(0,1)){score+=1;updateStats()}},
- KeyS:()=>{if(move(0,1)){score+=1;updateStats()}},
- ArrowUp:rotate,
- KeyW:rotate,
- Space:hardDrop,
- KeyC:holdPiece,
- KeyP:togglePause
+/* =========================================
+   AFTERLIGHT — JOGO NARRATIVO
+   ========================================= */
+
+const $ = id => document.getElementById(id);
+
+const portrait = $('portrait');
+const speakerEl = $('speaker');
+const textEl = $('dialogueText');
+const choicesEl = $('choices');
+const nextBtn = $('nextBtn');
+const bottomEl = $('dialogueBottom');
+const intro = $('intro');
+
+let currentScene = 'start';
+let typing = false;
+let typeTimer = null;
+let fullText = '';
+let charIndex = 0;
+let soundEnabled = true;
+let voiceEnabled = false;
+let audioContext = null;
+let storyStarted = false;
+let choiceMade = false;
+
+const state = {
+  trust: 0,
+  courage: 0,
+  truth: 0
 };
 
-addEventListener('keydown',e=>{
- if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].includes(e.code)){
-  e.preventDefault();
- }
- if(e.repeat&&e.code!=='ArrowDown')return;
- const action=keyActions[e.code];
- if(action)action();
-});
-
-document.querySelectorAll('[data-action]').forEach(button=>{
- const action=button.dataset.action;
- const fn={
-  left:()=>move(-1,0),
-  right:()=>move(1,0),
-  down:()=>{if(move(0,1)){score++;updateStats()}},
-  rotate,
-  drop:hardDrop
- }[action];
-
- button.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  fn();
- });
-});
-
-$('holdBtn').onclick=holdPiece;
-$('pauseBtn').onclick=togglePause;
-$('startBtn').onclick=startGame;
-
-$('soundBtn').onclick=()=>{
- soundOn=!soundOn;
- $('soundBtn').textContent='SOUND: '+(soundOn?'ON':'OFF');
- if(soundOn)tone(650,.12);
+const characters = {
+  narrator: {
+    name: 'Narrador',
+    image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=90'
+  },
+  elena: {
+    name: 'Elena',
+    image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=90'
+  },
+  daniel: {
+    name: 'Daniel',
+    image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1000&q=90'
+  },
+  stranger: {
+    name: 'O desconhecido',
+    image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1000&q=90'
+  }
 };
 
-// =============================
-// INICIALIZAÇÃO
-// =============================
+const story = {
 
-board=emptyBoard();
-drawBoard();
-drawPreviews();
-updateStats();
-animationId=requestAnimationFrame(loop);
+  start: {
+    chapter: 'PRÓLOGO · A TEMPESTADE',
+    character: 'narrator',
+    text: '23:47. A tempestade cobre as montanhas. O Hotel Monte Negro está praticamente vazio. Estás sozinho no quarto 309... até ouvires três pancadas na porta.',
+    next: 'door'
+  },
+
+  door: {
+    chapter: 'CAPÍTULO I · A VISITA',
+    character: 'elena',
+    text: 'Finalmente. Pensei que não fosses abrir. Desculpa aparecer assim... mas não temos muito tempo.',
+    next: 'question'
+  },
+
+  question: {
+    chapter: 'CAPÍTULO I · A VISITA',
+    character: 'elena',
+    text: 'Não te lembras de mim? Sou a Elena. Conhecemo-nos há muito tempo. Antes de tudo isto acontecer.',
+    choices: [
+      {
+        text: 'Quem és tu? Nunca te vi na vida.',
+        next: 'stranger',
+        effect: { courage: 1 }
+      },
+      {
+        text: 'Entra. Quero ouvir o que tens para dizer.',
+        next: 'inside',
+        effect: { trust: 1 }
+      },
+      {
+        text: 'Como sabes o número do meu quarto?',
+        next: 'number',
+        effect: { truth: 1 }
+      }
+    ]
+  },
+
+  stranger: {
+    chapter: 'CAPÍTULO I · A VISITA',
+    character: 'elena',
+    text: 'Eu esperava essa reação. Há coisas que a tua memória decidiu esconder. Mas o teu passado não desapareceu só porque deixaste de olhar para ele.',
+    next: 'inside'
+  },
+
+  number: {
+    chapter: 'CAPÍTULO I · A VISITA',
+    character: 'elena',
+    text: 'Porque fui eu que fiz a reserva. E porque este hotel... pertence à minha família. Há algo aqui que precisas de ver.',
+    next: 'inside'
+  },
+
+  inside: {
+    chapter: 'CAPÍTULO II · O SEGREDO',
+    character: 'elena',
+    text: 'Há sete anos, nesta mesma noite, aconteceu algo terrível. O teu nome estava no relatório. Mas alguém apagou a última página.',
+    next: 'photo'
+  },
+
+  photo: {
+    chapter: 'CAPÍTULO II · O SEGREDO',
+    character: 'elena',
+    text: 'Encontrei isto no arquivo do hotel. Olha bem para a fotografia. Reconheces o homem que está atrás de mim?',
+    next: 'reaction'
+  },
+
+  reaction: {
+    chapter: 'CAPÍTULO II · O SEGREDO',
+    character: 'elena',
+    text: 'Não estás a dizer nada. Isso significa que te lembras... ou que tens medo de te lembrar?',
+    choices: [
+      {
+        text: 'Lembro-me dele. Era o Daniel.',
+        next: 'daniel',
+        effect: { truth: 2 }
+      },
+      {
+        text: 'Não sei quem é. Estás a mentir.',
+        next: 'lie',
+        effect: { courage: 1 }
+      },
+      {
+        text: 'O que aconteceu naquela noite?',
+        next: 'truth',
+        effect: { trust: 1 }
+      }
+    ]
+  },
+
+  daniel: {
+    chapter: 'CAPÍTULO III · O REGRESSO',
+    character: 'daniel',
+    text: 'Elena... devias ter deixado isto enterrado. Há verdades que destroem tudo aquilo em que acreditamos.',
+    next: 'reveal'
+  },
+
+  lie: {
+    chapter: 'CAPÍTULO III · O REGRESSO',
+    character: 'elena',
+    text: 'Olha para mim. Não vou pedir que confies em mim. Mas não insultes a tua própria memória. Sabes perfeitamente quem ele é.',
+    next: 'reveal'
+  },
+
+  truth: {
+    chapter: 'CAPÍTULO III · O REGRESSO',
+    character: 'elena',
+    text: 'Naquela noite houve um incêndio. O hotel fechou durante meses. E uma pessoa desapareceu sem deixar rasto.',
+    next: 'reveal'
+  },
+
+  reveal: {
+    chapter: 'CAPÍTULO III · O REGRESSO',
+    character: 'elena',
+    text: 'O homem que procuras não desapareceu. Está aqui. Neste hotel. E está à espera que tomes uma decisão.',
+    choices: [
+      {
+        text: 'Vou procurar o Daniel.',
+        next: 'findDaniel',
+        effect: { courage: 2 }
+      },
+      {
+        text: 'Quero saber toda a verdade primeiro.',
+        next: 'fullTruth',
+        effect: { truth: 2 }
+      }
+    ]
+  },
+
+  findDaniel: {
+    chapter: 'CAPÍTULO IV · A ESCOLHA',
+    character: 'daniel',
+    text: 'Sabia que virias. Tens os mesmos olhos daquela noite. Antes de me julgares, deixa-me explicar o que realmente aconteceu.',
+    next: 'finalChoice'
+  },
+
+  fullTruth: {
+    chapter: 'CAPÍTULO IV · A ESCOLHA',
+    character: 'elena',
+    text: 'Fui eu que provoquei o incêndio. Mas não queria magoar ninguém. Estava a tentar proteger alguém... alguém que amava.',
+    next: 'finalChoice'
+  },
+
+  finalChoice: {
+    chapter: 'CAPÍTULO IV · A ESCOLHA',
+    character: 'elena',
+    text: 'A noite está quase a terminar. Podes sair daqui e fingir que nada aconteceu. Ou podes descobrir o que realmente fizemos.',
+    choices: [
+      {
+        text: 'Vou revelar tudo. Custe o que custar.',
+        next: 'endingTruth',
+        effect: { truth: 3 }
+      },
+      {
+        text: 'Vou proteger a Elena.',
+        next: 'endingLove',
+        effect: { trust: 3 }
+      },
+      {
+        text: 'Não quero fazer parte disto. Vou embora.',
+        next: 'endingEscape',
+        effect: { courage: 1 }
+      }
+    ]
+  },
+
+  endingTruth: {
+    chapter: 'FINAL · A VERDADE',
+    character: 'elena',
+    text: 'Quando a polícia chegou, Elena já não estava lá. Sobre a mesa ficou uma carta. Pela primeira vez em sete anos, a verdade deixou de estar escondida. Mas algumas histórias não acabam quando descobrimos a verdade...',
+    ending: 'FINAL VERDADEIRO'
+  },
+
+  endingLove: {
+    chapter: 'FINAL · O SACRIFÍCIO',
+    character: 'elena',
+    text: 'Elena segurou a tua mão. Não disse mais nada. Às vezes, amar alguém significa carregar um segredo em conjunto. Quando amanheceu, os dois tinham desaparecido do hotel.',
+    ending: 'FINAL SECRETO'
+  },
+
+  endingEscape: {
+    chapter: 'FINAL · A FUGA',
+    character: 'narrator',
+    text: 'Saíste para a chuva sem olhar para trás. O hotel ficou para trás, mas o passado não. Na manhã seguinte recebeste uma mensagem de um número desconhecido: “Ainda não acabou.”',
+    ending: 'FINAL ALTERNATIVO'
+  }
+};
+
+/* ÁUDIO */
+
+function initAudio() {
+  if (!audioContext) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) audioContext = new AudioCtx();
+  }
+  if (audioContext && audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+}
+
+function beep(freq = 440, duration = .07, volume = .035) {
+  if (!soundEnabled) return;
+  initAudio();
+  if (!audioContext) return;
+
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+
+  osc.start();
+  osc.stop(audioContext.currentTime + duration);
+}
+
+function speak(text) {
+  if (!voiceEnabled || !('speechSynthesis' in window)) return;
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'pt-PT';
+  utterance.rate = .88;
+  utterance.pitch = .95;
+
+  speechSynthesis.speak(utterance);
+}
+
+/* DIÁLOGOS */
+
+function showScene(sceneId) {
+  const scene = story[sceneId];
+  if (!scene) return;
+
+  currentScene = sceneId;
+  choiceMade = false;
+
+  clearInterval(typeTimer);
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+
+  $('chapter').textContent = scene.chapter;
+  $('sceneNumber').textContent = String(Object.keys(story).indexOf(sceneId) + 1).padStart(2, '0');
+  $('progressFill').style.width =
+    ((Object.keys(story).indexOf(sceneId) + 1) / Object.keys(story).length * 100) + '%';
+
+  speakerEl.textContent = characters[scene.character].name;
+
+  if (portrait.src !== characters[scene.character].image) {
+    portrait.classList.remove('active');
+    setTimeout(() => {
+      portrait.src = characters[scene.character].image;
+      portrait.onload = () => portrait.classList.add('active');
+    }, 250);
+  } else {
+    portrait.classList.add('active');
+  }
+
+  if (sceneId === 'daniel' || sceneId === 'findDaniel') {
+    $('flash').classList.remove('active');
+    void $('flash').offsetWidth;
+    $('flash').classList.add('active');
+  }
+
+  choicesEl.style.display = 'none';
+  choicesEl.innerHTML = '';
+  bottomEl.style.display = 'flex';
+  nextBtn.style.display = 'inline-block';
+  nextBtn.disabled = true;
+
+  typeText(scene.text);
+
+  if (scene.ending) {
+    nextBtn.textContent = 'RECOMEÇAR ↻';
+  } else {
+    nextBtn.textContent = 'CONTINUAR →';
+  }
+}
+
+function typeText(text) {
+  clearInterval(typeTimer);
+  fullText = text;
+  charIndex = 0;
+  typing = true;
+
+  textEl.innerHTML = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  textEl.appendChild(cursor);
+
+  typeTimer = setInterval(() => {
+    if (charIndex < fullText.length) {
+      cursor.insertAdjacentText('beforebegin', fullText[charIndex]);
+      charIndex++;
+
+      if (charIndex % 4 === 0) beep(240 + Math.random() * 100, .025, .009);
+    } else {
+      finishTyping();
+    }
+  }, 24);
+}
+
+function finishTyping() {
+  clearInterval(typeTimer);
+  typing = false;
+  textEl.textContent = fullText;
+  nextBtn.disabled = false;
+  speak(fullText);
+}
+
+function skipTyping() {
+  if (!typing) return;
+  finishTyping();
+}
+
+function advance() {
+  if (typing) {
+    skipTyping();
+    return;
+  }
+
+  const scene = story[currentScene];
+  if (!scene) return;
+
+  if (scene.choices) {
+    showChoices(scene.choices);
+    return;
+  }
+
+  if (scene.ending) {
+    showEnding(scene.ending);
+    return;
+  }
+
+  if (scene.next) showScene(scene.next);
+}
+
+function showChoices(choices) {
+  choiceMade = false;
+  choicesEl.innerHTML = '';
+  choicesEl.style.display = 'grid';
+  nextBtn.style.display = 'none';
+
+  choices.forEach((choice, index) => {
+    const button = document.createElement('button');
+    button.className = 'choice';
+    button.textContent = choice.text;
+
+    button.addEventListener('click', () => {
+      if (choiceMade) return;
+      choiceMade = true;
+
+      if (choice.effect) {
+        Object.entries(choice.effect).forEach(([key, value]) => {
+          state[key] += value;
+        });
+      }
+
+      beep(560 + index * 90, .15, .05);
+
+      [...choicesEl.children].forEach(btn => btn.disabled = true);
+
+      setTimeout(() => {
+        showScene(choice.next);
+      }, 350);
+    });
+
+    choicesEl.appendChild(button);
+  });
+}
+
+function showEnding(label) {
+  bottomEl.style.display = 'none';
+  choicesEl.style.display = 'none';
+
+  const ending = document.createElement('div');
+  ending.className = 'ending-tag';
+  ending.textContent = label;
+  textEl.appendChild(document.createElement('br'));
+  textEl.appendChild(ending);
+
+  const restart = document.createElement('button');
+  restart.className = 'start-btn';
+  restart.textContent = 'JOGAR NOVAMENTE';
+  restart.style.display = 'block';
+  restart.style.margin = '28px auto 0';
+
+  restart.addEventListener('click', restartGame);
+  textEl.appendChild(restart);
+
+  beep(660, .5, .04);
+}
+
+function restartGame() {
+  state.trust = 0;
+  state.courage = 0;
+  state.truth = 0;
+  showScene('start');
+}
+
+/* CONTROLOS */
+
+nextBtn.addEventListener('click', advance);
+
+$('startBtn').addEventListener('click', () => {
+  initAudio();
+  storyStarted = true;
+  intro.classList.add('hidden');
+  showScene('start');
+  beep(520, .2, .04);
+});
+
+$('soundBtn').addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  $('soundBtn').textContent = soundEnabled ? '♫' : '♪';
+  if (soundEnabled) {
+    initAudio();
+    beep(500, .1);
+  }
+});
+
+$('voiceBtn').addEventListener('click', () => {
+  voiceEnabled = !voiceEnabled;
+  $('voiceBtn').style.color = voiceEnabled ? 'var(--gold)' : 'white';
+
+  if (!voiceEnabled && 'speechSynthesis' in window) {
+    speechSynthesis.cancel();
+  }
+
+  if (voiceEnabled && !typing) speak(fullText);
+});
+
+document.addEventListener('keydown', event => {
+  if (!storyStarted) return;
+
+  if (event.code === 'Space' || event.code === 'Enter') {
+    event.preventDefault();
+    if (choicesEl.style.display !== 'grid') advance();
+  }
+});
+
+/* CHUVA ANIMADA */
+
+const canvas = $('rain');
+const ctx = canvas.getContext('2d');
+
+let drops = [];
+
+function resizeRain() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  canvas.style.width = window.innerWidth + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  drops = Array.from({ length: Math.floor(window.innerWidth / 5) }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    length: 10 + Math.random() * 22,
+    speed: 5 + Math.random() * 8,
+    opacity: .08 + Math.random() * .25
+  }));
+}
+
+function drawRain() {
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  ctx.strokeStyle = 'rgba(190,205,225,.35)';
+  ctx.lineWidth = 1;
+
+  drops.forEach(drop => {
+    ctx.beginPath();
+    ctx.globalAlpha = drop.opacity;
+    ctx.moveTo(drop.x, drop.y);
+    ctx.lineTo(drop.x - 3, drop.y + drop.length);
+    ctx.stroke();
+
+    drop.y += drop.speed;
+    drop.x -= 1;
+
+    if (drop.y > window.innerHeight) {
+      drop.y = -drop.length;
+      drop.x = Math.random() * window.innerWidth;
+    }
+  });
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawRain);
+}
+
+window.addEventListener('resize', resizeRain);
+resizeRain();
+drawRain();
+
+/* INICIALIZAÇÃO */
+
+portrait.addEventListener('error', () => {
+  portrait.style.opacity = '.0';
+});
 
 </script>
 </body>
