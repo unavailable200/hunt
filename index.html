@@ -3,392 +3,624 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Andromeda — A Grande Colisão</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#030817">
+<title>ORBITAL — Solar System Explorer</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#02030b;color:white;font-family:Arial;overflow:hidden}
-canvas{display:block;width:100vw;height:100vh}
-#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
-.panel{background:#071225dd;border:1px solid #42618c;border-radius:12px;padding:10px 13px;box-shadow:0 0 20px #2679d533}
-h1{font-size:clamp(15px,3vw,23px);margin:0;color:#9beaff}
-.small{font-size:11px;color:#b5c8e5;margin-top:5px}
-#title{position:fixed;top:25%;width:100%;text-align:center;pointer-events:none;text-shadow:0 0 25px #77aaff}
-#title strong{font-size:clamp(25px,6vw,65px);letter-spacing:2px}
-#title div{font-size:13px;margin-top:8px;color:#c5d9ff}
-#controls{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);display:flex;justify-content:center;gap:7px;flex-wrap:wrap;width:96%}
-button{background:#0b1c36;color:white;border:1px solid #579bd1;border-radius:10px;padding:10px 13px;font-weight:bold;cursor:pointer}
-button:hover{background:#174a78}
-#info{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:#071225dd;border:1px solid #304a70;border-radius:10px;padding:9px 14px;text-align:center;font-size:12px;color:#d7eaff;max-width:90%;pointer-events:none}
-#solarInfo{position:fixed;right:12px;top:110px;display:none;background:#071225ed;border:1px solid #5b8ac4;border-radius:12px;padding:12px;font-size:12px;line-height:1.8}
-#flash{position:fixed;inset:0;background:white;opacity:0;pointer-events:none}
-@media(max-width:600px){.panel{padding:7px 9px}.small{font-size:9px}button{padding:9px;font-size:10px}#info{bottom:110px}}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030817;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#top{
+ position:fixed;top:10px;left:10px;right:10px;
+ display:flex;justify-content:space-between;align-items:flex-start;
+ gap:8px;pointer-events:none;flex-wrap:wrap
+}
+.panel{
+ background:rgba(5,13,31,.88);border:1px solid #29466b;
+ border-radius:12px;padding:10px 13px;
+ box-shadow:0 5px 25px #0008;backdrop-filter:blur(8px)
+}
+.brand{font-size:18px;font-weight:900;letter-spacing:2px;color:#8ceaff}
+.sub{font-size:10px;color:#91a9c8;margin-top:4px;letter-spacing:1px}
+.stats{display:flex;gap:7px;flex-wrap:wrap}
+.stat{min-width:85px}
+.stat b{display:block;font-size:16px;color:#b9edff}
+.stat span{font-size:9px;color:#8da7c7;text-transform:uppercase}
+#right{
+ position:fixed;right:12px;top:105px;width:175px;
+ pointer-events:none
+}
+#map{
+ width:175px;height:175px;background:#061126df;
+ border:1px solid #365a83;border-radius:12px
+}
+#mapTitle{font-size:10px;color:#9ebce0;margin:0 0 5px 3px;letter-spacing:1px}
+#message{
+ position:fixed;left:50%;top:43%;transform:translate(-50%,-50%);
+ font-size:clamp(20px,4vw,36px);font-weight:900;text-align:center;
+ color:#fff;text-shadow:0 0 25px #00aaff;
+ pointer-events:none;opacity:0;transition:opacity .3s;
+ width:90%
+}
+#message small{display:block;font-size:13px;color:#b6d8ff;margin-top:8px}
+#bottomInfo{
+ position:fixed;left:50%;bottom:14px;transform:translateX(-50%);
+ padding:8px 13px;background:#061126dd;border:1px solid #29466b;
+ border-radius:10px;color:#a8c4e6;font-size:11px;
+ text-align:center;pointer-events:none;white-space:nowrap
+}
+#mobileControls{display:none}
+#joystick{
+ position:fixed;left:20px;bottom:25px;width:126px;height:126px;
+ border:2px solid #6c9bc477;border-radius:50%;
+ background:#10233b99;touch-action:none
+}
+#knob{
+ position:absolute;left:50%;top:50%;width:48px;height:48px;
+ transform:translate(-50%,-50%);border-radius:50%;
+ background:linear-gradient(145deg,#8ceaff,#167bb7);
+ border:2px solid #d5faff;box-shadow:0 0 20px #19baff88;
+}
+.controlButtons{
+ position:fixed;right:18px;bottom:22px;display:grid;
+ grid-template-columns:repeat(2,70px);gap:10px
+}
+.ctrl{
+ width:70px;height:70px;border-radius:50%;
+ background:linear-gradient(145deg,#163d61,#07172b);
+ border:1px solid #62caff;color:white;font-size:11px;
+ font-weight:bold;touch-action:none;box-shadow:0 0 18px #1387ca33
+}
+.ctrl.active{background:#087eb1;box-shadow:0 0 25px #28caff99}
+#toolbar{
+ position:fixed;left:50%;top:105px;transform:translateX(-50%);
+ display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+ width:min(600px,65%);pointer-events:auto
+}
+button{
+ background:#0b1c34;color:#d9efff;border:1px solid #365d83;
+ border-radius:9px;padding:8px 11px;font-weight:bold;font-size:11px
+}
+button:active{background:#17618d}
+#help{
+ position:fixed;left:12px;bottom:12px;font-size:10px;
+ color:#819bbd;background:#061126bd;padding:8px 10px;
+ border-radius:8px;pointer-events:none
+}
+@media(max-width:700px){
+ #mobileControls{display:block}
+ #help{display:none}
+ #right{top:auto;bottom:165px;right:8px;width:112px}
+ #map{width:112px;height:112px}
+ #mapTitle{font-size:8px}
+ #toolbar{top:105px;width:96%}
+ #toolbar button{font-size:9px;padding:7px}
+ .stats{gap:4px}
+ .stat{min-width:65px}
+ .panel{padding:8px}
+ .brand{font-size:15px}
+ #bottomInfo{bottom:160px;font-size:9px}
+}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="flash"></div>
+<canvas id="space"></canvas>
 
-<div id="hud">
- <div class="panel"><h1>🌌 COSMIC COLLISION</h1><div class="small">ANDRÓMEDA vs VIA LÁCTEA</div></div>
- <div class="panel"><div id="phase">APROXIMAÇÃO</div><div class="small">FASE DA COLISÃO</div></div>
- <div class="panel"><div id="clock">0,0 MIL MILHÕES DE ANOS</div><div class="small">TEMPO SIMULADO</div></div>
+<div id="top">
+ <div class="panel">
+  <div class="brand">ORBITAL <span style="color:white">/ EXPLORER</span></div>
+  <div class="sub">SOLAR SYSTEM FLIGHT SIMULATOR</div>
+ </div>
+ <div class="panel stats">
+  <div class="stat"><b id="velocity">0.0</b><span>Velocidade km/s</span></div>
+  <div class="stat"><b id="distance">1.00 AU</b><span>Distância ao Sol</span></div>
+  <div class="stat"><b id="fuel">100%</b><span>Combustível</span></div>
+  <div class="stat"><b id="orbit">ESTÁVEL</b><span>Trajetória</span></div>
+ </div>
 </div>
 
-<div id="title">
- <strong>O FIM DE DUAS GALÁXIAS?</strong>
- <div>Uma colisão cósmica em escala gigantesca</div>
+<div id="toolbar">
+ <button onclick="zoomIn()">＋ ZOOM</button>
+ <button onclick="zoomOut()">－ ZOOM</button>
+ <button onclick="resetCamera()">⌖ SEGUIR NAVE</button>
+ <button onclick="toggleOrbits()">ÓRBITAS</button>
+ <button onclick="restart()">↻ REINICIAR</button>
 </div>
 
-<div id="solarInfo">
- <b style="color:#8ceaff">☀ SISTEMA SOLAR</b><br>
- ☿ Mercúrio<br>♀ Vénus<br>🌍 Terra<br>♂ Marte<br>♃ Júpiter<br>♄ Saturno<br>♅ Urano<br>♆ Neptuno
- <br><br><span style="color:#a9c5e8">O Sistema Solar acompanha a Via Láctea.</span>
+<div id="right">
+ <div id="mapTitle">MAPA DO SISTEMA SOLAR</div>
+ <canvas id="map" width="350" height="350"></canvas>
 </div>
 
-<div id="info">A Via Láctea e Andrómeda estão a aproximar-se. Observa o Sistema Solar dentro da nossa galáxia.</div>
+<div id="message"></div>
+<div id="bottomInfo">A preparar sistemas de navegação...</div>
+<div id="help">WASD / SETAS: pilotar · ESPAÇO: motor · SHIFT: impulso · R: reiniciar</div>
 
-<div id="controls">
- <button onclick="pauseSim()" id="pause">⏸ PAUSAR</button>
- <button onclick="setSpeed(.4)">🐢 LENTO</button>
- <button onclick="setSpeed(1)">▶ NORMAL</button>
- <button onclick="setSpeed(2.5)">⚡ RÁPIDO</button>
- <button onclick="solarView()">☀ VER SISTEMA SOLAR</button>
- <button onclick="galaxyView()">🌌 VER GALÁXIAS</button>
- <button onclick="restart()">↻ RECOMEÇAR</button>
+<div id="mobileControls">
+ <div id="joystick"><div id="knob"></div></div>
+ <div class="controlButtons">
+  <button class="ctrl" id="thrust">▲<br>MOTOR</button>
+  <button class="ctrl" id="boost">⚡<br>IMPULSO</button>
+  <button class="ctrl" id="brake">■<br>TRAVÃO</button>
+  <button class="ctrl" id="reverse">▼<br>INVERSO</button>
+ </div>
 </div>
 
 <script>
-const canvas=document.getElementById("c"),ctx=canvas.getContext("2d");
-let W,H,D=1;
-let time=0,speed=1,paused=false,view="galaxy";
-let stars=[],A=[],B=[],debris=[],shock=[],solarAngle=0;
-let explosionDone=false,flash=0;
+"use strict";
+
+// =============================================
+// ORBITAL — MOTOR DE SIMULAÇÃO GRAVITACIONAL
+// Unidades: AU, anos, massas solares.
+// G = 4 PI² AU³ / ano² / massa solar.
+// =============================================
+
+const canvas=document.getElementById("space");
+const ctx=canvas.getContext("2d");
+const map=document.getElementById("map");
+const mctx=map.getContext("2d");
+
+let W=innerWidth,H=innerHeight,DPR=1;
+let last=performance.now();
+let simSpeed=.12;
+let cameraScale=115;
+let showOrbits=true;
+let cameraFollow=true;
+let paused=false;
+let crashed=false;
+let messageTimer=0;
+let elapsed=0;
+let stars=[];
+let particles=[];
+let trail=[];
+let joystick={x:0,y:0,active:false};
+let controls={thrust:false,boost:false,brake:false,reverse:false};
+let keys={};
 const TAU=Math.PI*2;
+const G=4*Math.PI*Math.PI;
 const rand=(a,b)=>Math.random()*(b-a)+a;
-const lerp=(a,b,t)=>a+(b-a)*t;
-const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
-const minDim=()=>Math.min(W,H);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hypot=Math.hypot;
+
+const planets=[
+ {name:"Mercúrio",mass:1.660e-7,a:.387,r:.0000163,color:"#aaa6a0",period:.2408,angle:1.2},
+ {name:"Vénus",mass:2.447e-6,a:.723,r:.0000404,color:"#e5b879",period:.615,angle:2.4},
+ {name:"Terra",mass:3.003e-6,a:1,r:.0000426,color:"#36aaff",period:1,angle:0},
+ {name:"Marte",mass:3.227e-7,a:1.524,r:.0000227,color:"#df6849",period:1.881,angle:3.3},
+ {name:"Júpiter",mass:.0009543,a:5.203,r:.000477,color:"#d9ad83",period:11.86,angle:4.2},
+ {name:"Saturno",mass:.0002857,a:9.537,r:.000403,color:"#e5ce91",period:29.46,angle:5.2},
+ {name:"Urano",mass:.00004365,a:19.19,r:.000171,color:"#85e6e9",period:84.01,angle:2.8},
+ {name:"Neptuno",mass:.00005149,a:30.07,r:.000165,color:"#527bff",period:164.8,angle:1.7}
+];
+
+const ship={
+ x:1.18,y:0,
+ vx:0,vy:0,
+ angle:Math.PI/2,
+ fuel:100,
+ alive:true
+};
+
+const initial={
+ x:1.18,y:0,
+ vx:0,
+ vy:Math.sqrt(G/1.18)
+};
 
 function resize(){
- D=Math.min(devicePixelRatio||1,2);
+ DPR=Math.min(devicePixelRatio||1,2);
  W=innerWidth;H=innerHeight;
- canvas.width=W*D;canvas.height=H*D;
- ctx.setTransform(D,0,0,D,0,0);
- makeStars();makeGalaxies();
-}
-addEventListener("resize",resize);
-
-function makeStars(){
+ canvas.width=W*DPR;canvas.height=H*DPR;
+ ctx.setTransform(DPR,0,0,DPR,0,0);
  stars=Array.from({length:500},()=>({
-  x:rand(0,W),y:rand(0,H),r:rand(.3,1.7),a:rand(.2,1),p:rand(0,TAU)
+  x:rand(0,W),y:rand(0,H),r:rand(.3,1.7),
+  a:rand(.2,.9),phase:rand(0,TAU)
  }));
 }
-function makeGalaxy(count,color,arms=5){
- let arr=[];
- for(let i=0;i<count;i++){
-  const arm=Math.floor(rand(0,arms));
-  const r=Math.sqrt(Math.random())*.48;
-  const ang=arm*TAU/arms+r*13+rand(-.28,.28);
-  arr.push({
-   x:Math.cos(ang)*r,
-   y:Math.sin(ang)*r*.58,
-   size:rand(.5,1.7),
-   color:Math.random()<.12?"#ffffff":color,
-   alpha:rand(.3,1),
-   orbit:rand(0,TAU)
-  });
- }
- return arr;
-}
-function makeGalaxies(){
- A=makeGalaxy(2600,"#9edbff",5);
- B=makeGalaxy(2600,"#d9a8ff",4);
-}
+addEventListener("resize",resize);
 resize();
 
-// A Via Láctea aproxima-se desde a esquerda.
-// Andrómeda aproxima-se desde a direita.
-function galaxyCenters(){
- const p=smooth(time/18);
- const merge=smooth((time-17)/10);
- const cy=H*.49;
- const ax=lerp(W*.23,W*.5,p);
- const bx=lerp(W*.77,W*.5,p);
- const drift=Math.sin(time*.12)*H*.018;
+function planetPosition(p,t){
+ const angle=p.angle+TAU*t/p.period;
+ return {x:p.a*Math.cos(angle),y:p.a*Math.sin(angle)};
+}
+
+function getBodies(t){
+ return planets.map(p=>({...p,...planetPosition(p,t)}));
+}
+
+function gravityAt(x,y,t){
+ let ax=0,ay=0;
+ // Gravidade do Sol
+ let dx=-x,dy=-y;
+ let d2=dx*dx+dy*dy;
+ let d=Math.sqrt(d2)||.000001;
+ let f=G/(d2*d);
+ ax+=f*dx;ay+=f*dy;
+
+ // Gravidade dos planetas
+ const bodies=getBodies(t);
+ for(const p of bodies){
+  dx=p.x-x;dy=p.y-y;
+  d2=dx*dx+dy*dy;
+  d=Math.sqrt(d2)||.000001;
+  // Pequena regularização numérica muito perto dos corpos
+  const soft=Math.max(d2,Math.pow(p.r*.3,2));
+  f=G*p.mass/(soft*Math.sqrt(soft));
+  ax+=f*dx;ay+=f*dy;
+ }
+ return {ax,ay};
+}
+
+function acceleration(t){
+ const g=gravityAt(ship.x,ship.y,t);
+ return g;
+}
+
+function thrustInput(){
+ let x=0,y=0;
+ if(keys.w||keys.ArrowUp)x+=1;
+ if(keys.s||keys.ArrowDown)x-=1;
+ if(keys.a||keys.ArrowLeft)y-=1;
+ if(keys.d||keys.ArrowRight)y+=1;
+
+ if(joystick.active){
+  x+=joystick.y;
+  y+=joystick.x;
+ }
+ return {x,y};
+}
+
+function applyControls(dt){
+ let input=thrustInput();
+ const magnitude=hypot(input.x,input.y);
+ let engine=controls.thrust||keys[" "]||magnitude>.15;
+ let reverse=controls.reverse||keys.x;
+ let boost=controls.boost||keys.Shift;
+
+ if(magnitude>.12){
+  ship.angle=Math.atan2(input.y,input.x);
+ }
+ else if(engine||reverse){
+  // Mantém a direção atual da nave.
+ }
+
+ if(engine&&ship.fuel>0){
+  let power=boost?1.8:.48;
+  ship.vx+=Math.cos(ship.angle)*power*dt;
+  ship.vy+=Math.sin(ship.angle)*power*dt;
+  ship.fuel-=dt*(boost?2.8:.85);
+  engineParticles();
+ }
+ if(reverse&&ship.fuel>0){
+  ship.vx-=Math.cos(ship.angle)*.3*dt;
+  ship.vy-=Math.sin(ship.angle)*.3*dt;
+  ship.fuel-=dt*.6;
+ }
+ if(controls.brake||keys.Control){
+  // Travão de assistência: reduz a velocidade gradualmente.
+  const damping=Math.pow(.91,dt*60);
+  ship.vx*=damping;ship.vy*=damping;
+ }
+ ship.fuel=clamp(ship.fuel,0,100);
+}
+
+function engineParticles(){
+ if(Math.random()>.65)return;
+ const back=ship.angle+Math.PI;
+ particles.push({
+  x:ship.x+Math.cos(back)*.035,
+  y:ship.y+Math.sin(back)*.035,
+  vx:ship.vx*.12+Math.cos(back)*rand(.025,.09),
+  vy:ship.vy*.12+Math.sin(back)*rand(.025,.09),
+  life:rand(.3,.8),max:.8,color:Math.random()>.5?"#42dfff":"#ffb75e",
+  size:rand(.002,.006)
+ });
+}
+
+function physics(dt){
+ // Integração por subpassos para melhorar a estabilidade.
+ const n=4,h=dt/n;
+ for(let i=0;i<n;i++){
+  applyControls(h);
+  const a=acceleration(elapsed);
+  ship.vx+=a.ax*h;
+  ship.vy+=a.ay*h;
+  ship.x+=ship.vx*h;
+  ship.y+=ship.vy*h;
+  elapsed+=h;
+ }
+ checkCollisions();
+}
+
+function checkCollisions(){
+ const sunDistance=hypot(ship.x,ship.y);
+ if(sunDistance<.00465+.00004){
+  crash("A nave entrou na superfície do SOL!");
+  return;
+ }
+ for(const p of getBodies(elapsed)){
+  const d=hypot(ship.x-p.x,ship.y-p.y);
+  if(d<p.r+.000025){
+   crash("COLISÃO COM "+p.name.toUpperCase()+"!");
+   return;
+  }
+ }
+}
+
+function crash(text){
+ if(crashed)return;
+ crashed=true;
+ ship.alive=false;
+ showMessage("💥 "+text,"A nave foi destruída. Carrega em REINICIAR para voltar a voar.");
+}
+
+function showMessage(title,sub){
+ const el=document.getElementById("message");
+ el.innerHTML=title+"<small>"+sub+"</small>";
+ el.style.opacity=1;
+ messageTimer=4;
+}
+
+function restart(){
+ ship.x=initial.x;ship.y=initial.y;
+ ship.vx=initial.vx;ship.vy=initial.vy;
+ ship.angle=Math.PI/2;
+ ship.fuel=100;ship.alive=true;
+ crashed=false;elapsed=0;
+ trail=[];particles=[];
+ paused=false;cameraFollow=true;
+ document.getElementById("message").style.opacity=0;
+ document.getElementById("bottomInfo").textContent="Nave reiniciada. Boa viagem, piloto.";
+}
+
+function zoomIn(){cameraScale=clamp(cameraScale*1.25,25,1000)}
+function zoomOut(){cameraScale=clamp(cameraScale/1.25,25,1000)}
+function resetCamera(){cameraFollow=true}
+function toggleOrbits(){showOrbits=!showOrbits}
+
+function worldToScreen(x,y){
  return {
-  ax:lerp(ax,W*.5,merge),
-  bx:lerp(bx,W*.5,merge),
-  ay:cy+drift,
-  by:cy-drift,
-  angleA:time*.012,
-  angleB:1.1-time*.014,
-  merge
+  x:W/2+(x-ship.x)*cameraScale,
+  y:H/2+(y-ship.y)*cameraScale
  };
 }
 
-function glow(x,y,r,color){
- const g=ctx.createRadialGradient(x,y,0,x,y,r);
- g.addColorStop(0,color);g.addColorStop(1,"transparent");
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
-}
-
-function drawStars(){
+function drawBackground(){
+ ctx.fillStyle="#030817";ctx.fillRect(0,0,W,H);
  for(const s of stars){
-  ctx.globalAlpha=s.a*(.65+.35*Math.sin(time*1.7+s.p));
-  ctx.fillStyle="#d8eaff";
+  ctx.globalAlpha=s.a*(.7+.3*Math.sin(elapsed*3+s.phase));
+  ctx.fillStyle="#d9eaff";
   ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,TAU);ctx.fill();
  }
  ctx.globalAlpha=1;
+ // Nebulosas suaves
+ let g=ctx.createRadialGradient(W*.2,H*.35,0,W*.2,H*.35,Math.min(W,H)*.6);
+ g.addColorStop(0,"#142d5922");g.addColorStop(1,"transparent");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 }
 
-function drawGalaxy(points,x,y,angle,scale,color,alpha=1,stretch=.7){
- ctx.save();
- ctx.translate(x,y);
- ctx.rotate(angle);
- ctx.scale(scale,scale*stretch);
- glow(0,0,.16,color);
- for(const s of points){
-  ctx.globalAlpha=s.alpha*alpha;
-  ctx.fillStyle=s.color;
-  ctx.beginPath();
-  ctx.arc(s.x,s.y,s.size/Math.max(.5,scale),0,TAU);
-  ctx.fill();
+function drawOrbit(p){
+ const center=worldToScreen(0,0);
+ ctx.beginPath();
+ ctx.arc(center.x,center.y,p.a*cameraScale,0,TAU);
+ ctx.strokeStyle=p.name==="Terra"?"#4baeff35":"#8caac022";
+ ctx.lineWidth=1;
+ ctx.stroke();
+}
+
+function drawSun(){
+ const pos=worldToScreen(0,0);
+ const radius=Math.max(7,.00465*cameraScale);
+ const glow=ctx.createRadialGradient(pos.x,pos.y,2,pos.x,pos.y,radius*6);
+ glow.addColorStop(0,"#ffdb6b99");
+ glow.addColorStop(1,"transparent");
+ ctx.fillStyle=glow;ctx.beginPath();ctx.arc(pos.x,pos.y,radius*6,0,TAU);ctx.fill();
+ const g=ctx.createRadialGradient(pos.x-radius*.3,pos.y-radius*.3,1,pos.x,pos.y,radius);
+ g.addColorStop(0,"#fff9b0");g.addColorStop(.4,"#ffcc42");g.addColorStop(1,"#e95c16");
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(pos.x,pos.y,radius,0,TAU);ctx.fill();
+ ctx.fillStyle="#ffdf91";ctx.font="12px Arial";
+ ctx.fillText("SOL",pos.x+radius+6,pos.y-5);
+}
+
+function drawPlanets(){
+ const bodies=getBodies(elapsed);
+ for(const p of bodies){
+  const pos=worldToScreen(p.x,p.y);
+  const radius=Math.max(3,p.r*cameraScale);
+  // Aura
+  const glow=ctx.createRadialGradient(pos.x,pos.y,1,pos.x,pos.y,radius*4);
+  glow.addColorStop(0,p.color+"66");
+  glow.addColorStop(1,"transparent");
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(pos.x,pos.y,radius*4,0,TAU);ctx.fill();
+  // Corpo
+  const grad=ctx.createRadialGradient(pos.x-radius*.3,pos.y-radius*.35,1,pos.x,pos.y,radius);
+  grad.addColorStop(0,"#ffffff");grad.addColorStop(.25,p.color);grad.addColorStop(1,"#11182a");
+  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(pos.x,pos.y,radius,0,TAU);ctx.fill();
+  if(p.name==="Saturno"){
+   ctx.save();ctx.translate(pos.x,pos.y);ctx.rotate(-.25);
+   ctx.strokeStyle="#e9d39b";ctx.lineWidth=Math.max(1,radius*.28);
+   ctx.beginPath();ctx.ellipse(0,0,radius*1.9,radius*.65,0,0,TAU);ctx.stroke();ctx.restore();
+  }
+  ctx.fillStyle="#d5e8ff";ctx.font="11px Arial";
+  ctx.fillText(p.name,pos.x+radius+5,pos.y-5);
  }
- ctx.globalAlpha=1;
- ctx.restore();
 }
 
-function solarPosition(){
- const g=galaxyCenters();
- // Posição do Sistema Solar dentro da Via Láctea.
- // O deslocamento acompanha a rotação e a fusão da galáxia.
- const offset=minDim()*.105;
- const angle=g.angleA+.25;
- return {
-  x:g.ax+Math.cos(angle)*offset,
-  y:g.ay+Math.sin(angle)*offset*.58
- };
-}
-
-function drawSolarSystem(x,y,scale,labels=false){
- ctx.save();
- ctx.translate(x,y);
- ctx.scale(scale,scale);
- const planets=[
-  ["Mercúrio",13,2.1,"#aaa6a0",.24],
-  ["Vénus",20,3.2,"#e4b779",.62],
-  ["Terra",28,3.7,"#299fff",1],
-  ["Marte",37,2.8,"#df6849",1.88],
-  ["Júpiter",51,7.5,"#d9ad83",11.86],
-  ["Saturno",69,6.5,"#e5ce91",29.4],
-  ["Urano",87,4.8,"#85e6e9",84],
-  ["Neptuno",105,4.7,"#527bff",165]
- ];
- // Órbitas
- for(const p of planets){
-  ctx.beginPath();ctx.arc(0,0,p[1],0,TAU);
-  ctx.strokeStyle="#b6d8ff55";ctx.lineWidth=.6;ctx.stroke();
+function drawTrail(){
+ if(trail.length<2)return;
+ ctx.beginPath();
+ for(let i=0;i<trail.length;i++){
+  const p=worldToScreen(trail[i].x,trail[i].y);
+  if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
  }
- glow(0,0,35,"#ff9b2077");
- ctx.fillStyle="#ffcc43";ctx.shadowColor="#ffae28";ctx.shadowBlur=25;
- ctx.beginPath();ctx.arc(0,0,8,0,TAU);ctx.fill();
+ ctx.strokeStyle="#65dfff88";ctx.lineWidth=2;ctx.stroke();
+}
+
+function drawShip(){
+ const pos={x:W/2,y:H/2};
+ ctx.save();ctx.translate(pos.x,pos.y);ctx.rotate(ship.angle);
+ ctx.shadowColor="#29dfff";ctx.shadowBlur=22;
+ ctx.fillStyle="#a5f4ff";
+ ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-11,-9);ctx.lineTo(-7,0);ctx.lineTo(-11,9);ctx.closePath();ctx.fill();
  ctx.shadowBlur=0;
- for(let i=0;i<planets.length;i++){
-  const p=planets[i];
-  const a=solarAngle/(p[4]*.8)+i*.5;
-  const px=Math.cos(a)*p[1],py=Math.sin(a)*p[1];
-  glow(px,py,p[2]*2.5,p[3]+"55");
-  ctx.fillStyle=p[3];ctx.beginPath();ctx.arc(px,py,p[2],0,TAU);ctx.fill();
-  if(p[0]==="Saturno"){
-   ctx.save();ctx.translate(px,py);ctx.rotate(-.3);
-   ctx.strokeStyle="#f2d89a";ctx.lineWidth=2;
-   ctx.beginPath();ctx.ellipse(0,0,p[2]*1.8,p[2]*.65,0,0,TAU);ctx.stroke();ctx.restore();
-  }
-  if(labels){
-   ctx.fillStyle="white";ctx.font="11px Arial";
-   ctx.fillText(p[0],px+p[2]+4,py-3);
-  }
+ ctx.fillStyle="#2778b0";
+ ctx.beginPath();ctx.moveTo(-7,-6);ctx.lineTo(-15,-12);ctx.lineTo(-12,0);ctx.lineTo(-15,12);ctx.lineTo(-7,6);ctx.fill();
+ if(controls.thrust||keys[" "]||joystick.active){
+  ctx.fillStyle="#ffb64a";
+  ctx.beginPath();ctx.moveTo(-10,-3);ctx.lineTo(-23,0);ctx.lineTo(-10,3);ctx.fill();
  }
  ctx.restore();
 }
 
-function createExplosion(){
- if(explosionDone)return;
- explosionDone=true;
- const cx=W*.5,cy=H*.49;
- // Anéis de choque
- for(let i=0;i<8;i++){
-  shock.push({x:cx,y:cy,r:10+i*8,life:1,max:1,delay:i*.16});
- }
- // Estrelas e fragmentos projetados
- for(let i=0;i<850;i++){
-  const a=rand(0,TAU),v=rand(1.5,12);
-  debris.push({
-   x:cx+rand(-35,35),y:cy+rand(-25,25),
-   vx:Math.cos(a)*v,vy:Math.sin(a)*v,
-   size:rand(.6,2.8),life:rand(3,9),
-   color:Math.random()<.5?"#fff0c1":Math.random()<.5?"#d8a0ff":"#8bdcff"
-  });
- }
- flash=1;
-}
-
-function drawExplosion(dt){
- const g=galaxyCenters();
- const cx=(g.ax+g.bx)/2,cy=(g.ay+g.by)/2;
- if(time>18&&!explosionDone)createExplosion();
- if(!explosionDone)return;
-
- glow(cx,cy,Math.min(W,H)*.27,"#ffb94b22");
- glow(cx,cy,Math.min(W,H)*.12,"#fff0c155");
- glow(cx,cy,Math.min(W,H)*.055,"#ffffffaa");
-
- for(const s of shock){
-  s.delay-=dt;
-  if(s.delay>0)continue;
-  s.r+=dt*minDim()*.24;
-  s.life-=dt*.24;
-  if(s.life<=0)continue;
-  ctx.beginPath();ctx.arc(cx,cy,s.r,0,TAU);
-  ctx.strokeStyle=`rgba(157,205,255,${s.life*.7})`;
-  ctx.lineWidth=3*s.life+1;ctx.stroke();
- }
- shock=shock.filter(s=>s.life>0);
-
- for(const p of debris){
-  p.x+=p.vx*dt*25;p.y+=p.vy*dt*25;
-  p.vx*=Math.pow(.985,dt*60);p.vy*=Math.pow(.985,dt*60);
-  p.life-=dt*.13;
-  if(p.life<=0)continue;
-  ctx.globalAlpha=Math.min(1,p.life);
+function drawParticles(dt){
+ for(const p of particles){
+  const pos=worldToScreen(p.x,p.y);
+  ctx.globalAlpha=clamp(p.life/p.max,0,1);
   ctx.fillStyle=p.color;
-  ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.arc(pos.x,pos.y,Math.max(1,p.size*cameraScale),0,TAU);ctx.fill();
+  if(!paused)p.life-=dt;
  }
- debris=debris.filter(p=>p.life>0);
+ particles=particles.filter(p=>p.life>0);
  ctx.globalAlpha=1;
 }
 
-function drawWide(dt){
- const g=galaxyCenters();
- const m=g.merge;
- const scale=minDim()*.78;
- const solar=solarPosition();
-
- // Galáxias antes e durante a colisão
- if(time<29){
-  const shrink=1-m*.18;
-  drawGalaxy(A,g.ax,g.ay,g.angleA,scale*shrink,"#79bdff",1-m*.4,.7+m*.12);
-  drawGalaxy(B,g.bx,g.by,g.angleB,scale*shrink,"#c78cff",1-m*.4,.7+m*.12);
+function drawMap(){
+ const w=map.width,h=map.height;
+ mctx.fillStyle="#050d1e";mctx.fillRect(0,0,w,h);
+ const cx=w/2,cy=h/2;
+ const scale=4.8;
+ // Órbitas do mapa
+ for(const p of planets){
+  mctx.beginPath();mctx.arc(cx,cy,p.a*scale,0,TAU);
+  mctx.strokeStyle="#54708d55";mctx.lineWidth=1;mctx.stroke();
  }
-
- // Galáxia fundida: surge gradualmente, sem corte de imagem.
- if(time>17){
-  const alpha=smooth((time-17)/12);
-  const x=lerp((g.ax+g.bx)/2,W*.5,alpha);
-  const y=lerp((g.ay+g.by)/2,H*.49,alpha);
-  ctx.save();ctx.globalAlpha=alpha;
-  ctx.translate(x,y);ctx.rotate(.2);
-  const rx=minDim()*.38,ry=minDim()*.17;
-  const grad=ctx.createRadialGradient(0,0,3,0,0,rx);
-  grad.addColorStop(0,"#fff5dc");
-  grad.addColorStop(.12,"#d4a0ff");
-  grad.addColorStop(.4,"#8459c8aa");
-  grad.addColorStop(1,"transparent");
-  ctx.fillStyle=grad;
-  ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,TAU);ctx.fill();
-  ctx.restore();
-  // Estrelas da galáxia resultante
-  for(let i=0;i<400;i++){
-   const a=i*.19+time*.008;
-   const r=(.04+(i%97)/97)*minDim()*.25;
-   const xx=W*.5+Math.cos(a)*r*1.4;
-   const yy=H*.49+Math.sin(a)*r*.57;
-   ctx.globalAlpha=alpha*rand(.25,.8);
-   ctx.fillStyle=i%5===0?"#fff":"#c9b0ff";
-   ctx.fillRect(xx,yy,1.5,1.5);
-  }
-  ctx.globalAlpha=1;
+ mctx.fillStyle="#ffcb52";mctx.beginPath();mctx.arc(cx,cy,4,0,TAU);mctx.fill();
+ for(const p of getBodies(elapsed)){
+  mctx.fillStyle=p.color;
+  mctx.beginPath();mctx.arc(cx+p.x*scale,cy+p.y*scale,3.5,0,TAU);mctx.fill();
  }
-
- drawExplosion(dt);
-
- // Marcador do Sistema Solar, sempre ligado à Via Láctea.
- glow(solar.x,solar.y,24,"#ffdc7777");
- ctx.strokeStyle="#fff0a1";ctx.lineWidth=1.5;
- ctx.beginPath();ctx.arc(solar.x,solar.y,12+Math.sin(time*3)*2,0,TAU);ctx.stroke();
- ctx.fillStyle="#ffe78a";ctx.beginPath();ctx.arc(solar.x,solar.y,4,0,TAU);ctx.fill();
- ctx.font="bold 12px Arial";ctx.fillStyle="#fff0b0";
- ctx.fillText("☀ SISTEMA SOLAR",solar.x+16,solar.y-12);
+ mctx.fillStyle="#fff";
+ mctx.beginPath();mctx.arc(cx+ship.x*scale,cy+ship.y*scale,4,0,TAU);mctx.fill();
+ mctx.strokeStyle="#74eaff";mctx.lineWidth=1.5;
+ mctx.beginPath();mctx.arc(cx+ship.x*scale,cy+ship.y*scale,7,0,TAU);mctx.stroke();
 }
 
-function drawSolarView(){
- const solar=solarPosition();
- // Vista ampliada do mesmo ponto, sem mudar a sua posição na simulação.
- ctx.fillStyle="#02030b";ctx.fillRect(0,0,W,H);
- glow(W/2,H/2,Math.min(W,H)*.55,"#15346b44");
- drawStars();
- drawSolarSystem(W/2,H/2,Math.min(W,H)/260,true);
- ctx.fillStyle="white";ctx.textAlign="center";
- ctx.font="bold 22px Arial";
- ctx.fillText("O NOSSO SISTEMA SOLAR",W/2,45);
- ctx.font="12px Arial";ctx.fillStyle="#a9c8ef";
- ctx.fillText("Vista ampliada — tamanhos e distâncias não estão à escala",W/2,67);
- ctx.textAlign="left";
- ctx.fillStyle="#fff0b0";
- ctx.fillText("Localização: dentro da Via Láctea",20,H-30);
+function updateHUD(){
+ const speed=hypot(ship.vx,ship.vy)*149597870.7/(365.25*24*3600);
+ const r=hypot(ship.x,ship.y);
+ const v2=ship.vx*ship.vx+ship.vy*ship.vy;
+ const energy=v2/2-G/r;
+ let orbit="ESTÁVEL";
+ if(energy>0)orbit="ESCAPE";
+ else if(r<.5)orbit="INTERIOR";
+ else if(r>10)orbit="EXTERIOR";
+ document.getElementById("velocity").textContent=speed.toFixed(1);
+ document.getElementById("distance").textContent=r.toFixed(3)+" AU";
+ document.getElementById("fuel").textContent=Math.round(ship.fuel)+"%";
+ document.getElementById("orbit").textContent=orbit;
+ document.getElementById("bottomInfo").textContent=
+  crashed?"NAVE DESTRUÍDA — reinicia para continuar":
+  "Gravidade ativa · Tempo simulado acelerado · Combustível "+Math.round(ship.fuel)+"%";
 }
 
-let last=performance.now();
+function draw(){
+ drawBackground();
+ if(showOrbits)for(const p of planets)drawOrbit(p);
+ drawSun();
+ drawPlanets();
+ drawTrail();
+ drawShip();
+ drawParticles(0);
+ drawMap();
+}
+
 function frame(now){
- const dt=Math.min((now-last)/1000,.05);last=now;
- if(!paused){
-  time+=dt*speed;
-  solarAngle+=dt*speed*1.5;
-  if(flash>0)flash=Math.max(0,flash-dt*1.5);
+ const realDt=Math.min((now-last)/1000,.04);
+ last=now;
+ if(!paused&&!crashed){
+  const dt=realDt*simSpeed;
+  physics(dt);
+  if(Math.random()<.45){
+   trail.push({x:ship.x,y:ship.y});
+   if(trail.length>650)trail.shift();
+  }
  }
- ctx.fillStyle="#02030b";ctx.fillRect(0,0,W,H);
- if(view==="galaxy"){
-  drawStars();
-  drawWide(dt*speed);
- }else{
-  drawSolarView();
+ draw();
+ updateHUD();
+ if(messageTimer>0){
+  messageTimer-=realDt;
+  if(messageTimer<=0)document.getElementById("message").style.opacity=0;
  }
- document.getElementById("clock").textContent=(time*.05).toFixed(1)+" MIL MILHÕES DE ANOS";
- let phase="APROXIMAÇÃO";
- if(time>8)phase="ATRAÇÃO GRAVITACIONAL";
- if(time>17)phase="💥 COLISÃO E EXPLOSÃO";
- if(time>29)phase="FUSÃO DAS GALÁXIAS";
- if(time>45)phase="NOVA GALÁXIA";
- document.getElementById("phase").textContent=phase;
- const f=document.getElementById("flash");
- f.style.opacity=flash*.65;
  requestAnimationFrame(frame);
 }
 
-function pauseSim(){
- paused=!paused;
- document.getElementById("pause").textContent=paused?"▶ CONTINUAR":"⏸ PAUSAR";
+// TECLADO
+addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();
+ keys[k]=true;keys[e.key]=true;
+ if([" ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))e.preventDefault();
+ if(k==="p")paused=!paused;
+ if(k==="r")restart();
+});
+addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;keys[e.key]=false;
+});
+
+// JOYSTICK MULTITOUCH
+const joy=document.getElementById("joystick");
+const knob=document.getElementById("knob");
+let joyPointer=null;
+function moveJoystick(e){
+ const rect=joy.getBoundingClientRect();
+ const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;
+ const max=38,len=hypot(dx,dy)||1;
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ joystick.x=dx/max;
+ joystick.y=-dy/max;
+ knob.style.left=`calc(50% + ${dx}px)`;
+ knob.style.top=`calc(50% + ${dy}px)`;
 }
-function setSpeed(s){speed=s}
-function solarView(){
- view="solar";
- document.getElementById("solarInfo").style.display="block";
- document.getElementById("title").style.display="none";
- document.getElementById("info").textContent="Vista ampliada dos oito planetas e do Sol. O Sistema Solar continua na sua posição dentro da Via Láctea.";
+joy.addEventListener("pointerdown",e=>{
+ joyPointer=e.pointerId;joystick.active=true;
+ joy.setPointerCapture(e.pointerId);moveJoystick(e);
+});
+joy.addEventListener("pointermove",e=>{
+ if(e.pointerId===joyPointer)moveJoystick(e);
+});
+function endJoy(e){
+ if(e.pointerId!==joyPointer)return;
+ joyPointer=null;joystick.active=false;joystick.x=0;joystick.y=0;
+ knob.style.left="50%";knob.style.top="50%";
 }
-function galaxyView(){
- view="galaxy";
- document.getElementById("solarInfo").style.display="none";
- document.getElementById("title").style.display="block";
- document.getElementById("info").textContent="O marcador amarelo mostra o Sistema Solar a acompanhar a Via Láctea durante a colisão.";
+joy.addEventListener("pointerup",endJoy);
+joy.addEventListener("pointercancel",endJoy);
+
+// BOTÕES TÁTEIS
+function bindButton(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();controls[key]=true;el.classList.add("active");
+  el.setPointerCapture(e.pointerId);
+ });
+ const end=()=>{
+  controls[key]=false;el.classList.remove("active");
+ };
+ el.addEventListener("pointerup",end);
+ el.addEventListener("pointercancel",end);
+ el.addEventListener("lostpointercapture",end);
 }
-function restart(){
- time=0;solarAngle=0;explosionDone=false;flash=0;
- debris=[];shock=[];paused=false;
- document.getElementById("pause").textContent="⏸ PAUSAR";
- galaxyView();
-}
+bindButton("thrust","thrust");
+bindButton("boost","boost");
+bindButton("brake","brake");
+bindButton("reverse","reverse");
+
+// Impede gestos de zoom do browser durante a pilotagem
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+showMessage("🚀 ORBITAL EXPLORER","Motores prontos. A tua missão começa agora.");
 requestAnimationFrame(frame);
 </script>
 </body>
