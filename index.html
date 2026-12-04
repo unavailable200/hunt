@@ -1,1082 +1,1339 @@
+
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Salesforce-style CRM | CRM Pro</title>
+<title>VICE CITY — Open World</title>
+
 <style>
-:root{
-  --blue:#0176d3;--blue-dark:#032d60;--navy:#0b1f35;
-  --bg:#f3f3f3;--surface:#fff;--line:#e5e5e5;
-  --text:#181818;--muted:#706e6b;--green:#2e844a;
-  --red:#ba0517;--orange:#dd7a01;--purple:#7526a8;
-  --shadow:0 2px 8px #00000012;--radius:8px;
-}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,Helvetica,sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-a{color:var(--blue)}
-.app{min-height:100vh}
-.topbar{
- height:58px;background:var(--navy);color:white;display:flex;
- align-items:center;justify-content:space-between;padding:0 22px;
- position:sticky;top:0;z-index:20
-}
-.brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:700}
-.brand-mark{width:32px;height:32px;border-radius:8px;background:#1b96ff;
- display:grid;place-items:center;font-size:20px}
-.top-actions{display:flex;align-items:center;gap:10px}
-.top-search{width:min(360px,35vw);background:#fff;border-radius:5px;
- display:flex;align-items:center;padding:0 10px;color:#444}
-.top-search input{border:0;outline:0;width:100%;padding:9px}
-.user-pill{background:#ffffff20;border-radius:20px;padding:8px 12px}
-.layout{display:flex;min-height:calc(100vh - 58px)}
-.sidebar{width:225px;background:#fff;border-right:1px solid var(--line);
- padding:16px 10px;flex-shrink:0}
-.nav-label{font-size:10px;font-weight:bold;color:#888;padding:16px 12px 7px;
- letter-spacing:1px;text-transform:uppercase}
-.nav-item{width:100%;border:0;background:transparent;text-align:left;
- padding:11px 12px;border-radius:6px;display:flex;align-items:center;
- gap:12px;color:#333;margin:2px 0}
-.nav-item:hover{background:#f1f7fc}
-.nav-item.active{background:#eaf5fe;color:var(--blue);font-weight:bold}
-.nav-icon{width:20px;text-align:center;font-size:17px}
-.main{flex:1;min-width:0;padding:24px 28px}
-.page-head{display:flex;justify-content:space-between;align-items:flex-start;
- gap:15px;margin-bottom:22px}
-.eyebrow{font-size:12px;color:var(--muted);margin-bottom:7px}
-h1{font-size:25px;margin:0 0 7px;font-weight:600}
-.subtitle{color:var(--muted);margin:0}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:1px solid #c9c9c9;background:white;color:#333;
- padding:9px 14px;border-radius:5px;font-weight:600}
-.btn:hover{background:#f5f5f5}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:white}
-.btn.primary:hover{background:#005fb2}
-.btn.danger{color:var(--red);border-color:#e4b7bb}
-.btn.small{padding:6px 10px;font-size:12px}
-.grid{display:grid;gap:16px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
-.card{background:var(--surface);border:1px solid var(--line);
- border-radius:var(--radius);box-shadow:var(--shadow);padding:17px}
-.stat-label{color:var(--muted);font-size:12px;margin-bottom:10px}
-.stat-value{font-size:27px;font-weight:700}
-.stat-foot{font-size:11px;color:var(--green);margin-top:7px}
-.two-col{grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr)}
-.panel-title{font-size:16px;font-weight:700;margin:0 0 14px}
-.panel-sub{font-size:12px;color:var(--muted);margin-top:-8px;margin-bottom:15px}
-.table-card{padding:0;overflow:hidden}
-.table-head{padding:16px 18px;display:flex;justify-content:space-between;
- align-items:center;border-bottom:1px solid var(--line);gap:10px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;white-space:nowrap}
-th{text-align:left;color:#666;font-size:11px;text-transform:uppercase;
- letter-spacing:.4px;background:#fafafa;padding:12px 15px}
-td{padding:13px 15px;border-top:1px solid #eee}
-tbody tr:hover{background:#f8fbfd}
-.linklike{color:var(--blue);font-weight:600;cursor:pointer}
-.badge{display:inline-block;border-radius:20px;padding:5px 9px;
- font-size:11px;font-weight:700;background:#eee;color:#444}
-.badge.green{background:#e5f5e9;color:#216e39}
-.badge.blue{background:#eaf5fe;color:#014486}
-.badge.orange{background:#fff1df;color:#8a4b00}
-.badge.red{background:#fde7e9;color:#ba0517}
-.badge.purple{background:#f2eafa;color:#7526a8}
-.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.field-search{border:1px solid #c9c9c9;border-radius:5px;padding:9px 11px;
- min-width:190px;background:white}
-.pipeline{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));
- gap:10px;overflow-x:auto;padding-bottom:8px}
-.stage{background:#e9e9e9;border-radius:7px;padding:10px;min-height:230px}
-.stage-head{font-size:12px;font-weight:700;margin-bottom:10px;
- display:flex;justify-content:space-between}
-.deal{background:white;padding:12px;border-radius:6px;margin-bottom:8px;
- box-shadow:0 1px 3px #00000010;border-left:3px solid var(--blue)}
-.deal strong{display:block;margin-bottom:7px}
-.deal small{color:var(--muted)}
-.progress{height:8px;background:#eee;border-radius:10px;overflow:hidden}
-.progress span{display:block;height:100%;background:var(--blue)}
-.activity{padding:12px 0;border-bottom:1px solid #eee;display:flex;gap:10px}
-.activity:last-child{border:0}
-.activity-dot{width:9px;height:9px;background:var(--blue);border-radius:50%;
- margin-top:5px;flex-shrink:0}
-.activity small{display:block;color:var(--muted);margin-top:4px}
-.empty{padding:38px;text-align:center;color:var(--muted)}
-.modal-bg{display:none;position:fixed;inset:0;background:#0008;z-index:50;
- align-items:center;justify-content:center;padding:15px}
-.modal-bg.open{display:flex}
-.modal{background:white;width:min(720px,100%);max-height:90vh;overflow:auto;
- border-radius:9px;box-shadow:0 10px 40px #0004}
-.modal-head,.modal-foot{padding:16px 20px;display:flex;justify-content:space-between;
- align-items:center;border-bottom:1px solid var(--line)}
-.modal-foot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end;gap:8px}
-.modal-head h2{margin:0;font-size:18px}
-.modal-body{padding:20px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.form-field{display:flex;flex-direction:column;gap:6px}
-.form-field.full{grid-column:1/-1}
-.form-field label{font-size:12px;font-weight:700;color:#444}
-.form-field input,.form-field select,.form-field textarea{
- width:100%;border:1px solid #c9c9c9;border-radius:5px;padding:10px;
- background:white;outline-color:var(--blue)
-}
-.form-field textarea{min-height:85px;resize:vertical}
-.toast{position:fixed;right:22px;bottom:22px;background:#16325c;color:white;
- padding:13px 18px;border-radius:7px;box-shadow:var(--shadow);
- z-index:80;display:none}
-.toast.show{display:block}
-.record-meta{font-size:12px;color:var(--muted);margin-top:5px}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.detail-item{padding:12px;background:#fafafa;border-radius:5px}
-.detail-item small{display:block;color:var(--muted);margin-bottom:5px}
-@media(max-width:900px){
- .sidebar{width:185px}.main{padding:18px}.stats{grid-template-columns:repeat(2,1fr)}
- .two-col{grid-template-columns:1fr}
-}
-@media(max-width:650px){
- .sidebar{width:58px;padding:12px 5px}
- .nav-label,.nav-text{display:none}.nav-item{justify-content:center;padding:12px 4px}
- .main{padding:14px}.page-head{flex-direction:column}
- .topbar{padding:0 10px}.brand{font-size:14px}.user-pill{display:none}
- .form-grid,.detail-grid{grid-template-columns:1fr}
- .form-field.full{grid-column:auto}
-}
+body{margin:0;overflow:hidden;background:#101827;font-family:Arial;color:white}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#logo{position:absolute;top:18px;left:22px;font-size:25px;font-weight:900;letter-spacing:3px;color:#ffc46d}
+#stats{position:absolute;right:20px;top:18px;background:#101827cc;padding:13px;border-radius:10px;line-height:1.8}
+#help{position:absolute;left:18px;bottom:18px;background:#101827dd;padding:12px;border-radius:9px;font-size:12px;line-height:1.7}
+#message{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#101827dd;padding:14px 22px;border-radius:10px;font-weight:bold;opacity:0}
+#mission{position:absolute;right:20px;bottom:20px;background:#101827dd;padding:13px;border-radius:10px;width:220px}
+#start{position:fixed;inset:0;background:linear-gradient(130deg,#08101e,#241a35);display:grid;place-items:center;z-index:10}
+.panel{max-width:550px;margin:20px;padding:35px;background:#142238;border-radius:18px;text-align:center}
+.panel h1{font-size:45px;margin:0;color:#ffbd68}
+.panel p{line-height:1.6;color:#d0d8e5}
+button{border:0;padding:15px 25px;border-radius:9px;background:#ffbd68;font-weight:bold;cursor:pointer}
+#crosshair{position:absolute;left:50%;top:50%;border:1px solid white;border-radius:50%;width:14px;height:14px;display:none}
 </style>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
+}
+</script>
 </head>
+
 <body>
-<div class="app">
- <header class="topbar">
-  <div class="brand"><div class="brand-mark">✦</div> CRM Pro <span style="font-size:11px;color:#b9dfff">Enterprise Demo</span></div>
-  <div class="top-actions">
-   <div class="top-search">⌕ <input id="globalSearch" placeholder="Pesquisar registos..." oninput="globalSearch(this.value)"></div>
-   <div class="user-pill">● Administrador</div>
-  </div>
- </header>
- <div class="layout">
-  <aside class="sidebar">
-   <div class="nav-label">Workspace</div>
-   <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')"><span class="nav-icon">▦</span><span class="nav-text">Dashboard</span></button>
-   <div class="nav-label">Sales</div>
-   <button class="nav-item" data-page="leads" onclick="navigate('leads')"><span class="nav-icon">◎</span><span class="nav-text">Leads</span></button>
-   <button class="nav-item" data-page="accounts" onclick="navigate('accounts')"><span class="nav-icon">▣</span><span class="nav-text">Accounts</span></button>
-   <button class="nav-item" data-page="contacts" onclick="navigate('contacts')"><span class="nav-icon">♙</span><span class="nav-text">Contacts</span></button>
-   <button class="nav-item" data-page="opportunities" onclick="navigate('opportunities')"><span class="nav-icon">◈</span><span class="nav-text">Opportunities</span></button>
-   <div class="nav-label">Productivity</div>
-   <button class="nav-item" data-page="tasks" onclick="navigate('tasks')"><span class="nav-icon">☑</span><span class="nav-text">Tasks & Activities</span></button>
-   <button class="nav-item" data-page="reports" onclick="navigate('reports')"><span class="nav-icon">▤</span><span class="nav-text">Reports</span></button>
-   <button class="nav-item" data-page="history" onclick="navigate('history')"><span class="nav-icon">◷</span><span class="nav-text">Audit History</span></button>
-   <div class="nav-label">Administration</div>
-   <button class="nav-item" data-page="settings" onclick="navigate('settings')"><span class="nav-icon">⚙</span><span class="nav-text">Settings & Data</span></button>
-  </aside>
-  <main class="main" id="mainContent"></main>
+
+<div id="start">
+ <div class="panel">
+  <h1>VICE CITY</h1>
+  <p>Bem-vindo à cidade. Explora, conduz, pilota, completa missões e escapa à polícia.</p>
+  <p>WASD mover · Shift correr · E entrar/sair · F disparar · Espaço saltar</p>
+  <button id="play">ENTRAR NO JOGO</button>
  </div>
 </div>
 
-<div class="modal-bg" id="recordModal">
- <div class="modal">
-  <div class="modal-head"><h2 id="modalTitle">Novo registo</h2><button class="btn small" onclick="closeModal()">✕</button></div>
-  <div class="modal-body"><form id="recordForm" onsubmit="saveRecord(event)"><div class="form-grid" id="formFields"></div></form></div>
-  <div class="modal-foot"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" onclick="document.getElementById('recordForm').requestSubmit()">Guardar registo</button></div>
+<div id="hud">
+ <div id="logo">VICE CITY</div>
+
+ <div id="stats">
+  VIDA: <b id="health">100</b><br>
+  DINHEIRO: <b id="money">$500</b><br>
+  POLÍCIA: <b id="wanted">☆☆☆☆☆</b><br>
+  VEÍCULO: <b id="vehicle">A pé</b>
  </div>
-</div>
-<div class="modal-bg" id="detailModal">
- <div class="modal">
-  <div class="modal-head"><h2 id="detailTitle">Detalhes</h2><button class="btn small" onclick="closeDetail()">✕</button></div>
-  <div class="modal-body" id="detailBody"></div>
-  <div class="modal-foot"><button class="btn" onclick="closeDetail()">Fechar</button></div>
+
+ <div id="help">
+  WASD — mover<br>
+  SHIFT — correr<br>
+  E — entrar/sair de veículos<br>
+  F — disparar<br>
+  ESPAÇO — saltar<br>
+  H — helicóptero<br>
+  M — mota<br>
+  R — reparar veículo<br>
+  Q — missão
  </div>
+
+ <div id="mission">MISSÃO<br><span id="missionText">Explora a cidade!</span></div>
+ <div id="message"></div>
+ <div id="crosshair"></div>
 </div>
-<div class="toast" id="toast"></div>
 
-<script> 
-  /* =====================================================
-   CRM PRO — DATA MODEL & APPLICATION CORE
-===================================================== */
+<script type="module">
+import * as THREE from 'three';
 
-const STORAGE_KEY = "crm_enterprise_demo_v2";
+/* CONFIGURAÇÃO DO MOTOR */
 
-const schemas = {
- leads:{
-  title:"Leads",singular:"Lead",prefix:"LD",
-  fields:[
-   ["firstName","First Name","text",true],
-   ["lastName","Last Name","text",true],
-   ["company","Company","text",true],
-   ["email","Email","email"],
-   ["phone","Phone","tel"],
-   ["title","Job Title","text"],
-   ["source","Lead Source","select",false,["Website","Referral","LinkedIn","Campaign","Event","Other"]],
-   ["status","Lead Status","select",false,["New","Contacted","Working","Qualified","Unqualified"]],
-   ["rating","Rating","select",false,["Hot","Warm","Cold"]],
-   ["industry","Industry","text"],
-   ["notes","Description","textarea"]
-  ]
- },
- accounts:{
-  title:"Accounts",singular:"Account",prefix:"AC",
-  fields:[
-   ["name","Account Name","text",true],
-   ["industry","Industry","text"],
-   ["website","Website","url"],
-   ["phone","Phone","tel"],
-   ["email","Email","email"],
-   ["type","Type","select",false,["Customer","Prospect","Partner","Competitor","Other"]],
-   ["annualRevenue","Annual Revenue (€)","number"],
-   ["employees","Employees","number"],
-   ["city","Billing City","text"],
-   ["country","Billing Country","text"],
-   ["description","Description","textarea"]
-  ]
- },
- contacts:{
-  title:"Contacts",singular:"Contact",prefix:"CT",
-  fields:[
-   ["firstName","First Name","text",true],
-   ["lastName","Last Name","text",true],
-   ["accountId","Account","account"],
-   ["title","Job Title","text"],
-   ["email","Email","email"],
-   ["phone","Phone","tel"],
-   ["department","Department","text"],
-   ["description","Description","textarea"]
-  ]
- },
- opportunities:{
-  title:"Opportunities",singular:"Opportunity",prefix:"OP",
-  fields:[
-   ["name","Opportunity Name","text",true],
-   ["accountId","Account","account",true],
-   ["contactId","Primary Contact","contact"],
-   ["amount","Amount (€)","number",true],
-   ["stage","Stage","select",true,["Prospecting","Qualification","Needs Analysis","Proposal","Negotiation","Closed Won","Closed Lost"]],
-   ["probability","Probability (%)","number"],
-   ["closeDate","Close Date","date"],
-   ["type","Type","select",false,["New Business","Existing Business","Renewal"]],
-   ["leadSource","Lead Source","select",false,["Website","Referral","LinkedIn","Campaign","Other"]],
-   ["description","Description","textarea"]
-  ]
- },
- tasks:{
-  title:"Tasks & Activities",singular:"Task",prefix:"TK",
-  fields:[
-   ["subject","Subject","text",true],
-   ["type","Task Type","select",false,["Call","Email","Meeting","Follow-up","Other"]],
-   ["relatedModule","Related To","select",false,["leads","accounts","contacts","opportunities"]],
-   ["relatedId","Related Record ID","text"],
-   ["dueDate","Due Date","date"],
-   ["priority","Priority","select",false,["High","Normal","Low"]],
-   ["status","Status","select",false,["Not Started","In Progress","Completed","Deferred"]],
-   ["assignedTo","Assigned To","text"],
-   ["comments","Comments","textarea"]
-  ]
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91b9d1);
+scene.fog = new THREE.Fog(0x91b9d1,100,350);
+
+const camera = new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,.1,800
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
+
+document.body.appendChild(renderer.domElement);
+
+/* ILUMINAÇÃO */
+
+scene.add(new THREE.HemisphereLight(0xb9dcff,0x35402f,2));
+
+const sun=new THREE.DirectionalLight(0xffe1b5,3);
+sun.position.set(-80,120,70);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
+
+/* MATERIAIS */
+
+function material(color,roughness=.8,metalness=0){
+ return new THREE.MeshStandardMaterial({
+  color,roughness,metalness
+ });
+}
+
+const M={
+ road:material(0x252b34),
+ sidewalk:material(0x999b98),
+ grass:material(0x567b54),
+ line:material(0xf1dfb2),
+ skin:material(0xd49b73),
+ shirt:material(0x3277a8),
+ pants:material(0x242b3a),
+ tire:material(0x101114),
+ glass:new THREE.MeshStandardMaterial({
+  color:0x8bc4d8,roughness:.2,metalness:.2,
+  transparent:true,opacity:.65
+ }),
+ dark:material(0x202633),
+ gold:material(0xe3aa45),
+ white:material(0xece9df)
+};
+
+const boxGeometry=new THREE.BoxGeometry(1,1,1);
+const sphereGeometry=new THREE.SphereGeometry(1,16,12);
+
+/* FUNÇÕES DE CONSTRUÇÃO */
+
+function cube(parent,x,y,z,sx,sy,sz,mat){
+ const obj=new THREE.Mesh(boxGeometry,mat);
+ obj.position.set(x,y,z);
+ obj.scale.set(sx,sy,sz);
+ obj.castShadow=true;
+ obj.receiveShadow=true;
+ parent.add(obj);
+ return obj;
+}
+
+function sphere(parent,x,y,z,r,mat){
+ const obj=new THREE.Mesh(sphereGeometry,mat);
+ obj.position.set(x,y,z);
+ obj.scale.set(r,r,r);
+ obj.castShadow=true;
+ parent.add(obj);
+ return obj;
+}
+
+/* TERRENO */
+
+cube(scene,0,-.7,0,500,1,500,M.grass);
+
+/* ESTRADAS */
+
+const roads=new THREE.Group();
+scene.add(roads);
+
+for(let i=-5;i<=5;i++){
+
+ const p=i*38;
+
+ cube(roads,p,.02,0,13,.12,430,M.road);
+ cube(roads,0,.02,p,430,.12,13,M.road);
+
+ cube(roads,p+8,.08,0,2,.16,430,M.sidewalk);
+ cube(roads,p-8,.08,0,2,.16,430,M.sidewalk);
+
+ cube(roads,0,.08,p+8,430,.16,2,M.sidewalk);
+ cube(roads,0,.08,p-8,430,.16,2,M.sidewalk);
+
+ for(let k=-10;k<=10;k++){
+  cube(roads,p,.11,k*18,.2,.025,7,M.line);
+  cube(roads,k*18,.11,p,7,.025,.2,M.line);
  }
-};
+}
 
-const demoData = {
- leads:[
-  {id:"LD-1001",firstName:"João",lastName:"Silva",company:"Tech Solutions",email:"joao@techsolutions.pt",phone:"+351 912 111 222",source:"Website",status:"Qualified",rating:"Hot",industry:"Technology",createdAt:"2026-10-12"},
-  {id:"LD-1002",firstName:"Maria",lastName:"Costa",company:"Costa Consulting",email:"maria@costaconsulting.pt",phone:"+351 913 222 333",source:"Referral",status:"New",rating:"Warm",industry:"Consulting",createdAt:"2026-10-15"},
-  {id:"LD-1003",firstName:"Pedro",lastName:"Santos",company:"Digital Growth",email:"pedro@digitalgrowth.pt",phone:"+351 914 333 444",source:"LinkedIn",status:"Working",rating:"Hot",industry:"Marketing",createdAt:"2026-10-19"},
-  {id:"LD-1004",firstName:"Ana",lastName:"Ferreira",company:"AF Retail",email:"ana@afretail.pt",phone:"+351 915 444 555",source:"Campaign",status:"New",rating:"Cold",industry:"Retail",createdAt:"2026-10-22"}
- ],
- accounts:[
-  {id:"AC-1001",name:"Tech Solutions",industry:"Technology",website:"https://techsolutions.pt",phone:"+351 210 111 222",email:"geral@techsolutions.pt",type:"Customer",annualRevenue:250000,employees:45,city:"Lisboa",country:"Portugal"},
-  {id:"AC-1002",name:"Global Consulting",industry:"Consulting",website:"https://globalconsulting.pt",phone:"+351 210 222 333",email:"info@globalconsulting.pt",type:"Prospect",annualRevenue:150000,employees:20,city:"Porto",country:"Portugal"},
-  {id:"AC-1003",name:"AF Retail",industry:"Retail",phone:"+351 220 333 444",email:"contacto@afretail.pt",type:"Customer",annualRevenue:500000,employees:80,city:"Braga",country:"Portugal"}
- ],
- contacts:[
-  {id:"CT-1001",firstName:"João",lastName:"Silva",accountId:"AC-1001",title:"IT Director",email:"joao@techsolutions.pt",phone:"+351 912 111 222",department:"IT"},
-  {id:"CT-1002",firstName:"Maria",lastName:"Costa",accountId:"AC-1002",title:"CEO",email:"maria@globalconsulting.pt",phone:"+351 913 222 333",department:"Management"}
- ],
- opportunities:[
-  {id:"OP-1001",name:"CRM Enterprise",accountId:"AC-1001",contactId:"CT-1001",amount:25000,stage:"Proposal",probability:70,closeDate:"2027-01-30",type:"New Business"},
-  {id:"OP-1002",name:"Consulting Platform",accountId:"AC-1002",contactId:"CT-1002",amount:12000,stage:"Qualification",probability:30,closeDate:"2027-02-15",type:"New Business"},
-  {id:"OP-1003",name:"Retail Upgrade",accountId:"AC-1003",amount:18000,stage:"Negotiation",probability:85,closeDate:"2027-01-15",type:"Existing Business"},
-  {id:"OP-1004",name:"Support Renewal",accountId:"AC-1001",amount:8000,stage:"Closed Won",probability:100,closeDate:"2026-11-20",type:"Renewal"}
- ],
- tasks:[
-  {id:"TK-1001",subject:"Contactar João Silva",type:"Call",relatedModule:"contacts",relatedId:"CT-1001",dueDate:"2026-12-05",priority:"High",status:"Not Started",assignedTo:"Administrador"},
-  {id:"TK-1002",subject:"Enviar proposta comercial",type:"Email",relatedModule:"opportunities",relatedId:"OP-1001",dueDate:"2026-12-06",priority:"Normal",status:"In Progress",assignedTo:"Administrador"},
-  {id:"TK-1003",subject:"Reunião de acompanhamento",type:"Meeting",relatedModule:"accounts",relatedId:"AC-1002",dueDate:"2026-12-08",priority:"Normal",status:"Not Started",assignedTo:"Administrador"}
- ],
- history:[]
-};
+/* EDIFÍCIOS */
 
-let db = loadDatabase();
-let currentPage = "dashboard";
-let editing = null;
-let searchTerm = "";
-let activeFilter = "all";
+const city=new THREE.Group();
+scene.add(city);
 
-function loadDatabase(){
- try{
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if(saved){
-   const parsed = JSON.parse(saved);
-   for(const key of [...Object.keys(schemas),"history"]){
-    if(!Array.isArray(parsed[key])) parsed[key]=[];
+const buildingMaterials=[
+ 0x697b91,0x9b806f,0x697b75,
+ 0xaaa39a,0x47566c,0x9a6f68,
+ 0x7d8b9b
+].map(c=>material(c));
+
+const windowMaterial=new THREE.MeshStandardMaterial({
+ color:0x9ed6df,
+ emissive:0x274958,
+ roughness:.3
+});
+
+for(let gx=-5;gx<=5;gx++){
+ for(let gz=-5;gz<=5;gz++){
+
+  if(gx===0||gz===0)continue;
+
+  const x=gx*38+(Math.random()-.5)*8;
+  const z=gz*38+(Math.random()-.5)*8;
+
+  const width=12+Math.random()*9;
+  const depth=12+Math.random()*9;
+  const height=12+Math.random()*45;
+
+  const building=cube(
+   city,x,height/2,z,
+   width,height,depth,
+   buildingMaterials[Math.floor(Math.random()*buildingMaterials.length)]
+  );
+
+  /* JANELAS */
+
+  const rows=Math.floor(height/4);
+  const columns=Math.floor(width/3);
+
+  for(let r=0;r<rows;r++){
+   for(let c=0;c<columns;c++){
+
+    const wx=x-width/2+1.5+c*3;
+    const wy=2+r*3.4;
+
+    cube(city,wx,wy,z+depth/2+.03,.9,1.35,.08,windowMaterial);
+    cube(city,wx,wy,z-depth/2-.03,.9,1.35,.08,windowMaterial);
    }
-   return parsed;
   }
- }catch(error){console.warn("Não foi possível carregar os dados",error)}
- return JSON.parse(JSON.stringify(demoData));
+
+  cube(city,x,height+.5,z,width*.35,1,depth*.35,M.dark);
+ }
 }
 
-function persist(){
+/* PALMEIRAS */
+
+const trunkMaterial=material(0x795b3b);
+const leafMaterial=material(0x236b49);
+
+function palm(x,z){
+
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.3,.4,6,10),
+  trunkMaterial
+ );
+
+ trunk.position.set(x,3,z);
+ trunk.castShadow=true;
+ scene.add(trunk);
+
+ for(let i=0;i<7;i++){
+
+  const angle=i*Math.PI*2/7;
+
+  const leaf=cube(
+   scene,
+   x+Math.cos(angle)*2,
+   6.1,
+   z+Math.sin(angle)*2,
+   4,.18,.7,
+   leafMaterial
+  );
+
+  leaf.rotation.y=-angle;
+  leaf.rotation.z=Math.sin(angle)*.25;
+ }
+}
+
+for(let i=-5;i<=5;i++){
+ for(let j=-5;j<=5;j++){
+  if(i===0||j===0)continue;
+  palm(i*38+13,j*38+13);
+ }
+}
+
+/* PERSONAGEM PRINCIPAL */
+
+const player=new THREE.Group();
+scene.add(player);
+
+cube(player,0,1.35,0,.72,.95,.42,M.shirt);
+sphere(player,0,2.08,0,.29,M.skin);
+
+const hair=sphere(player,0,2.27,0,.29,material(0x30231d));
+hair.scale.set(1,.38,1);
+
+const armLeft=cube(player,-.49,1.42,0,.22,.78,.23,M.skin);
+const armRight=cube(player,.49,1.42,0,.22,.78,.23,M.skin);
+
+const legLeft=cube(player,-.2,.48,0,.27,.85,.3,M.pants);
+const legRight=cube(player,.2,.48,0,.27,.85,.3,M.pants);
+
+player.position.set(0,0,0);
+
+let playerYaw=0;
+let health=100;
+let money=500;
+let wanted=0;
+let vehicle=null;
+let jumpVelocity=0;
+let onGround=true;
+let shootCooldown=0;
+let mouseYaw=0;
+
+/* PEDESTRES */
+
+const pedestrians=[];
+
+function createPedestrian(x,z,color){
+
+ const group=new THREE.Group();
+ group.position.set(x,0,z);
+
+ cube(group,0,1.3,0,.62,.9,.36,material(color));
+ sphere(group,0,2,0,.26,M.skin);
+
+ cube(group,-.42,1.35,0,.18,.7,.18,M.skin);
+ cube(group,.42,1.35,0,.18,.7,.18,M.skin);
+
+ cube(group,-.17,.43,0,.23,.8,.24,M.pants);
+ cube(group,.17,.43,0,.23,.8,.24,M.pants);
+
+ scene.add(group);
+
+ return {
+  group,
+  home:new THREE.Vector3(x,0,z),
+  direction:Math.random()*Math.PI*2,
+  speed:1+Math.random()*1.3,
+  phase:Math.random()*6,
+  alive:true
+ };
+}
+
+const pedestrianColors=[
+ 0x3277a8,0x9c554e,0x4f805a,
+ 0xb38a43,0x725b9a
+];
+
+for(let i=0;i<48;i++){
+
+ const x=(Math.random()-.5)*330;
+ const z=(Math.random()-.5)*330;
+
+ if(Math.abs(x%38)<10||Math.abs(z%38)<10)continue;
+
+ pedestrians.push(
+  createPedestrian(
+   x,z,
+   pedestrianColors[i%pedestrianColors.length]
+  )
+ );
+}
+
+
+/* SISTEMA DE VEÍCULOS */
+
+const vehicles=[];
+
+const vehicleColors=[
+ 0x9e3939,0x285e9a,0xaaa99e,
+ 0x3e7357,0xd18c35,0x252932
+];
+
+function createVehicle(x,z,color,type="car"){
+
+ const group=new THREE.Group();
+ group.position.set(x,.15,z);
+
+ const bodyMaterial=material(color,.45,.2);
+
+ if(type==="bike"){
+
+  cube(group,0,.8,0,.65,.55,2.1,bodyMaterial);
+
+  const wheel1=new THREE.Mesh(
+   new THREE.CylinderGeometry(.34,.34,.18,16),
+   M.tire
+  );
+
+  wheel1.rotation.z=Math.PI/2;
+  wheel1.position.set(0,.35,.8);
+  group.add(wheel1);
+
+  const wheel2=wheel1.clone();
+  wheel2.position.z=-.8;
+  group.add(wheel2);
+
+  cube(group,0,1.2,-.25,.25,.5,.25,M.dark);
+
+ }else{
+
+  cube(group,0,.65,0,2.2,.65,4.2,bodyMaterial);
+
+  cube(group,0,1.25,-.25,1.8,.72,2,M.glass);
+  cube(group,0,1.25,1.75,1.8,.58,.1,M.glass);
+  cube(group,0,1.25,-2.25,1.8,.58,.1,M.glass);
+
+  for(const xw of [-1,1]){
+   for(const zw of [-1.35,1.35]){
+
+    const wheel=new THREE.Mesh(
+     new THREE.CylinderGeometry(.43,.43,.25,16),
+     M.tire
+    );
+
+    wheel.rotation.z=Math.PI/2;
+    wheel.position.set(xw,.35,zw);
+    group.add(wheel);
+   }
+  }
+
+  cube(group,-.75,.65,2.12,.28,.18,.12,M.gold);
+  cube(group,.75,.65,2.12,.28,.18,.12,M.gold);
+ }
+
+ scene.add(group);
+
+ const v={
+  group,
+  type,
+  speed:0,
+  yaw:0,
+  occupied:false
+ };
+
+ vehicles.push(v);
+ return v;
+}
+
+/* CARROS ESPALHADOS PELA CIDADE */
+
+for(let i=0;i<35;i++){
+
+ const horizontal=Math.random()<.5;
+ const lane=(Math.floor(Math.random()*8)-4)*38;
+ const position=(Math.random()-.5)*360;
+
+ createVehicle(
+  horizontal?lane:position,
+  horizontal?position:lane,
+  vehicleColors[i%vehicleColors.length]
+ );
+}
+
+/* MOTAS */
+
+let bike=null;
+
+function spawnBike(){
+
+ bike=createVehicle(
+  player.position.x+3,
+  player.position.z+2,
+  0x21a7a1,
+  "bike"
+ );
+
+ showMessage("Mota criada!");
+}
+
+/* HELICÓPTERO */
+
+let helicopter=null;
+
+function createHelicopter(){
+
+ if(helicopter){
+  scene.remove(helicopter.group);
+ }
+
+ const group=new THREE.Group();
+
+ cube(group,0,0,0,2.4,1.1,4,M.dark);
+
+ const cockpit=sphere(group,0,.15,1.1,.8,M.glass);
+ cockpit.scale.set(1.25,.65,1.1);
+
+ cube(group,0,.05,-2.5,.15,.15,2.3,M.dark);
+ cube(group,0,1,0,.18,.12,9,M.white);
+
+ const rotor=cube(group,0,1.05,0,7,.08,.15,M.white);
+
+ cube(group,0,-.7,0,3,.12,.15,M.dark);
+
+ helicopter={
+  group,
+  rotor,
+  altitude:8
+ };
+
+ group.position.set(
+  player.position.x,
+  8,
+  player.position.z
+ );
+
+ scene.add(group);
+
+ showMessage("Helicóptero criado!");
+}
+
+/* ENTRAR E SAIR */
+
+function toggleVehicle(){
+
+ if(vehicle){
+
+  vehicle.occupied=false;
+
+  if(vehicle.type==="helicopter"){
+   player.position.copy(helicopter.group.position);
+   player.position.y=0;
+  }else{
+   player.position.copy(vehicle.group.position);
+   player.position.x+=2.8;
+  }
+
+  vehicle=null;
+  player.visible=true;
+
+  showMessage("Saíste do veículo.");
+  return;
+ }
+
+ let nearest=null;
+ let nearestDistance=7;
+
+ for(const v of vehicles){
+
+  if(v.occupied)continue;
+
+  const distance=player.position.distanceTo(v.group.position);
+
+  if(distance<nearestDistance){
+   nearest=v;
+   nearestDistance=distance;
+  }
+ }
+
+ if(helicopter){
+
+  const distance=player.position.distanceTo(
+   helicopter.group.position
+  );
+
+  if(distance<9){
+   vehicle={
+    ...helicopter,
+    type:"helicopter",
+    occupied:true
+   };
+
+   showMessage("Helicóptero: espaço sobe, CTRL desce.");
+   return;
+  }
+ }
+
+ if(nearest){
+
+  vehicle=nearest;
+  vehicle.occupied=true;
+
+  showMessage(
+   nearest.type==="bike"?
+   "Estás a conduzir uma mota.":
+   "Estás a conduzir um carro."
+  );
+
+ }else{
+
+  showMessage("Aproxima-te de um veículo.");
+ }
+}
+
+/* ARMAS E PROJÉTEIS */
+
+const bullets=[];
+
+function shoot(){
+
+ if(shootCooldown>0)return;
+
+ shootCooldown=.3;
+
+ const direction=new THREE.Vector3(
+  Math.sin(playerYaw),
+  0,
+  Math.cos(playerYaw)
+ );
+
+ const origin=player.position.clone();
+ origin.y+=1.5;
+
+ const bulletMesh=new THREE.Mesh(
+  new THREE.SphereGeometry(.09,8,8),
+  material(0xffd06a,.3)
+ );
+
+ bulletMesh.position.copy(origin);
+ scene.add(bulletMesh);
+
+ bullets.push({
+  mesh:bulletMesh,
+  velocity:direction.multiplyScalar(55),
+  life:1.6
+ });
+
+ wanted=Math.min(5,wanted+1);
+
+ document.getElementById("crosshair").style.display="block";
+
+ showMessage("Disparaste! A polícia foi alertada.");
+}
+
+/* POLÍCIA */
+
+const police=[];
+
+function createPolice(){
+
+ if(police.length>=5)return;
+
+ const group=new THREE.Group();
+
+ cube(group,0,.65,0,2,1,4,material(0x263e70));
+ cube(group,0,1.25,0,1.8,.65,1.8,M.glass);
+
+ cube(group,-.5,1.65,0,.35,.15,.35,material(0xff3333));
+ cube(group,.5,1.65,0,.35,.15,.35,material(0x3366ff));
+
+ group.position.set(
+  player.position.x+35,
+  0,
+  player.position.z+35
+ );
+
+ scene.add(group);
+
+ police.push({
+  group,
+  speed:9
+ });
+}
+
+/* MISSÕES */
+
+let mission=null;
+
+function startMission(){
+
+ if(mission){
+  showMessage("Já tens uma missão ativa.");
+  return;
+ }
+
+ const target=new THREE.Vector3(
+  (Math.random()-.5)*280,
+  0,
+  (Math.random()-.5)*280
+ );
+
+ const marker=new THREE.Mesh(
+  new THREE.CylinderGeometry(3,3,.3,24),
+  new THREE.MeshBasicMaterial({
+   color:0xffc45d,
+   transparent:true,
+   opacity:.75
+  })
+ );
+
+ marker.position.copy(target);
+ marker.position.y=.25;
+
+ scene.add(marker);
+
+ mission={target,marker};
+
+ document.getElementById("missionText").textContent=
+  "Chega ao círculo dourado. Recompensa: $250.";
+
+ showMessage("Nova missão: encontra o marcador!");
+}
+
+/* MENSAGENS */
+
+function showMessage(text){
+
+ const el=document.getElementById("message");
+
+ el.textContent=text;
+ el.style.opacity=1;
+
+ clearTimeout(showMessage.timer);
+
+ showMessage.timer=setTimeout(()=>{
+  el.style.opacity=0;
+ },2400);
+}
+
+/* CONTROLOS */
+
+const keys={};
+
+window.addEventListener("keydown",event=>{
+
+ keys[event.code]=true;
+
+ if(event.repeat)return;
+
+ if(event.code==="KeyE")toggleVehicle();
+
+ if(event.code==="KeyF")shoot();
+
+ if(event.code==="KeyH")createHelicopter();
+
+ if(event.code==="KeyM")spawnBike();
+
+ if(event.code==="KeyQ")startMission();
+
+ if(event.code==="KeyR"&&vehicle){
+
+  if(vehicle.type!=="helicopter"){
+   vehicle.speed=0;
+   vehicle.group.position.y=.15;
+  }
+
+  showMessage("Veículo reparado!");
+ }
+
+ if(event.code==="Escape"){
+  document.exitPointerLock?.();
+ }
+
+});
+
+window.addEventListener("keyup",event=>{
+ keys[event.code]=false;
+});
+
+/* CÂMARA E RATO */
+
+let mouseYaw=0;
+
+renderer.domElement.addEventListener("click",()=>{
+
+ if(document.getElementById("start").style.display==="none"){
+  renderer.domElement.requestPointerLock?.();
+ }
+
+});
+
+window.addEventListener("mousemove",event=>{
+
+ if(document.pointerLockElement===renderer.domElement){
+  mouseYaw-=event.movementX*.002;
+ }
+
+});
+
+/* ESTADO DO JOGO */
+
+let policeTimer=0;
+let gameStarted=false;
+
+const clock=new THREE.Clock();
+
+/* ATUALIZAÇÃO DO JOGO */
+
+function updateGame(dt){
+
+ shootCooldown=Math.max(0,shootCooldown-dt);
+
+ policeTimer+=dt;
+
+ if(wanted>0&&policeTimer>12){
+  createPolice();
+  policeTimer=0;
+ }
+
+ /* HELICÓPTERO */
+
+ if(vehicle&&vehicle.type==="helicopter"){
+
+  const h=helicopter;
+
+  const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0);
+  const turn=(keys.KeyA?1:0)-(keys.KeyD?1:0);
+
+  h.group.rotation.y+=turn*dt*1.5;
+
+  const direction=new THREE.Vector3(
+   Math.sin(h.group.rotation.y),
+   0,
+   Math.cos(h.group.rotation.y)
+  );
+
+  h.group.position.addScaledVector(
+   direction,
+   forward*24*dt
+  );
+
+  if(keys.Space){
+   h.group.position.y=Math.min(
+    70,
+    h.group.position.y+20*dt
+   );
+  }
+
+  if(keys.ControlLeft||keys.ControlRight){
+   h.group.position.y=Math.max(
+    3,
+    h.group.position.y-20*dt
+   );
+  }
+
+  h.rotor.rotation.y+=dt*28;
+
+  player.position.copy(h.group.position);
+  player.visible=false;
+ }
+
+ /* CARROS E MOTAS */
+
+ else if(vehicle){
+
+  const acceleration=
+   (keys.KeyW?1:0)-(keys.KeyS?1:0);
+
+  vehicle.speed+=acceleration*dt*18;
+
+  vehicle.speed*=Math.pow(.985,dt*60);
+
+  vehicle.speed=THREE.MathUtils.clamp(
+   vehicle.speed,-13,32
+  );
+
+  const steering=
+   (keys.KeyA?1:0)-(keys.KeyD?1:0);
+
+  vehicle.yaw+=steering*dt*
+   (1.8+Math.abs(vehicle.speed)*.035)*
+   Math.sign(vehicle.speed||1);
+
+  vehicle.group.rotation.y=vehicle.yaw;
+
+  vehicle.group.position.x+=
+   Math.sin(vehicle.yaw)*vehicle.speed*dt;
+
+  vehicle.group.position.z+=
+   Math.cos(vehicle.yaw)*vehicle.speed*dt;
+
+  player.position.copy(vehicle.group.position);
+  player.position.y=0;
+
+  playerYaw=vehicle.yaw;
+  player.visible=false;
+
+  /* COLISÕES COM PEDESTRES */
+
+  for(const p of pedestrians){
+
+   if(!p.alive)continue;
+
+   const distance=p.group.position.distanceTo(
+    vehicle.group.position
+   );
+
+   if(distance<2.4&&Math.abs(vehicle.speed)>9){
+
+    p.alive=false;
+    scene.remove(p.group);
+    money+=5;
+   }
+  }
+ }
+
+ /* MOVIMENTO DO PERSONAGEM */
+
+ else{
+
+  player.visible=true;
+
+  const forward=
+   (keys.KeyW?1:0)-(keys.KeyS?1:0);
+
+  const side=
+   (keys.KeyD?1:0)-(keys.KeyA?1:0);
+
+  playerYaw=mouseYaw;
+
+  const movement=new THREE.Vector3(
+   Math.sin(playerYaw)*forward+
+   Math.cos(playerYaw)*side,
+   0,
+   Math.cos(playerYaw)*forward-
+   Math.sin(playerYaw)*side
+  );
+
+  if(movement.lengthSq()>0){
+
+   movement.normalize();
+
+   const speed=keys.ShiftLeft?13:7;
+
+   player.position.addScaledVector(
+    movement,
+    speed*dt
+   );
+
+   player.rotation.y=playerYaw;
+
+   const walk=Math.sin(clock.elapsedTime*10)*.4;
+
+   armLeft.rotation.z=walk*.6;
+   armRight.rotation.z=-walk*.6;
+
+   legLeft.rotation.x=walk;
+   legRight.rotation.x=-walk;
+  }
+
+  if(keys.Space&&onGround){
+   jumpVelocity=8;
+   onGround=false;
+  }
+
+  player.position.y+=jumpVelocity*dt;
+  jumpVelocity-=20*dt;
+
+  if(player.position.y<0){
+   player.position.y=0;
+   jumpVelocity=0;
+   onGround=true;
+  }
+ }
+
+ /* PEDESTRES A ANDAR */
+
+ for(const p of pedestrians){
+
+  if(!p.alive)continue;
+
+  p.phase+=dt*p.speed;
+
+  p.group.position.x+=
+   Math.sin(p.direction)*dt*p.speed*.25;
+
+  p.group.position.z+=
+   Math.cos(p.direction)*dt*p.speed*.25;
+
+  if(p.group.position.distanceTo(p.home)>9){
+   p.direction+=Math.PI*dt*.5;
+  }
+
+  p.group.rotation.y=p.direction;
+ }
+
+ /* PROJÉTEIS */
+
+ for(let i=bullets.length-1;i>=0;i--){
+
+  const b=bullets[i];
+
+  b.mesh.position.addScaledVector(b.velocity,dt);
+  b.life-=dt;
+
+  if(b.life<=0){
+   scene.remove(b.mesh);
+   bullets.splice(i,1);
+  }
+ }
+
+ /* POLÍCIA A PERSEGUIR */
+
+ for(const cop of police){
+
+  const direction=player.position.clone().sub(
+   cop.group.position
+  );
+
+  if(direction.length()>2){
+
+   direction.normalize();
+
+   cop.group.position.addScaledVector(
+    direction,
+    cop.speed*dt
+   );
+
+   cop.group.rotation.y=Math.atan2(
+    direction.x,
+    direction.z
+   );
+  }
+
+  if(player.position.distanceTo(cop.group.position)<3){
+
+   health=Math.max(0,health-10*dt);
+
+   if(health===0){
+
+    health=100;
+    wanted=0;
+    money=Math.max(0,money-100);
+
+    player.position.set(0,0,0);
+
+    showMessage("Foste detido! Perdeste $100.");
+   }
+  }
+ }
+
+ /* MISSÃO CONCLUÍDA */
+
+ if(mission&&player.position.distanceTo(mission.target)<7){
+
+  scene.remove(mission.marker);
+  mission=null;
+
+  money+=250;
+
+  document.getElementById("missionText").textContent=
+   "Missão concluída! Carrega Q para outra.";
+
+  showMessage("Missão concluída: +$250!");
+ }
+}
+
+/* CÂMARA EM TERCEIRA PESSOA */
+
+camera.position.set(0,7,-12);
+camera.lookAt(0,1,0);
+
+function updateCamera(dt){
+
+ const target=player.position.clone();
+ target.y+=2;
+
+ let distance=9;
+ let height=5.2;
+
+ if(vehicle){
+  distance=vehicle.type==="helicopter"?15:12;
+  height=vehicle.type==="helicopter"?7:5;
+ }
+
+ const behind=new THREE.Vector3(
+  -Math.sin(playerYaw)*distance,
+  height,
+  -Math.cos(playerYaw)*distance
+ );
+
+ const desired=target.clone().add(behind);
+
+ camera.position.lerp(
+  desired,
+  1-Math.pow(.001,dt)
+ );
+
+ camera.lookAt(target);
+}
+
+/* INTERFACE */
+
+function updateHUD(){
+
+ document.getElementById("health").textContent=
+  Math.round(health);
+
+ document.getElementById("money").textContent=
+  "$"+money;
+
+ document.getElementById("wanted").textContent=
+  "★".repeat(wanted)+"☆".repeat(5-wanted);
+
+ document.getElementById("vehicle").textContent=
+  vehicle?
+   vehicle.type==="helicopter"?"Helicóptero":
+   vehicle.type==="bike"?"Mota":"Carro":
+   "A pé";
+}
+
+/* MINIMAPA */
+
+const map=document.createElement("canvas");
+
+map.width=180;
+map.height=180;
+
+map.style.position="fixed";
+map.style.right="20px";
+map.style.bottom="100px";
+map.style.width="180px";
+map.style.height="180px";
+map.style.border="3px solid #ffffffaa";
+map.style.borderRadius="50%";
+map.style.background="#182b35";
+map.style.pointerEvents="none";
+
+document.body.appendChild(map);
+
+const mapContext=map.getContext("2d");
+
+function drawMap(){
+
+ const ctx=mapContext;
+ const w=map.width;
+ const h=map.height;
+
+ ctx.clearRect(0,0,w,h);
+
+ ctx.fillStyle="#253d38";
+ ctx.fillRect(0,0,w,h);
+
+ const scale=.35;
+
+ /* ESTRADAS */
+
+ ctx.fillStyle="#62666b";
+
+ for(let i=-5;i<=5;i++){
+
+  const road=i*38;
+
+  const px=w/2+(road-player.position.x)*scale;
+  const py=h/2+(road-player.position.z)*scale;
+
+  ctx.fillRect(px-3,0,6,h);
+  ctx.fillRect(0,py-3,w,6);
+ }
+
+ /* CARROS */
+
+ for(const v of vehicles){
+
+  const x=w/2+(v.group.position.x-player.position.x)*scale;
+  const y=h/2+(v.group.position.z-player.position.z)*scale;
+
+  if(x>0&&x<w&&y>0&&y<h){
+   ctx.fillStyle="#e9b95c";
+   ctx.fillRect(x-2,y-2,4,4);
+  }
+ }
+
+ /* PEDESTRES */
+
+ for(const p of pedestrians){
+
+  if(!p.alive)continue;
+
+  const x=w/2+(p.group.position.x-player.position.x)*scale;
+  const y=h/2+(p.group.position.z-player.position.z)*scale;
+
+  if(x>0&&x<w&&y>0&&y<h){
+   ctx.fillStyle="#eeeeee";
+   ctx.fillRect(x-1,y-1,2,2);
+  }
+ }
+
+ /* MARCADOR DA MISSÃO */
+
+ if(mission){
+
+  const x=w/2+(mission.target.x-player.position.x)*scale;
+  const y=h/2+(mission.target.z-player.position.z)*scale;
+
+  ctx.fillStyle="#ffcc45";
+  ctx.beginPath();
+  ctx.arc(x,y,5,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ /* JOGADOR */
+
+ ctx.fillStyle="#ff5757";
+ ctx.beginPath();
+ ctx.arc(w/2,h/2,5,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.strokeStyle="white";
+ ctx.lineWidth=2;
+ ctx.stroke();
+}
+
+/* SOM DO MOTOR */
+
+let audioContext=null;
+let engineOscillator=null;
+let engineGain=null;
+
+function startAudio(){
+
+ if(audioContext)return;
+
  try{
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(db));
+
+  audioContext=new (
+   window.AudioContext||
+   window.webkitAudioContext
+  )();
+
+  engineOscillator=audioContext.createOscillator();
+  engineGain=audioContext.createGain();
+
+  engineOscillator.type="sawtooth";
+  engineOscillator.frequency.value=65;
+
+  engineGain.gain.value=.015;
+
+  engineOscillator.connect(engineGain);
+  engineGain.connect(audioContext.destination);
+
+  engineOscillator.start();
+
  }catch(error){
-  notify("Não foi possível guardar os dados no browser.","error");
+
+  console.log("Áudio não disponível:",error);
  }
 }
 
-function uid(prefix){
- return prefix+"-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+function updateAudio(){
+
+ if(!engineOscillator||!vehicle)return;
+
+ const speed=Math.abs(vehicle.speed||0);
+
+ engineOscillator.frequency.setTargetAtTime(
+  55+speed*5,
+  audioContext.currentTime,
+  .1
+ );
+
+ engineGain.gain.setTargetAtTime(
+  .01+speed*.001,
+  audioContext.currentTime,
+  .1
+ );
 }
 
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
- })[c]);
-}
+/* CICLO PRINCIPAL */
 
-function money(value){
- return new Intl.NumberFormat("pt-PT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(Number(value)||0);
-}
+function animate(){
 
-function dateFormat(value){
- if(!value)return "—";
- const d=new Date(value+"T00:00:00");
- return isNaN(d)?"—":new Intl.DateTimeFormat("pt-PT").format(d);
-}
+ requestAnimationFrame(animate);
 
-function dateTime(value){
- if(!value)return "—";
- return new Intl.DateTimeFormat("pt-PT",{dateStyle:"short",timeStyle:"short"}).format(new Date(value));
-}
-
-function fullName(record){
- return [record.firstName,record.lastName].filter(Boolean).join(" ");
-}
-
-function accountName(id){
- return db.accounts.find(x=>x.id===id)?.name||"—";
-}
-
-function contactName(id){
- const c=db.contacts.find(x=>x.id===id);
- return c?fullName(c):"—";
-}
-
-function logAction(action,module,recordId,description){
- db.history.unshift({
-  id:uid("EV"),action,module,recordId,description,
-  date:new Date().toISOString()
- });
- db.history=db.history.slice(0,500);
-}
-
-function notify(message,type="success"){
- const el=document.getElementById("toast");
- el.textContent=message;
- el.style.background=type==="error"?"#ba0517":"#16325c";
- el.classList.add("show");
- clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>el.classList.remove("show"),3000);
-}
-
-function closeModal(){
- document.getElementById("recordModal").classList.remove("open");
- editing=null;
-}
-
-function closeDetail(){
- document.getElementById("detailModal").classList.remove("open");
-}
-
-function navigate(page){
- currentPage=page;
- searchTerm="";
- document.getElementById("globalSearch").value="";
- document.querySelectorAll(".nav-item").forEach(el=>{
-  el.classList.toggle("active",el.dataset.page===page);
- });
- renderPage();
-}
-
-function getModuleLabel(module){
- return schemas[module]?.title||module;
-}
-
-function getRecordName(module,record){
- if(!record)return "Registo";
- if(module==="contacts")return fullName(record);
- if(module==="leads")return fullName(record);
- return record.name||record.subject||record.id;
-}
-
-function createField(field,record={}){
- const [key,label,type,required,options]=field;
- const value=record[key]??"";
- let control="";
- if(type==="select"){
-  control=`<select name="${key}" ${required?"required":""}>
-   <option value="">-- Selecionar --</option>
-   ${options.map(o=>`<option value="${escapeHTML(o)}" ${value===o?"selected":""}>${escapeHTML(o)}</option>`).join("")}
-  </select>`;
- }else if(type==="account"||type==="contact"){
-  const list=type==="account"?db.accounts:db.contacts;
-  control=`<select name="${key}" ${required?"required":""}>
-   <option value="">-- Selecionar --</option>
-   ${list.map(x=>{
-    const name=type==="account"?x.name:fullName(x);
-    return `<option value="${x.id}" ${value===x.id?"selected":""}>${escapeHTML(name)}</option>`;
-   }).join("")}
-  </select>`;
- }else if(type==="textarea"){
-  control=`<textarea name="${key}" ${required?"required":""}>${escapeHTML(value)}</textarea>`;
- }else{
-  control=`<input name="${key}" type="${type}" value="${escapeHTML(value)}" ${required?"required":""} ${type==="number"?'min="0"':""}>`;
- }
- return `<div class="form-field ${type==="textarea"?"full":""}">
-  <label>${escapeHTML(label)}${required?" *":""}</label>${control}
- </div>`;
-}
-
-function openForm(module,id=null){
- const schema=schemas[module];
- if(!schema)return;
- const record=id?db[module].find(x=>x.id===id):{};
- if(id&&!record)return;
- editing={module,id};
- document.getElementById("modalTitle").textContent=(id?"Editar ":"Novo ")+schema.singular;
- document.getElementById("formFields").innerHTML=
-  schema.fields.map(f=>createField(f,record||{})).join("");
- document.getElementById("recordModal").classList.add("open");
-}
-
-function saveRecord(event){
- event.preventDefault();
- if(!editing)return;
- const {module,id}=editing;
- const schema=schemas[module];
- const form=new FormData(document.getElementById("recordForm"));
- const data={};
- schema.fields.forEach(([key,label,type])=>{
-  let value=form.get(key);
-  if(type==="number")value=value===""?"":Number(value);
-  data[key]=value;
- });
- if(module==="opportunities"&&!data.probability){
-  data.probability=stageProbability(data.stage);
- }
- if(id){
-  const index=db[module].findIndex(x=>x.id===id);
-  if(index<0)return;
-  db[module][index]={...db[module][index],...data,updatedAt:new Date().toISOString()};
-  logAction("UPDATE",module,id,`${schema.singular} ${getRecordName(module,db[module][index])} atualizado`);
-  notify("Registo atualizado com sucesso.");
- }else{
-  const record={...data,id:uid(schema.prefix),createdAt:new Date().toISOString()};
-  db[module].unshift(record);
-  logAction("CREATE",module,record.id,`${schema.singular} ${getRecordName(module,record)} criado`);
-  notify("Registo criado com sucesso.");
- }
- persist();
- closeModal();
- renderPage();
-}
-
-function deleteRecord(module,id){
- const record=db[module].find(x=>x.id===id);
- if(!record)return;
- if(!confirm(`Tens a certeza de que pretendes eliminar "${getRecordName(module,record)}"?`))return;
- db[module]=db[module].filter(x=>x.id!==id);
- logAction("DELETE",module,id,`${getModuleLabel(module)}: ${getRecordName(module,record)} eliminado`);
- persist();
- notify("Registo eliminado.");
- renderPage();
-}
-
-function stageProbability(stage){
- return ({
-  "Prospecting":10,"Qualification":25,"Needs Analysis":40,
-  "Proposal":60,"Negotiation":85,"Closed Won":100,"Closed Lost":0
- })[stage]??0;
-}
-
-function convertLead(id){
- const lead=db.leads.find(x=>x.id===id);
- if(!lead||lead.status==="Converted")return;
- if(!confirm(`Converter ${fullName(lead)} em Account, Contact e Opportunity?`))return;
-
- let account=db.accounts.find(x=>x.name.toLowerCase()===String(lead.company).toLowerCase());
- if(!account){
-  account={
-   id:uid("AC"),name:lead.company,industry:lead.industry||"",
-   phone:lead.phone||"",email:lead.email||"",type:"Prospect",
-   city:"",country:"Portugal",createdAt:new Date().toISOString()
-  };
-  db.accounts.unshift(account);
-  logAction("CREATE","accounts",account.id,`Account ${account.name} criada através da conversão de Lead`);
- }
- const contact={
-  id:uid("CT"),firstName:lead.firstName,lastName:lead.lastName,
-  accountId:account.id,email:lead.email||"",phone:lead.phone||"",
-  title:lead.title||"",department:""
- };
- db.contacts.unshift(contact);
- logAction("CREATE","contacts",contact.id,`Contact ${fullName(contact)} criado através da conversão de Lead`);
-
- const opportunity={
-  id:uid("OP"),name:`Nova oportunidade — ${lead.company}`,
-  accountId:account.id,contactId:contact.id,amount:0,
-  stage:"Qualification",probability:25,closeDate:"",
-  type:"New Business",leadSource:lead.source||"Other"
- };
- db.opportunities.unshift(opportunity);
- logAction("CREATE","opportunities",opportunity.id,`Opportunity criada através da conversão de Lead`);
-
- lead.status="Converted";
- lead.convertedAt=new Date().toISOString();
- logAction("CONVERT","leads",lead.id,`Lead ${fullName(lead)} convertido em Account, Contact e Opportunity`);
- persist();
- notify("Lead convertido com sucesso.");
- navigate("opportunities");
-}
-
-function globalSearch(value){
- searchTerm=value.trim().toLowerCase();
- if(!searchTerm){renderPage();return}
- const results=[];
- Object.keys(schemas).forEach(module=>{
-  db[module].forEach(record=>{
-   if(JSON.stringify(record).toLowerCase().includes(searchTerm)){
-    results.push({module,record});
-   }
-  });
- });
- renderSearchResults(results);
-} 
-  /* =====================================================
-   RENDER ENGINE
-===================================================== */
-
-function renderPage(){
- const main=document.getElementById("mainContent");
- const pages={
-  dashboard:renderDashboard,
-  leads:()=>renderModule("leads"),
-  accounts:()=>renderModule("accounts"),
-  contacts:()=>renderModule("contacts"),
-  opportunities:renderOpportunities,
-  tasks:()=>renderModule("tasks"),
-  reports:renderReports,
-  history:renderHistory,
-  settings:renderSettings
- };
- (pages[currentPage]||renderDashboard)(main);
-}
-
-function pageHeader(title,description,button=""){
- return `<div class="page-head">
-  <div><div class="eyebrow">CRM PRO / WORKSPACE</div>
-   <h1>${title}</h1><p class="subtitle">${description}</p>
-  </div>${button}
- </div>`;
-}
-
-function actionButtons(module,id){
- return `<div class="toolbar">
-  <button class="btn small" onclick="viewRecord('${module}','${id}')">Ver</button>
-  <button class="btn small" onclick="openForm('${module}','${id}')">Editar</button>
-  <button class="btn small danger" onclick="deleteRecord('${module}','${id}')">Eliminar</button>
- </div>`;
-}
-
-function statusBadge(value){
- const v=String(value||"").toLowerCase();
- let color="blue";
- if(["closed won","completed","qualified","converted","customer"].includes(v))color="green";
- if(["closed lost","unqualified","deferred"].includes(v))color="red";
- if(["negotiation","high","working","in progress"].includes(v))color="orange";
- if(["proposal","warm"].includes(v))color="purple";
- return `<span class="badge ${color}">${escapeHTML(value||"—")}</span>`;
-}
-
-function statCard(label,value,foot=""){
- return `<div class="card">
-  <div class="stat-label">${label}</div>
-  <div class="stat-value">${value}</div>
-  <div class="stat-foot">${foot}</div>
- </div>`;
-}
-
-function renderDashboard(main){
- const totalPipeline=db.opportunities
-  .filter(o=>!["Closed Won","Closed Lost"].includes(o.stage))
-  .reduce((sum,o)=>sum+Number(o.amount||0),0);
-
- const won=db.opportunities.filter(o=>o.stage==="Closed Won")
-  .reduce((sum,o)=>sum+Number(o.amount||0),0);
-
- const openTasks=db.tasks.filter(t=>t.status!=="Completed").length;
- const activeLeads=db.leads.filter(l=>!["Converted","Unqualified"].includes(l.status)).length;
-
- const recent=db.history.slice(0,6);
-
- main.innerHTML=`
- ${pageHeader("Dashboard","Visão geral do desempenho comercial e da atividade da equipa.",
- `<div class="actions"><button class="btn primary" onclick="openForm('leads')">＋ Novo Lead</button><button class="btn" onclick="openForm('opportunities')">＋ Nova Opportunity</button></div>`)}
- <div class="grid stats">
-  ${statCard("ACTIVE LEADS",activeLeads,"Leads em acompanhamento")}
-  ${statCard("TOTAL ACCOUNTS",db.accounts.length,"Empresas registadas")}
-  ${statCard("OPEN PIPELINE",money(totalPipeline),"Oportunidades em curso")}
-  ${statCard("WON REVENUE",money(won),"Negócios ganhos")}
- </div>
- <div class="grid two-col">
-  <section class="card">
-   <h3 class="panel-title">Sales Pipeline</h3>
-   <p class="panel-sub">Distribuição das oportunidades por fase comercial</p>
-   ${["Prospecting","Qualification","Needs Analysis","Proposal","Negotiation","Closed Won","Closed Lost"].map(stage=>{
-    const items=db.opportunities.filter(o=>o.stage===stage);
-    const amount=items.reduce((s,o)=>s+Number(o.amount||0),0);
-    const max=Math.max(1,...db.opportunities.map(o=>Number(o.amount||0)));
-    return `<div style="margin:15px 0">
-     <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-      <strong>${stage}</strong><span>${money(amount)} · ${items.length}</span>
-     </div>
-     <div class="progress"><span style="width:${Math.min(100,amount/max*100)}%"></span></div>
-    </div>`;
-   }).join("")}
-  </section>
-  <section class="card">
-   <h3 class="panel-title">Recent Activity</h3>
-   <p class="panel-sub">Últimas alterações registadas</p>
-   ${recent.length?recent.map(item=>`
-    <div class="activity"><div class="activity-dot"></div>
-     <div><strong>${escapeHTML(item.description)}</strong>
-      <small>${escapeHTML(item.action)} · ${dateTime(item.date)}</small>
-     </div>
-    </div>`).join(""):`<div class="empty">Ainda não existem atividades.</div>`}
-  </section>
- </div>
- <section class="card" style="margin-top:16px">
-  <h3 class="panel-title">Tasks em aberto</h3>
-  ${renderTaskPreview()}
- </section>`;
-}
-
-function renderTaskPreview(){
- const tasks=db.tasks.filter(t=>t.status!=="Completed").slice(0,5);
- if(!tasks.length)return `<div class="empty">Não existem tarefas pendentes.</div>`;
- return `<div class="table-wrap"><table>
- <thead><tr><th>Subject</th><th>Due Date</th><th>Priority</th><th>Status</th></tr></thead>
- <tbody>${tasks.map(t=>`<tr>
-  <td><span class="linklike" onclick="viewRecord('tasks','${t.id}')">${escapeHTML(t.subject)}</span></td>
-  <td>${dateFormat(t.dueDate)}</td><td>${statusBadge(t.priority)}</td><td>${statusBadge(t.status)}</td>
- </tr>`).join("")}</tbody></table></div>`;
-}
-
-/* =====================================================
-   STANDARD OBJECT LISTS
-===================================================== */
-
-function renderModule(module){
- const schema=schemas[module];
- let records=[...db[module]];
-
- if(searchTerm){
-  records=records.filter(r=>JSON.stringify(r).toLowerCase().includes(searchTerm));
+ if(!gameStarted){
+  renderer.render(scene,camera);
+  return;
  }
 
- const columns={
-  leads:[
-   ["name","Lead Name"],["company","Company"],["email","Email"],["status","Status"],["source","Source"]
-  ],
-  accounts:[
-   ["name","Account Name"],["industry","Industry"],["type","Type"],["city","City"],["annualRevenue","Annual Revenue"]
-  ],
-  contacts:[
-   ["name","Contact Name"],["account","Account"],["title","Title"],["email","Email"],["phone","Phone"]
-  ],
-  tasks:[
-   ["subject","Subject"],["type","Type"],["dueDate","Due Date"],["priority","Priority"],["status","Status"]
-  ]
- }[module];
+ const dt=Math.min(clock.getDelta(),.04);
 
- const rows=records.map(record=>{
-  const cells=columns.map(([key])=>{
-   let value="";
-   if(key==="name")value=getRecordName(module,record);
-   else if(key==="account")value=accountName(record.accountId);
-   else if(key==="annualRevenue")value=money(record.annualRevenue);
-   else if(key==="dueDate")value=dateFormat(record.dueDate);
-   else value=record[key]??"—";
+ updateGame(dt);
+ updateCamera(dt);
+ updateHUD();
+ drawMap();
+ updateAudio();
 
-   if(key==="name"||key==="subject"){
-    return `<td><span class="linklike" onclick="viewRecord('${module}','${record.id}')">${escapeHTML(value)}</span></td>`;
-   }
-   if(["status","priority","type"].includes(key)){
-    return `<td>${statusBadge(value)}</td>`;
-   }
-   return `<td>${escapeHTML(value)}</td>`;
-  }).join("");
-
-  const convert=module==="leads"&&record.status!=="Converted"
-   ?`<button class="btn small" onclick="convertLead('${record.id}')">Converter</button>`:"";
-
-  return `<tr>${cells}<td>${convert}</td><td>${actionButtons(module,record.id)}</td></tr>`;
- }).join("");
-
- const header=columns.map(c=>`<th>${c[1]}</th>`).join("");
-
- document.getElementById("mainContent").innerHTML=`
- ${pageHeader(schema.title,`Gestão e acompanhamento de ${schema.title.toLowerCase()}.`,
- `<div class="actions"><button class="btn primary" onclick="openForm('${module}')">＋ Novo ${schema.singular}</button></div>`)}
- <section class="card table-card">
-  <div class="table-head">
-   <div><strong>${schema.title}</strong><div class="record-meta">${records.length} registo(s)</div></div>
-   <div class="toolbar"><input class="field-search" placeholder="Filtrar registos..." oninput="filterTable(this.value)"></div>
-  </div>
-  <div class="table-wrap"><table>
-   <thead><tr>${header}<th>Convert</th><th>Actions</th></tr></thead>
-   <tbody>${rows||`<tr><td colspan="${columns.length+2}" class="empty">Não foram encontrados registos.</td></tr>`}</tbody>
-  </table></div>
- </section>`;
+ renderer.render(scene,camera);
 }
 
-function filterTable(value){
- const term=value.toLowerCase();
- document.querySelectorAll("tbody tr").forEach(row=>{
-  row.style.display=row.textContent.toLowerCase().includes(term)?"":"none";
- });
+/* INICIAR JOGO */
+
+document.getElementById("play").addEventListener("click",()=>{
+
+ document.getElementById("start").style.display="none";
+
+ gameStarted=true;
+
+ startAudio();
+
+ clock.getDelta();
+
+ showMessage("Bem-vindo a Vice City!");
+
+});
+
+/* TECLAS E ECRÃ */
+
+window.addEventListener("resize",()=>{
+
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(innerWidth,innerHeight);
+
+ renderer.setPixelRatio(
+  Math.min(devicePixelRatio,2)
+ );
+
+});
+
+/* PROTEÇÃO CONTRA SAIR DA CIDADE */
+
+function keepPlayerInCity(){
+
+ player.position.x=THREE.MathUtils.clamp(
+  player.position.x,-220,220
+ );
+
+ player.position.z=THREE.MathUtils.clamp(
+  player.position.z,-220,220
+ );
 }
 
-/* =====================================================
-   OPPORTUNITY PIPELINE
-===================================================== */
+/* ADICIONAR LIMITES AO CICLO */
 
-function renderOpportunities(main){
- const stages=["Prospecting","Qualification","Needs Analysis","Proposal","Negotiation","Closed Won","Closed Lost"];
+const originalUpdateGame=updateGame;
 
- main.innerHTML=`
- ${pageHeader("Opportunities","Acompanha negócios, valores previstos e fases de venda.",
- `<div class="actions"><button class="btn primary" onclick="openForm('opportunities')">＋ Nova Opportunity</button></div>`)}
- <div class="grid stats">
-  ${statCard("OPPORTUNITIES",db.opportunities.length,"Total de negócios")}
-  ${statCard("PIPELINE VALUE",money(db.opportunities.filter(o=>!o.stage.startsWith("Closed")).reduce((s,o)=>s+Number(o.amount||0),0)),"Valor em aberto")}
-  ${statCard("CLOSED WON",db.opportunities.filter(o=>o.stage==="Closed Won").length,"Negócios ganhos")}
-  ${statCard("CLOSED LOST",db.opportunities.filter(o=>o.stage==="Closed Lost").length,"Negócios perdidos")}
- </div>
- <div class="pipeline">
- ${stages.map(stage=>{
-  const items=db.opportunities.filter(o=>o.stage===stage);
-  const total=items.reduce((s,o)=>s+Number(o.amount||0),0);
-  return `<div class="stage">
-   <div class="stage-head"><span>${stage}</span><span>${items.length}</span></div>
-   <div class="record-meta" style="margin-bottom:10px">${money(total)}</div>
-   ${items.map(o=>`
-    <div class="deal">
-     <strong class="linklike" onclick="viewRecord('opportunities','${o.id}')">${escapeHTML(o.name)}</strong>
-     <small>${escapeHTML(accountName(o.accountId))}</small>
-     <p style="font-weight:bold;margin:10px 0 5px">${money(o.amount)}</p>
-     <small>Probabilidade: ${Number(o.probability)||0}%</small>
-     <div style="margin-top:9px">${actionButtons("opportunities",o.id)}</div>
-    </div>`).join("")||`<small style="color:#777">Sem oportunidades</small>`}
-  </div>`;
- }).join("")}
- </div>
- <section class="card table-card" style="margin-top:18px">
-  <div class="table-head"><strong>Todos os negócios</strong><span>${db.opportunities.length} registos</span></div>
-  <div class="table-wrap"><table>
-   <thead><tr><th>Opportunity</th><th>Account</th><th>Amount</th><th>Stage</th><th>Probability</th><th>Close Date</th><th>Actions</th></tr></thead>
-   <tbody>${db.opportunities.map(o=>`<tr>
-    <td><span class="linklike" onclick="viewRecord('opportunities','${o.id}')">${escapeHTML(o.name)}</span></td>
-    <td>${escapeHTML(accountName(o.accountId))}</td>
-    <td>${money(o.amount)}</td><td>${statusBadge(o.stage)}</td>
-    <td>${Number(o.probability)||0}%</td><td>${dateFormat(o.closeDate)}</td>
-    <td>${actionButtons("opportunities",o.id)}</td>
-   </tr>`).join("")}</tbody>
-  </table></div>
- </section>`;
-}
+updateGame=function(dt){
 
-/* =====================================================
-   RECORD DETAIL
-===================================================== */
+ originalUpdateGame(dt);
 
-function viewRecord(module,id){
- const record=db[module]?.find(x=>x.id===id);
- if(!record)return;
+ keepPlayerInCity();
 
- const schema=schemas[module];
- const fields=schema.fields;
- const details=fields.map(([key,label,type])=>{
-  let value=record[key];
-  if(key==="accountId")value=accountName(value);
-  if(key==="contactId")value=contactName(value);
-  if(type==="number"&&key==="amount")value=money(value);
-  if(type==="number"&&key==="annualRevenue")value=money(value);
-  if(type==="date")value=dateFormat(value);
-  return `<div class="detail-item"><small>${escapeHTML(label)}</small><strong>${escapeHTML(value??"—")}</strong></div>`;
- }).join("");
+ if(vehicle&&vehicle.type!=="helicopter"){
 
- const relatedHistory=db.history.filter(h=>h.recordId===id).slice(0,8);
+  vehicle.group.position.x=THREE.MathUtils.clamp(
+   vehicle.group.position.x,-230,230
+  );
 
- document.getElementById("detailTitle").textContent=getRecordName(module,record);
- document.getElementById("detailBody").innerHTML=`
-  <div class="record-meta">${schema.singular} · ${escapeHTML(record.id)}</div>
-  <div class="detail-grid" style="margin-top:18px">${details}</div>
-  <h3 class="panel-title" style="margin-top:24px">Related Activity</h3>
-  ${relatedHistory.length?relatedHistory.map(h=>`
-   <div class="activity"><div class="activity-dot"></div><div>
-    <strong>${escapeHTML(h.description)}</strong><small>${dateTime(h.date)}</small>
-   </div></div>`).join(""):`<div class="empty">Sem atividade associada.</div>`}
-  <div class="actions" style="margin-top:20px">
-   <button class="btn primary" onclick="closeDetail();openForm('${module}','${id}')">Editar registo</button>
-   <button class="btn danger" onclick="closeDetail();deleteRecord('${module}','${id}')">Eliminar</button>
-  </div>`;
- document.getElementById("detailModal").classList.add("open");
-}
+  vehicle.group.position.z=THREE.MathUtils.clamp(
+   vehicle.group.position.z,-230,230
+  );
+ }
+};
 
-/* =====================================================
-   GLOBAL SEARCH RESULTS
-===================================================== */
+/* COMEÇAR */
 
-function renderSearchResults(results){
- const main=document.getElementById("mainContent");
- main.innerHTML=`
- ${pageHeader("Search Results",`Resultados encontrados para "${escapeHTML(searchTerm)}".`)}
- <section class="card table-card">
-  <div class="table-head"><strong>Resultados globais</strong><span>${results.length} resultado(s)</span></div>
-  <div class="table-wrap"><table>
-   <thead><tr><th>Record</th><th>Object</th><th>ID</th><th>Action</th></tr></thead>
-   <tbody>${results.map(({module,record})=>`
-    <tr>
-     <td><span class="linklike" onclick="viewRecord('${module}','${record.id}')">${escapeHTML(getRecordName(module,record))}</span></td>
-     <td>${getModuleLabel(module)}</td><td>${escapeHTML(record.id)}</td>
-     <td><button class="btn small" onclick="viewRecord('${module}','${record.id}')">Open</button></td>
-    </tr>`).join("")||`<tr><td colspan="4" class="empty">Nenhum resultado encontrado.</td></tr>`}
-   </tbody>
-  </table></div>
- </section>`;
-}
-
-/* =====================================================
-   REPORTS
-===================================================== */
-
-function renderReports(main){
- const totalValue=db.opportunities.reduce((s,o)=>s+Number(o.amount||0),0);
- const won=db.opportunities.filter(o=>o.stage==="Closed Won");
- const wonValue=won.reduce((s,o)=>s+Number(o.amount||0),0);
- const conversion=db.leads.length?Math.round(db.leads.filter(l=>l.status==="Converted").length/db.leads.length*100):0;
-
- main.innerHTML=`
- ${pageHeader("Reports & Analytics","Indicadores comerciais e análise de desempenho.",
- `<div class="actions"><button class="btn" onclick="exportCSV('opportunities')">Exportar Opportunities CSV</button></div>`)}
- <div class="grid stats">
-  ${statCard("TOTAL OPPORTUNITY VALUE",money(totalValue),"Valor total registado")}
-  ${statCard("WON REVENUE",money(wonValue),"Valor de negócios ganhos")}
-  ${statCard("LEAD CONVERSION",conversion+"%","Leads convertidos")}
-  ${statCard("TASK COMPLETION",db.tasks.length?Math.round(db.tasks.filter(t=>t.status==="Completed").length/db.tasks.length*100)+"%":"0%","Tarefas concluídas")}
- </div>
- <div class="grid two-col">
-  <section class="card">
-   <h3 class="panel-title">Opportunities by Stage</h3>
-   ${["Prospecting","Qualification","Needs Analysis","Proposal","Negotiation","Closed Won","Closed Lost"].map(stage=>{
-    const n=db.opportunities.filter(o=>o.stage===stage).length;
-    const percent=db.opportunities.length?n/db.opportunities.length*100:0;
-    return `<div style="margin:14px 0">
-     <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>${stage}</span><strong>${n}</strong></div>
-     <div class="progress"><span style="width:${percent}%"></span></div>
-    </div>`;
-   }).join("")}
-  </section>
-  <section class="card">
-   <h3 class="panel-title">Leads by Status</h3>
-   ${["New","Contacted","Working","Qualified","Unqualified","Converted"].map(status=>{
-    const n=db.leads.filter(l=>l.status===status).length;
-    return `<div class="activity"><div class="activity-dot"></div><div><strong>${status}</strong><small>${n} lead(s)</small></div></div>`;
-   }).join("")}
-  </section>
- </div>
- <section class="card" style="margin-top:16px">
-  <h3 class="panel-title">Account Overview</h3>
-  <div class="table-wrap"><table>
-   <thead><tr><th>Account</th><th>Industry</th><th>Opportunities</th><th>Pipeline Value</th></tr></thead>
-   <tbody>${db.accounts.map(a=>{
-    const ops=db.opportunities.filter(o=>o.accountId===a.id);
-    const total=ops.reduce((s,o)=>s+Number(o.amount||0),0);
-    return `<tr><td>${escapeHTML(a.name)}</td><td>${escapeHTML(a.industry||"—")}</td><td>${ops.length}</td><td>${money(total)}</td></tr>`;
-   }).join("")}</tbody>
-  </table></div>
- </section>`;
-}
-
-/* =====================================================
-   AUDIT HISTORY
-===================================================== */
-
-function renderHistory(main){
- main.innerHTML=`
- ${pageHeader("Audit History","Registo cronológico de alterações à informação.",
- `<div class="actions"><button class="btn" onclick="exportCSV('history')">Exportar histórico</button></div>`)}
- <div class="grid stats">
-  ${statCard("TOTAL EVENTS",db.history.length,"Eventos registados")}
-  ${statCard("CREATED",db.history.filter(x=>x.action==="CREATE").length,"Registos criados")}
-  ${statCard("UPDATED",db.history.filter(x=>x.action==="UPDATE").length,"Registos atualizados")}
-  ${statCard("DELETED",db.history.filter(x=>x.action==="DELETE").length,"Registos eliminados")}
- </div>
- <section class="card table-card">
-  <div class="table-head"><strong>Audit Trail</strong><span>Últimos 500 eventos</span></div>
-  <div class="table-wrap"><table>
-   <thead><tr><th>Action</th><th>Object</th><th>Description</th><th>Date</th><th>Record ID</th></tr></thead>
-   <tbody>${db.history.map(h=>`<tr>
-    <td>${statusBadge(h.action)}</td>
-    <td>${escapeHTML(getModuleLabel(h.module))}</td>
-    <td>${escapeHTML(h.description)}</td>
-    <td>${dateTime(h.date)}</td><td>${escapeHTML(h.recordId)}</td>
-   </tr>`).join("")||`<tr><td colspan="5" class="empty">Ainda não existem eventos.</td></tr>`}</tbody>
-  </table></div>
- </section>`;
-}
-
-/* =====================================================
-   CSV EXPORT
-===================================================== */
-
-function exportCSV(module){
- const records=module==="history"?db.history:db[module];
- if(!records?.length){notify("Não existem dados para exportar.","error");return}
- const headers=[...new Set(records.flatMap(r=>Object.keys(r)))];
- const quote=value=>`"${String(value??"").replace(/"/g,'""')}"`;
- const content="\uFEFF"+[
-  headers.map(quote).join(";"),
-  ...records.map(r=>headers.map(h=>quote(r[h])).join(";"))
- ].join("\r\n");
- const blob=new Blob([content],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download=`crm_${module}_${new Date().toISOString().slice(0,10)}.csv`;
- a.click();URL.revokeObjectURL(url);
- notify("CSV exportado com sucesso.");
-}
-
-/* =====================================================
-   BACKUP / RESTORE / SETTINGS
-===================================================== */
-
-function exportBackup(){
- const backup={
-  application:"CRM Pro Enterprise Demo",
-  version:2,
-  exportedAt:new Date().toISOString(),
-  data:db
- };
- const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download="crm-pro-backup.json";a.click();
- URL.revokeObjectURL(url);
- notify("Backup criado.");
-}
-
-function importBackup(event){
- const file=event.target.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=()=>{
-  try{
-   const parsed=JSON.parse(reader.result);
-   const imported=parsed.data||parsed.database||parsed;
-   const required=[...Object.keys(schemas),"history"];
-   for(const key of required){
-    if(!Array.isArray(imported[key]))throw new Error("Estrutura inválida: "+key);
-   }
-   if(!confirm("A importação vai substituir os dados atuais. Continuar?"))return;
-   db=imported;
-   persist();
-   notify("Backup importado com sucesso.");
-   navigate("dashboard");
-  }catch(error){
-   notify("O ficheiro não é um backup válido.","error");
-  }finally{event.target.value="";}
- };
- reader.readAsText(file);
-}
-
-function resetDatabase(){
- if(!confirm("Isto vai substituir os dados atuais pelos dados de demonstração. Continuar?"))return;
- db=JSON.parse(JSON.stringify(demoData));
- persist();
- notify("Dados de demonstração restaurados.");
- navigate("dashboard");
-}
-
-function renderSettings(main){
- const count=Object.keys(schemas).reduce((sum,key)=>sum+db[key].length,0);
- main.innerHTML=`
- ${pageHeader("Settings & Data","Configuração e manutenção dos dados da aplicação.")}
- <div class="grid two-col">
-  <section class="card">
-   <h3 class="panel-title">Data Management</h3>
-   <p class="panel-sub">Exporta ou importa os dados do CRM.</p>
-   <div class="activity">
-    <div class="activity-dot"></div><div><strong>Export Backup</strong>
-     <small>Guarda todos os objetos num ficheiro JSON.</small>
-     <button class="btn primary" style="margin-top:10px" onclick="exportBackup()">Exportar backup JSON</button>
-    </div>
-   </div>
-   <div class="activity">
-    <div class="activity-dot"></div><div><strong>Import Backup</strong>
-     <small>Restaura uma cópia de segurança anterior.</small>
-     <input type="file" id="backupInput" accept=".json,application/json" onchange="importBackup(event)" style="display:block;margin-top:10px">
-    </div>
-   </div>
-   <div class="activity">
-    <div class="activity-dot"></div><div><strong>Export CSV</strong>
-     <small>Exporta os objetos individualmente.</small>
-     <div class="toolbar" style="margin-top:10px">
-      ${Object.keys(schemas).map(m=>`<button class="btn small" onclick="exportCSV('${m}')">${schemas[m].title}</button>`).join("")}
-     </div>
-    </div>
-   </div>
-  </section>
-  <section class="card">
-   <h3 class="panel-title">System Information</h3>
-   <div class="activity"><div class="activity-content"><strong>Application</strong><div class="record-meta">CRM Pro Enterprise Demo</div></div></div>
-   <div class="activity"><div class="activity-content"><strong>Storage</strong><div class="record-meta">Browser LocalStorage</div></div></div>
-   <div class="activity"><div class="activity-content"><strong>Total Records</strong><div class="record-meta">${count}</div></div></div>
-   <div class="activity"><div class="activity-content"><strong>Audit Events</strong><div class="record-meta">${db.history.length}</div></div></div>
-   <div class="activity"><div class="activity-content"><strong>Objects</strong><div class="record-meta">${Object.keys(schemas).length}</div></div></div>
-  </section>
- </div>
- <section class="card" style="margin-top:16px">
-  <h3 class="panel-title">Maintenance Zone</h3>
-  <p class="panel-sub">Atenção: esta operação substitui os dados atuais.</p>
-  <button class="btn danger" onclick="resetDatabase()">Restaurar dados de demonstração</button>
- </section>
- <section class="card" style="margin-top:16px">
-  <h3 class="panel-title">Arquitetura e limitações</h3>
-  <p>Esta versão funciona no browser e guarda os dados no LocalStorage. Não possui servidor, autenticação real, permissões por utilizador, sincronização entre dispositivos ou base de dados partilhada.</p>
-  <p>Para transformar o projeto numa aplicação de produção, será necessário implementar backend, API, base de dados, autenticação, autorização e testes.</p>
- </section>`;
-}
-
-/* =====================================================
-   APPLICATION START
-===================================================== */
-
-function initCRM(){
- persist();
- renderDashboard(document.getElementById("mainContent"));
-}
-
-initCRM();
-
+animate();
 </script>
 </body>
 </html>
