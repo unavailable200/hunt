@@ -336,89 +336,178 @@ function drawSwampDecor(){
  }
  ctx.globalAlpha=1;ctx.restore();
 } 
+ 
  // ============================================
-// ZOMBIES E BAGAGENS
-// ============================================
+ // ZOMBIES REALISTAS E BAGAGENS
+ // ============================================
 
 function drawZombie(z){
  const s=z.scale;
- const bob=Math.sin(time*5+z.phase)*3+(floodActive?Math.sin(time*7+z.phase)*5:0);
+ const bob=Math.sin(time*5+z.phase)*3;
+ const walk=z.dead?0:Math.sin(time*9+z.phase)*11;
+
  ctx.save();
  ctx.translate(z.x,z.y+bob);
  ctx.scale(s,s);
+
  if(z.dead)ctx.rotate(z.fall*1.45);
 
- const skin=z.kind==='child'?'#9cae91':'#829c80';
+ const skin=z.kind==='child'?'#9cae91':'#82977b';
  const clothes=z.kind==='woman'?'#653d53':
                z.kind==='elder'?'#77705c':
                z.kind==='child'?'#506b82':'#354a3c';
 
- ctx.fillStyle='#0007';
- ctx.beginPath();ctx.ellipse(0,3,30,7,0,0,TAU);ctx.fill();
+ // Sombra
+ ctx.fillStyle='#0009';
+ ctx.beginPath();
+ ctx.ellipse(0,3,33,8,0,0,TAU);
+ ctx.fill();
 
- // Bagagem grande
+ // Bagagem detalhada
  if(z.bag){
-  ctx.save();ctx.translate(-23,-48+bob);
+  ctx.save();
+  ctx.translate(-24,-47);
   ctx.rotate(-.08+Math.sin(time*2+z.phase)*.025);
-  const bw=30*z.bagSize,bh=40*z.bagSize;
-  ctx.fillStyle='#252c26';
-  ctx.beginPath();ctx.roundRect(-bw/2+3,-bh/2+4,bw,bh,7);ctx.fill();
+
+  const bw=30*z.bagSize;
+  const bh=40*z.bagSize;
+
+  ctx.fillStyle='#171d19';
+  ctx.beginPath();
+  ctx.roundRect(-bw/2+3,-bh/2+4,bw,bh,7);
+  ctx.fill();
+
   ctx.fillStyle=z.kind==='traveller'?'#986a36':'#574e38';
-  ctx.beginPath();ctx.roundRect(-bw/2,-bh/2,bw,bh,7);ctx.fill();
-  ctx.strokeStyle='#c9a56c';ctx.lineWidth=2;ctx.stroke();
-  ctx.strokeStyle='#d9bd81';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(-7,-bh/2);ctx.lineTo(-7,-bh/2-9);
+  ctx.beginPath();
+  ctx.roundRect(-bw/2,-bh/2,bw,bh,7);
+  ctx.fill();
+
+  ctx.strokeStyle='#c9a56c';
+  ctx.lineWidth=2;
+  ctx.stroke();
+
+  // Costuras
+  ctx.strokeStyle='#d5b77b';
+  ctx.lineWidth=1;
+  ctx.strokeRect(-bw/2+5,-bh/2+5,bw-10,bh-10);
+
+  // Pega
+  ctx.strokeStyle='#d9bd81';
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(-7,-bh/2);
+  ctx.lineTo(-7,-bh/2-9);
   ctx.quadraticCurveTo(0,-bh/2-15,7,-bh/2-9);
-  ctx.lineTo(7,-bh/2);ctx.stroke();
-  ctx.fillStyle='#2e342a';ctx.fillRect(-bw/2+4,-3,bw-8,5);
+  ctx.lineTo(7,-bh/2);
+  ctx.stroke();
+
   ctx.restore();
  }
 
- const walk=z.dead?0:Math.sin(time*8+z.phase)*8;
- limb([[-9,-12+bob],[-12+walk,-1]],6,clothes);
- limb([[9,-12+bob],[12-walk,-1]],6,clothes);
+ // Pernas
+ limb([[-9,-17],[-12+walk,-1]],7,clothes);
+ limb([[9,-17],[12-walk,-1]],7,clothes);
 
+ // Tronco
  ctx.fillStyle=clothes;
- ctx.beginPath();ctx.roundRect(-16,-65+bob,32,49,9);ctx.fill();
+ ctx.beginPath();
+ ctx.roundRect(-17,-67,34,52,8);
+ ctx.fill();
 
- limb([[-14,-57+bob],[-24,-39+bob+walk*.35]],6,skin);
- limb([[14,-57+bob],[24,-39+bob-walk*.35]],6,skin);
+ // Rasgões na roupa
+ segment(-15,-52,-8,-45,2,'#171f19');
+ segment(10,-36,15,-29,2,'#171f19');
+ segment(-5,-20,3,-17,1,'#b1a28a');
 
- ctx.fillStyle=skin;ctx.fillRect(-6,-72+bob,12,12);
+ // Braços
+ limb([[-15,-57],[-25,-42+walk*.35]],7,skin);
+ limb([[15,-57],[25,-42-walk*.35]],7,skin);
 
+ // Mãos
+ circle(-25,-42+walk*.35,5,'#71876e');
+ circle(25,-42-walk*.35,5,'#71876e');
+
+ // Pescoço
+ ctx.fillStyle=skin;
+ ctx.fillRect(-7,-76,14,13);
+
+ // Cabeça
  const r=z.kind==='child'?30:40;
- circle(0,-88+bob,r,skin,'#354638');
+ circle(0,-88,r,skin,'#354638');
 
- ctx.fillStyle='#26342b';
- ctx.beginPath();ctx.arc(0,-96+bob,r*.95,Math.PI,TAU);ctx.fill();
+ // Sombras faciais
+ circle(-21,-79,7,'#647761');
+ circle(21,-102,8,'#596d57');
+ circle(-25,-94,4,'#a4a98a');
 
- circle(-8,-90+bob,4,'#f3d9b0');
- circle(8,-90+bob,4,'#f3d9b0');
- circle(-8,-90+bob,2,'#e7353e');
- circle(8,-90+bob,2,'#e7353e');
- segment(-8,-79+bob,8,-78+bob,3,'#3b1518');
+ // Cabelo irregular
+ ctx.fillStyle='#252b25';
+ ctx.beginPath();
+ ctx.arc(0,-101,r*.95,Math.PI,TAU);
+ ctx.fill();
 
- if(z.hp>1&&!z.dead){
-  ctx.fillStyle='#0009';ctx.fillRect(-15,-137,30,4);
-  ctx.fillStyle='#db4141';ctx.fillRect(-15,-137,20,4);
+ for(let i=0;i<8;i++){
+  const hx=-25+i*7;
+  segment(hx,-108,hx+rand(-4,4),-119,3,'#252b25');
  }
+
+ // Olhos
+ circle(-10,-90,7,'#354039');
+ circle(10,-90,7,'#354039');
+ circle(-10,-90,4,'#e1d3ac');
+ circle(10,-90,4,'#e1d3ac');
+ circle(-10,-90,2,'#d51d2d');
+ circle(10,-90,2,'#d51d2d');
+
+ // Sobrancelhas
+ segment(-17,-101,-5,-99,3,'#293329');
+ segment(5,-99,17,-101,3,'#293329');
+
+ // Nariz
+ segment(0,-88,2,-81,3,'#586d58');
+
+ // Boca
+ segment(-10,-76,10,-76,4,'#351719');
+
+ for(let i=-6;i<=6;i+=6){
+  ctx.fillStyle='#ded9bd';
+  ctx.fillRect(i-2,-77,3,5);
+ }
+
+ // Cicatrizes
+ segment(-24,-88,-18,-83,2,'#8f2933');
+ segment(15,-110,23,-105,2,'#8f2933');
+
+ // Barra de vida
+ if(z.hp>1&&!z.dead){
+  ctx.fillStyle='#0009';
+  ctx.fillRect(-15,-137,30,4);
+  ctx.fillStyle='#db4141';
+  ctx.fillRect(-15,-137,20,4);
+ }
+
  ctx.restore();
 }
 
+
 // ============================================
-// SENHORA LOIRA DE 70 ANOS
+// SENHORA LOIRA DE 70 ANOS REALISTA
 // ============================================
 
 function drawFireLady(l){
  const bob=Math.sin(time*12+l.phase)*3;
  const run=Math.sin(time*16+l.phase)*9;
+
  ctx.save();
  ctx.translate(l.x,l.y+bob);
 
+ // Sombra
  ctx.fillStyle='#0008';
- ctx.beginPath();ctx.ellipse(0,3,25,7,0,0,TAU);ctx.fill();
+ ctx.beginPath();
+ ctx.ellipse(0,3,25,7,0,0,TAU);
+ ctx.fill();
 
- // Pernas a correr
+ // Pernas
  limb([[-7,-15],[-12+run,-2]],6,'#51433a');
  limb([[7,-15],[13-run,-2]],6,'#51433a');
 
@@ -429,130 +518,308 @@ function drawFireLady(l){
  // Vestido
  ctx.fillStyle='#765b80';
  ctx.beginPath();
- ctx.moveTo(-12,-58);ctx.lineTo(12,-58);
- ctx.lineTo(19,-14);ctx.lineTo(-19,-14);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#b9a2c3';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.moveTo(-12,-58);
+ ctx.lineTo(12,-58);
+ ctx.lineTo(19,-14);
+ ctx.lineTo(-19,-14);
+ ctx.closePath();
+ ctx.fill();
 
- // Braços levantados enquanto foge
+ ctx.strokeStyle='#b9a2c3';
+ ctx.lineWidth=1.5;
+ ctx.stroke();
+
+ // Textura do vestido
+ for(let i=0;i<4;i++){
+  segment(-10+i*5,-48,-12+i*6,-20,1,'#b49ab7');
+ }
+
+ // Braços levantados
  limb([[-11,-51],[-22,-66+Math.sin(time*13)*4]],6,'#d4b28e');
  limb([[11,-51],[22,-67-Math.sin(time*13)*4]],6,'#d4b28e');
 
- // Pescoço e cabeça
- ctx.fillStyle='#d4b28e';ctx.fillRect(-5,-68,10,12);
+ // Pescoço
+ ctx.fillStyle='#d4b28e';
+ ctx.fillRect(-5,-68,10,12);
+
+ // Cabeça
  circle(0,-80,15,'#d9b998','#806c55');
 
- // Cabelo loiro e grisalho
- ctx.fillStyle='#e6c66d';
- ctx.beginPath();ctx.arc(0,-85,16,Math.PI,TAU);ctx.fill();
- ctx.beginPath();ctx.ellipse(-12,-78,5,13,-.2,0,TAU);ctx.fill();
- ctx.beginPath();ctx.ellipse(12,-78,5,13,.2,0,TAU);ctx.fill();
+ // Bochechas
+ circle(-10,-75,4,'#c88d83');
+ circle(10,-75,4,'#c88d83');
 
- // Madeixas claras
- ctx.strokeStyle='#fff0a5';ctx.lineWidth=2;
+ // Cabelo loiro
+ ctx.fillStyle='#bba05e';
+ ctx.beginPath();
+ ctx.arc(0,-85,17,Math.PI,TAU);
+ ctx.fill();
+
+ ctx.fillStyle='#e6c66d';
+ ctx.beginPath();
+ ctx.ellipse(-12,-78,5,13,-.2,0,TAU);
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.ellipse(12,-78,5,13,.2,0,TAU);
+ ctx.fill();
+
+ // Madeixas
  segment(-9,-94,-5,-99,2,'#fff0a5');
  segment(0,-96,4,-101,2,'#fff0a5');
  segment(8,-94,11,-98,2,'#fff0a5');
 
- // Óculos e expressão de susto
- ctx.strokeStyle='#51483d';ctx.lineWidth=1.5;
- ctx.strokeRect(-11,-83,9,7);ctx.strokeRect(2,-83,9,7);
- segment(-2,-80,2,-80,1,'#51483d');
+ // Rugas
+ segment(-9,-87,-3,-89,1,'#987c68');
+ segment(3,-89,9,-87,1,'#987c68');
+ segment(-14,-79,-11,-76,1,'#987c68');
+ segment(11,-76,14,-79,1,'#987c68');
+
+ // Óculos
+ ctx.strokeStyle='#51483d';
+ ctx.lineWidth=1.8;
+ ctx.strokeRect(-11,-83,9,7);
+ ctx.strokeRect(2,-83,9,7);
+ segment(-2,-80,2,-80,1.5,'#51483d');
+
+ // Olhos
  circle(-6,-80,1.7,'#332c27');
  circle(6,-80,1.7,'#332c27');
- ctx.beginPath();ctx.arc(0,-72,4,0,Math.PI);ctx.stroke();
+
+ // Boca aberta
+ ctx.fillStyle='#572a2a';
+ ctx.beginPath();
+ ctx.ellipse(0,-71,4,6,0,0,TAU);
+ ctx.fill();
+
+ ctx.fillStyle='#f4e9d4';
+ ctx.fillRect(-3,-75,6,2);
 
  // Grito
  if(!l.dead){
-  ctx.fillStyle='#fff0b0';ctx.font='900 12px Arial';
-  ctx.textAlign='center';ctx.fillText('FOGO! FOGO!',0,-112);
+  ctx.fillStyle='#fff0b0';
+  ctx.font='900 12px Arial';
+  ctx.textAlign='center';
+  ctx.fillText('FOGO! FOGO!',0,-112);
  }
+
  ctx.restore();
 }
 
+
 // ============================================
-// FANTASMA VERDE
+// FANTASMA VERDE REALISTA
 // ============================================
 
 function drawGhost(g){
  const bob=Math.sin(time*4+g.phase)*9;
+
  ctx.save();
  ctx.translate(g.x,g.y+bob);
 
- const aura=ctx.createRadialGradient(0,-30,5,0,-30,65);
- aura.addColorStop(0,'#75ff9c66');
- aura.addColorStop(1,'#75ff9c00');
- ctx.fillStyle=aura;ctx.fillRect(-70,-100,140,140);
+ // Névoa exterior
+ ctx.save();
+ ctx.globalAlpha=.22;
 
+ for(let i=0;i<9;i++){
+  const mx=Math.sin(time*2+i)*18;
+  const my=i*8-30;
+
+  const mist=ctx.createRadialGradient(mx,my,2,mx,my,28);
+  mist.addColorStop(0,'#a4ffbb88');
+  mist.addColorStop(1,'#75ff9900');
+
+  ctx.fillStyle=mist;
+  ctx.beginPath();
+  ctx.arc(mx,my,28,0,TAU);
+  ctx.fill();
+ }
+ ctx.restore();
+
+ // Aura
+ const aura=ctx.createRadialGradient(0,-30,5,0,-30,75);
+ aura.addColorStop(0,'#75ff9c88');
+ aura.addColorStop(1,'#75ff9c00');
+
+ ctx.fillStyle=aura;
+ ctx.fillRect(-80,-110,160,150);
+
+ // Corpo translúcido
+ ctx.globalAlpha=.82;
  ctx.fillStyle='#75ed91';
+
  ctx.beginPath();
  ctx.moveTo(-25,-5);
  ctx.quadraticCurveTo(-35,-60,0,-68);
  ctx.quadraticCurveTo(35,-60,25,-5);
- ctx.lineTo(15,-13);ctx.lineTo(5,-3);
- ctx.lineTo(-5,-13);ctx.lineTo(-17,-3);
- ctx.closePath();ctx.fill();
 
- circle(-10,-43,5,'#153e2c');
- circle(10,-43,5,'#153e2c');
- circle(-9,-44,2,'#fff');
- circle(11,-44,2,'#fff');
+ ctx.lineTo(15,-13);
+ ctx.lineTo(5,-3);
+ ctx.lineTo(-5,-13);
+ ctx.lineTo(-17,-3);
 
- ctx.strokeStyle='#245c39';ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(0,-24,8,.15,Math.PI-.15);ctx.stroke();
+ ctx.closePath();
+ ctx.fill();
+
+ // Brilho exterior
+ ctx.globalAlpha=.9;
+ ctx.strokeStyle='#b5ffc5';
+ ctx.lineWidth=2;
+ ctx.stroke();
+
+ // Olhos luminosos
+ ctx.shadowColor='#b5ffbd';
+ ctx.shadowBlur=15;
+
+ circle(-10,-43,6,'#153e2c');
+ circle(10,-43,6,'#153e2c');
+ circle(-10,-43,3,'#ffffff');
+ circle(10,-43,3,'#ffffff');
+
+ ctx.shadowBlur=0;
+
+ // Boca
+ ctx.strokeStyle='#245c39';
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.arc(0,-24,8,.15,Math.PI-.15);
+ ctx.stroke();
+
+ ctx.globalAlpha=1;
  ctx.restore();
 }
 
+
 // ============================================
-// ARQUEIRO DE FATO COR DE VINHO
+// ARQUEIRO REALISTA
 // ============================================
 
 function drawArcher(){
  const x=player.x,y=player.y;
+
  ctx.save();
 
+ // Sombra
  ctx.fillStyle='#0008';
- ctx.beginPath();ctx.ellipse(x,y+3,28,8,0,0,TAU);ctx.fill();
+ ctx.beginPath();
+ ctx.ellipse(x,y+3,28,8,0,0,TAU);
+ ctx.fill();
 
+ // Pernas
  ctx.fillStyle='#241d28';
  ctx.fillRect(x-12,y-13,10,14);
  ctx.fillRect(x+3,y-13,10,14);
 
- segment(x-12,y+1,x-2,y+1,7,'#171719');
- segment(x+4,y+1,x+15,y+1,7,'#171719');
+ // Botas
+ ctx.fillStyle='#30251f';
+ ctx.beginPath();
+ ctx.roundRect(x-15,y-5,13,7,3);
+ ctx.fill();
 
+ ctx.beginPath();
+ ctx.roundRect(x+3,y-5,14,7,3);
+ ctx.fill();
+
+ // Tronco
  ctx.fillStyle='#642c42';
- ctx.beginPath();ctx.roundRect(x-15,y-59,30,48,5);ctx.fill();
+ ctx.beginPath();
+ ctx.roundRect(x-15,y-59,30,48,5);
+ ctx.fill();
 
+ // Camisa
  ctx.fillStyle='#f5f0e5';
  ctx.beginPath();
- ctx.moveTo(x-7,y-59);ctx.lineTo(x,y-48);
- ctx.lineTo(x+7,y-59);ctx.lineTo(x+5,y-14);
- ctx.lineTo(x-5,y-14);ctx.fill();
+ ctx.moveTo(x-7,y-59);
+ ctx.lineTo(x,y-48);
+ ctx.lineTo(x+7,y-59);
+ ctx.lineTo(x+5,y-14);
+ ctx.lineTo(x-5,y-14);
+ ctx.fill();
 
+ // Colete vermelho
  ctx.fillStyle='#bd2638';
  ctx.beginPath();
- ctx.moveTo(x-3,y-55);ctx.lineTo(x+3,y-55);
- ctx.lineTo(x+4,y-27);ctx.lineTo(x,y-21);
- ctx.lineTo(x-4,y-27);ctx.fill();
+ ctx.moveTo(x-3,y-55);
+ ctx.lineTo(x+3,y-55);
+ ctx.lineTo(x+4,y-27);
+ ctx.lineTo(x,y-21);
+ ctx.lineTo(x-4,y-27);
+ ctx.fill();
 
- ctx.fillStyle='#873b53';
- ctx.beginPath();
- ctx.moveTo(x-15,y-59);ctx.lineTo(x-5,y-49);
- ctx.lineTo(x-9,y-38);ctx.lineTo(x-15,y-44);ctx.fill();
- ctx.beginPath();
- ctx.moveTo(x+15,y-59);ctx.lineTo(x+5,y-49);
- ctx.lineTo(x+9,y-38);ctx.lineTo(x+15,y-44);ctx.fill();
+ // Cinto
+ ctx.fillStyle='#493020';
+ ctx.fillRect(x-15,y-25,30,6);
 
+ // Fivela
+ ctx.fillStyle='#d5ad65';
+ ctx.fillRect(x-3,y-26,7,8);
+
+ // Dobras do tecido
+ segment(x-12,y-48,x-7,y-30,1,'#a66c7c');
+ segment(x+11,y-47,x+7,y-29,1,'#a66c7c');
+
+ // Aljava
+ ctx.save();
+ ctx.translate(x-17,y-49);
+ ctx.rotate(-.18);
+
+ ctx.fillStyle='#533322';
+ ctx.beginPath();
+ ctx.roundRect(-5,-17,12,39,4);
+ ctx.fill();
+
+ for(let i=0;i<3;i++){
+  segment(-3+i*4,-18,-5+i*4,-35,2,'#d7bd85');
+ }
+ ctx.restore();
+
+ // Cabeça
  circle(x,y-75,17,'#c7a77b');
- ctx.fillStyle='#29352c';
- ctx.beginPath();ctx.arc(x,y-81,17,Math.PI,TAU);ctx.fill();
 
+ // Cabelo
+ ctx.fillStyle='#29352c';
+ ctx.beginPath();
+ ctx.arc(x,y-81,17,Math.PI,TAU);
+ ctx.fill();
+
+ // Barba
+ ctx.fillStyle='#49352c';
+ ctx.beginPath();
+ ctx.moveTo(x-10,y-70);
+ ctx.lineTo(x-7,y-58);
+ ctx.lineTo(x,y-55);
+ ctx.lineTo(x+8,y-58);
+ ctx.lineTo(x+10,y-70);
+ ctx.closePath();
+ ctx.fill();
+
+ // Olhos
+ circle(x-6,y-76,2,'#29231e');
+ circle(x+6,y-76,2,'#29231e');
+
+ // Braço
  limb([[x+10,y-49],[x+27,y-38]],7,'#c7a77b');
+
+ // Arco
  const angle=Math.atan2(aim.y-(y-45),aim.x-(x+29));
- ctx.save();ctx.translate(x+28,y-44);ctx.rotate(angle);
- ctx.strokeStyle='#d7ad65';ctx.lineWidth=4;
- ctx.beginPath();ctx.arc(0,0,26,-1.25,1.25);ctx.stroke();
+
+ ctx.save();
+ ctx.translate(x+28,y-44);
+ ctx.rotate(angle);
+
+ ctx.strokeStyle='#d7ad65';
+ ctx.lineWidth=4;
+ ctx.beginPath();
+ ctx.arc(0,0,26,-1.25,1.25);
+ ctx.stroke();
+
  segment(7,-24,7,24,1.4,'#e8dfc7');
+
+ // Empunhadura
+ ctx.strokeStyle='#70462b';
+ ctx.lineWidth=5;
+ segment(0,-5,0,5,5,'#70462b');
+
  ctx.restore();
  ctx.restore();
 }
