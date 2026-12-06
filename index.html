@@ -542,42 +542,80 @@ function drawArcher(){
  ctx.restore();
 }
 
+
 // ============================================
-// FLECHAS
+// FLECHA DE FOGO 🔥
 // ============================================
 
 function drawArrow(a){
  ctx.save();
+
+ const angle = Math.atan2(a.vy,a.vx);
+
  ctx.translate(a.x,a.y);
- ctx.rotate(Math.atan2(a.vy,a.vx));
+ ctx.rotate(angle);
+
+ // Rasto de fogo
+ ctx.globalCompositeOperation = 'lighter';
+
+ for(let i=0;i<12;i++){
+  const t=i/12;
+  const flicker=Math.random()*5;
+  const size=(1-t)*9+flicker;
+
+  ctx.fillStyle = i%3===0
+   ? 'rgba(255,255,0,0.9)'
+   : i%2===0
+   ? 'rgba(255,80,0,0.85)'
+   : 'rgba(255,180,0,0.8)';
+
+  ctx.beginPath();
+  ctx.arc(-28-i*7, (Math.random()-0.5)*7, size, 0, Math.PI*2);
+  ctx.fill();
+ }
+
+ // Chama principal na ponta
+ const flame = 15 + Math.random()*7;
+
+ ctx.fillStyle='#ff2200';
+ ctx.beginPath();
+ ctx.moveTo(12,-5);
+ ctx.quadraticCurveTo(35,-flame,48,0);
+ ctx.quadraticCurveTo(35,flame,12,5);
+ ctx.fill();
+
+ ctx.fillStyle='#ff9900';
+ ctx.beginPath();
+ ctx.moveTo(13,-3);
+ ctx.quadraticCurveTo(32,-10,40,0);
+ ctx.quadraticCurveTo(32,10,13,3);
+ ctx.fill();
+
+ ctx.fillStyle='#fff5a0';
+ ctx.beginPath();
+ ctx.arc(18,0,4,0,Math.PI*2);
+ ctx.fill();
+
+ // Corpo da flecha
+ ctx.globalCompositeOperation='source-over';
+
  segment(-23,0,17,0,3,'#c8aa70');
+
+ // Ponta metálica
  ctx.fillStyle='#ded9bd';
- ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(7,-5);ctx.lineTo(7,5);ctx.fill();
+ ctx.beginPath();
+ ctx.moveTo(17,0);
+ ctx.lineTo(7,-5);
+ ctx.lineTo(7,5);
+ ctx.fill();
+
+ // Penas
  segment(-22,0,-29,-5,2,'#e7e0ca');
  segment(-22,0,-29,5,2,'#e7e0ca');
+
  ctx.restore();
 }
 
-function shoot(){
- if(state!=='playing'||shootCooldown>0)return;
- shootCooldown=.28;
- audioInit();
-
- const sx=player.x+32,sy=player.y-45;
- let dx=aim.x-sx,dy=aim.y-sy;
- const len=Math.max(1,Math.hypot(dx,dy));
- const speed=850;
-
- arrows.push({
-  x:sx,y:sy,
-  vx:dx/len*speed,
-  vy:dy/len*speed,
-  life:2.2
- });
-
- tone(620,.12,.07,'triangle',300);
- tone(900,.06,.025,'sine',600);
-}
 
 // ============================================
 // DETEÇÃO DE IMPACTOS
