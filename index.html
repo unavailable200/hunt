@@ -1464,7 +1464,170 @@ function desenharAbajur(x,y,s=1){
 
  ctx.restore();
 }
+function drawChristmasTree(){
+ const treeH=clamp(H*.30,165,230);
+ const treeW=treeH*.68;
 
+ // Posicionar ao lado direito do arqueiro, no chão
+ const cx=clamp(player.x+treeW*.85,treeW*.55+5,W-treeW*.55-5);
+ const base=player.y+3;
+
+ ctx.save();
+ ctx.translate(cx,base);
+
+ // Sombra no chão
+ ctx.fillStyle='#0009';
+ ctx.beginPath();
+ ctx.ellipse(0,2,treeW*.65,8,0,0,TAU);
+ ctx.fill();
+
+ // Tronco
+ ctx.fillStyle='#704323';
+ ctx.fillRect(-treeW*.09,-treeH*.20,treeW*.18,treeH*.20);
+
+ // Árvore - três camadas
+ const layers=[
+  {y:-treeH*.98,w:treeW*.22,h:treeH*.35},
+  {y:-treeH*.76,w:treeW*.36,h:treeH*.39},
+  {y:-treeH*.49,w:treeW*.50,h:treeH*.43}
+ ];
+
+ for(const l of layers){
+  const grad=ctx.createLinearGradient(-l.w,l.y, l.w,l.y);
+  grad.addColorStop(0,'#12452b');
+  grad.addColorStop(.5,'#237342');
+  grad.addColorStop(1,'#0b3824');
+
+  ctx.fillStyle=grad;
+  ctx.beginPath();
+  ctx.moveTo(0,l.y-l.h*.30);
+  ctx.lineTo(l.w,l.y+l.h);
+  ctx.lineTo(-l.w,l.y+l.h);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle='#4b9b55';
+  ctx.lineWidth=2;
+  ctx.stroke();
+ }
+
+ // Estrela dourada no topo
+ const starY=-treeH*.99;
+ ctx.save();
+ ctx.translate(0,starY);
+ ctx.shadowColor='#ffd84d';
+ ctx.shadowBlur=15;
+ ctx.fillStyle='#ffdc55';
+ ctx.strokeStyle='#fff0a0';
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ for(let i=0;i<10;i++){
+  const r=i%2===0?treeH*.075:treeH*.032;
+  const a=-Math.PI/2+i*Math.PI/5;
+  ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+ }
+ ctx.closePath();
+ ctx.fill();
+ ctx.stroke();
+ ctx.restore();
+
+ // Cordões de luzes
+ ctx.strokeStyle='#e9d18a';
+ ctx.lineWidth=2;
+ for(let row=0;row<3;row++){
+  const y=-treeH*(.72-row*.23);
+  const width=treeW*(.24+row*.12);
+
+  ctx.beginPath();
+  ctx.moveTo(-width,y);
+  ctx.quadraticCurveTo(0,y+treeH*.13,width,y);
+  ctx.stroke();
+
+  for(let i=0;i<7;i++){
+   const x=-width+(width*2/6)*i;
+   const ly=y+Math.sin((i/6)*Math.PI)*treeH*.13;
+   const blinkOn=Math.sin(time*5+i*1.7+row)>.05;
+
+   ctx.save();
+   ctx.shadowColor='#ffdf38';
+   ctx.shadowBlur=blinkOn?16:2;
+   circle(x,ly,blinkOn?3.5:2,'#ffdc35');
+   ctx.restore();
+  }
+ }
+
+ // Bolas grandes vermelhas e douradas
+ const ornaments=[
+  [-.23,-.68,'#d92332'],
+  [.22,-.65,'#ffd044'],
+  [0,-.52,'#d92332'],
+  [-.34,-.43,'#ffd044'],
+  [.34,-.40,'#d92332'],
+  [-.17,-.27,'#d92332'],
+  [.17,-.24,'#ffd044']
+ ];
+
+ for(const [x,y,color] of ornaments){
+  const r=treeH*.035;
+  ctx.fillStyle=color;
+  ctx.strokeStyle='#fff0b0';
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.arc(x*treeW,y*treeH,r,0,TAU);
+  ctx.fill();
+  ctx.stroke();
+  circle(x*treeW-r*.3,y*treeH-r*.3,r*.25,'#ffffffaa');
+ }
+
+ // Casinhas vermelhas à volta da base
+ function house(x,y,s){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(s,s);
+
+  // Corpo da casa
+  ctx.fillStyle='#bd2630';
+  ctx.fillRect(-13,-22,26,22);
+
+  // Telhado
+  ctx.fillStyle='#7d1822';
+  ctx.beginPath();
+  ctx.moveTo(-17,-21);
+  ctx.lineTo(0,-37);
+  ctx.lineTo(17,-21);
+  ctx.closePath();
+  ctx.fill();
+
+  // Porta
+  ctx.fillStyle='#54291e';
+  ctx.fillRect(-4,-13,8,13);
+
+  // Janelas iluminadas
+  ctx.fillStyle='#ffdf70';
+  ctx.fillRect(-10,-17,5,6);
+  ctx.fillRect(5,-17,5,6);
+
+  // Laço no telhado
+  ctx.strokeStyle='#f8d77b';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(0,-31);
+  ctx.lineTo(-5,-35);
+  ctx.lineTo(-8,-31);
+  ctx.moveTo(0,-31);
+  ctx.lineTo(5,-35);
+  ctx.lineTo(8,-31);
+  ctx.stroke();
+
+  ctx.restore();
+ }
+
+ house(-treeW*.48,0,.85);
+ house(treeW*.48,0,.85);
+ house(0,1,.72);
+
+ ctx.restore();
+}
 // ============================================
 // DESENHO FINAL
 // ============================================
@@ -1480,6 +1643,7 @@ function render(){
  drawGround();
 drawAbajours();
  drawSwampDecor();
+ drawChristmasTree();
  drawFlood();
  drawBlood();
 
