@@ -1511,25 +1511,7 @@ function drawChristmasTree(){
   ctx.stroke();
  }
 
- // Estrela dourada no topo
- const starY=-treeH*.99;
- ctx.save();
- ctx.translate(0,starY);
- ctx.shadowColor='#ffd84d';
- ctx.shadowBlur=15;
- ctx.fillStyle='#ffdc55';
- ctx.strokeStyle='#fff0a0';
- ctx.lineWidth=2;
- ctx.beginPath();
- for(let i=0;i<10;i++){
-  const r=i%2===0?treeH*.075:treeH*.032;
-  const a=-Math.PI/2+i*Math.PI/5;
-  ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
- }
- ctx.closePath();
- ctx.fill();
- ctx.stroke();
- ctx.restore();
+
 
  // Cordões de luzes
  ctx.strokeStyle='#e9d18a';
