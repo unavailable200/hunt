@@ -463,7 +463,7 @@ function drawZombie(z){
  ctx.fillRect(-6,-72+bob,12,12);
 
  // CABEÇA MAIOR PARA ACERTAR COM A FLECHA
- const headRadius=z.kind==='child'?19:22;
+ const headRadius=z.kind==='child'?30:40;
  circle(0,-88+bob,headRadius,skin,'#354638');
 
  // Cabelo
@@ -586,7 +586,7 @@ function shoot(){
 function hitZombie(a,z){
  const headX=z.x;
  const headY=z.y-88*z.scale;
- const headRadius=23*z.scale;
+ const headRadius=45*z.scale;
 
  const headDist=Math.hypot(a.x-headX,a.y-headY);
  if(headDist<headRadius+5){
