@@ -1327,6 +1327,145 @@ function finish(win){
 }
 
 // ============================================
+// CANDEEIRO COM 9 ABAJURES
+// 6 abajures clássicos + 3 superiores
+// ============================================
+
+function drawAbajours(){
+ ctx.save();
+
+ const cx=W/2;
+ const largura=Math.min(W*.84,760);
+ const escala=largura/760;
+ const topo=H*.105;
+
+ ctx.translate(cx,topo);
+ ctx.scale(escala,escala);
+
+ // Estrutura superior dourada
+ const ouro=ctx.createLinearGradient(0,-10,0,45);
+ ouro.addColorStop(0,'#fff0ad');
+ ouro.addColorStop(.45,'#c99a45');
+ ouro.addColorStop(1,'#755022');
+
+ ctx.strokeStyle=ouro;
+ ctx.lineWidth=5;
+ ctx.lineCap='round';
+
+ // Corrente central
+ segment(0,-topo/escala,0,0,4,'#b58a43');
+
+ // Suporte horizontal
+ segment(-310,25,310,25,7,'#b58a43');
+ segment(-310,25,310,25,2,'#f5d58b');
+
+ // Braços curvos
+ for(let i=0;i<6;i++){
+  const x=-270+i*108;
+  ctx.strokeStyle='#c69b50';
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(x,25);
+  ctx.quadraticCurveTo(x,45,x,60);
+  ctx.stroke();
+ }
+
+ // Três abajures superiores
+ const superiores=[-180,0,180];
+
+ for(const x of superiores){
+  segment(x,25,x,38,3,'#d7b36c');
+  desenharAbajur(x,48,0.78);
+ }
+
+ // Seis abajures clássicos inferiores
+ const inferiores=[-270,-162,-54,54,162,270];
+
+ for(const x of inferiores){
+  segment(x,25,x,57,3,'#d7b36c');
+  desenharAbajur(x,82,1);
+ }
+
+ // Ornamento central
+ ctx.fillStyle='#d9b66d';
+ ctx.beginPath();
+ ctx.arc(0,25,9,0,TAU);
+ ctx.fill();
+
+ ctx.strokeStyle='#f8dfa0';
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.arc(0,25,5,0,TAU);
+ ctx.stroke();
+
+ ctx.restore();
+}
+
+function desenharAbajur(x,y,s=1){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(s,s);
+
+ // Fio e suporte
+ segment(0,-20,0,-8,2,'#d5b16b');
+
+ // Luz
+ const glow=ctx.createRadialGradient(0,5,2,0,5,55);
+ glow.addColorStop(0,'#ffe9a1aa');
+ glow.addColorStop(.35,'#ffd56b33');
+ glow.addColorStop(1,'#ffd56b00');
+
+ ctx.fillStyle=glow;
+ ctx.beginPath();
+ ctx.arc(0,5,55,0,TAU);
+ ctx.fill();
+
+ // Cúpula clássica
+ const tecido=ctx.createLinearGradient(-24,0,24,0);
+ tecido.addColorStop(0,'#987344');
+ tecido.addColorStop(.2,'#f2dfb6');
+ tecido.addColorStop(.5,'#fff0cf');
+ tecido.addColorStop(.8,'#e1c28e');
+ tecido.addColorStop(1,'#80603b');
+
+ ctx.fillStyle=tecido;
+ ctx.beginPath();
+ ctx.moveTo(-12,-12);
+ ctx.quadraticCurveTo(-15,-18,-20,-12);
+ ctx.lineTo(-29,13);
+ ctx.quadraticCurveTo(0,22,29,13);
+ ctx.lineTo(20,-12);
+ ctx.quadraticCurveTo(15,-18,12,-12);
+ ctx.closePath();
+ ctx.fill();
+
+ // Contorno dourado
+ ctx.strokeStyle='#b88a43';
+ ctx.lineWidth=2;
+ ctx.stroke();
+
+ // Franja inferior
+ ctx.strokeStyle='#f2d69a';
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(-28,13);
+ ctx.quadraticCurveTo(0,23,28,13);
+ ctx.stroke();
+
+ for(let i=-3;i<=3;i++){
+  segment(i*7,16,i*7,21,1,'#d5b16b');
+ }
+
+ // Parte superior
+ ctx.fillStyle='#d6b36c';
+ ctx.beginPath();
+ ctx.ellipse(0,-12,13,3,0,0,TAU);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+// ============================================
 // DESENHO FINAL
 // ============================================
 
@@ -1339,6 +1478,7 @@ function render(){
 
  drawSky();
  drawGround();
+drawAbajours();
  drawSwampDecor();
  drawFlood();
  drawBlood();
