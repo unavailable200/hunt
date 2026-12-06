@@ -1466,12 +1466,14 @@ function desenharAbajur(x,y,s=1){
 }
 
 function drawChristmasTree(){
- const cx=W*.82;
- const base=H*.69;
- const size=Math.min(W*.25,H*.43);
- const h=size;
- const blink=(v)=>Math.sin(time*5+v)>.05;
+ const cx = W * 0.72;
+const base = H * 0.69;
+const treeScale = 0.45;
 
+const size = Math.min(W * 0.25, H * 0.43) * treeScale;
+const h = size;
+
+const blink = (v) => Math.sin(time * 5 + v) > 0.05;
  ctx.save();
  ctx.translate(cx,base);
 
