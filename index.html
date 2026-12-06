@@ -4,42 +4,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>PANTANO KIBOASSSS</title>
+<title>KIBOAS PÂNTANO — Hotel & Zombie Resort</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&family=Cinzel:wght@600;700;800&display=swap');
-:root{--gold:#f2c879;--mint:#a7e0c0}
+:root{
+ --gold:#f2c879;--mint:#a7e0c0;--red:#e34c45;
+}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071311;color:#f5f0df;font-family:'DM Sans',sans-serif;touch-action:none}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#071311;color:#f5f0df;
+ font-family:'DM Sans',sans-serif;touch-action:none
+}
 #game{position:relative;width:100%;height:100dvh;overflow:hidden;background:#142b28}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.hud{position:absolute;z-index:3;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-.brand{font:800 17px Cinzel,serif;letter-spacing:3px;color:var(--gold);text-shadow:0 2px 15px #000}
-.brand small{display:block;font:600 8px 'DM Sans';letter-spacing:2px;color:#b9cbb9;margin-top:3px}
-.stats{display:flex;gap:5px}
-.stat{min-width:52px;padding:6px 8px;border:1px solid #ffffff24;border-radius:10px;background:#071713c9;text-align:center}
+.hud{
+ position:absolute;z-index:3;top:12px;left:12px;right:12px;
+ display:flex;justify-content:space-between;align-items:flex-start;
+ gap:8px;pointer-events:none
+}
+.brand{
+ font:800 17px Cinzel,serif;letter-spacing:3px;color:var(--gold);
+ text-shadow:0 2px 15px #000
+}
+.brand small{
+ display:block;font:600 8px 'DM Sans';letter-spacing:2px;
+ color:#b9cbb9;margin-top:3px
+}
+.stats{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.stat{
+ min-width:52px;padding:6px 8px;border:1px solid #ffffff24;
+ border-radius:10px;background:#071713d9;text-align:center
+}
 .stat span{display:block;font-size:8px;text-transform:uppercase;color:#b6c7b5}
 .stat b{display:block;color:var(--gold);font-size:17px;margin-top:2px}
-.controls{position:absolute;z-index:4;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;align-items:center;gap:7px;padding:0 8px;flex-wrap:wrap}
-button,select{border:1px solid #ffffff35;border-radius:30px;padding:10px 13px;background:#0a211de8;color:#f4eedc;font-weight:800;font-size:10px;letter-spacing:.5px}
-button.primary{background:linear-gradient(135deg,#f5d99a,#c89145);color:#18231b;border:0;padding:13px 20px}
+.controls{
+ position:absolute;z-index:4;bottom:max(12px,env(safe-area-inset-bottom));
+ left:0;right:0;display:flex;justify-content:center;align-items:center;
+ gap:7px;padding:0 8px;flex-wrap:wrap
+}
+button,select{
+ border:1px solid #ffffff35;border-radius:30px;padding:10px 13px;
+ background:#0a211de8;color:#f4eedc;font-weight:800;font-size:10px;
+ letter-spacing:.5px
+}
+button.primary{
+ background:linear-gradient(135deg,#f5d99a,#c89145);
+ color:#18231b;border:0;padding:13px 20px
+}
 button:active{transform:scale(.96)}
 select{pointer-events:auto}
-#hint{position:absolute;z-index:3;bottom:75px;left:0;right:0;text-align:center;color:#d4dfca;font-size:10px;text-shadow:0 2px 8px #000;pointer-events:none}
-#banner{position:absolute;z-index:3;top:23%;left:0;right:0;text-align:center;font:700 clamp(20px,4vw,34px) Cinzel,serif;letter-spacing:3px;color:#f7e5b7;text-shadow:0 3px 20px #000;pointer-events:none;opacity:0;transition:opacity .25s}
-.overlay{position:absolute;z-index:8;inset:0;display:grid;place-items:center;padding:18px;background:#020b09d9;backdrop-filter:blur(9px)}
+#hint{
+ position:absolute;z-index:3;bottom:75px;left:0;right:0;text-align:center;
+ color:#d4dfca;font-size:10px;text-shadow:0 2px 8px #000;pointer-events:none
+}
+#banner{
+ position:absolute;z-index:3;top:23%;left:0;right:0;text-align:center;
+ font:700 clamp(20px,4vw,34px) Cinzel,serif;letter-spacing:3px;
+ color:#f7e5b7;text-shadow:0 3px 20px #000;pointer-events:none;
+ opacity:0;transition:opacity .25s
+}
+#quip{
+ position:absolute;z-index:3;top:34%;left:5%;right:5%;text-align:center;
+ font:800 clamp(13px,2.4vw,20px) 'DM Sans',sans-serif;
+ color:#fff0bd;text-shadow:0 2px 10px #000;
+ pointer-events:none;opacity:0;transition:opacity .2s
+}
+.overlay{
+ position:absolute;z-index:8;inset:0;display:grid;place-items:center;
+ padding:18px;background:#020b09dc;backdrop-filter:blur(9px)
+}
 .overlay.hide{display:none}
-.panel{width:min(440px,100%);padding:25px 22px;border:1px solid #e8c77a55;border-radius:22px;background:linear-gradient(145deg,#193a30,#091a17);box-shadow:0 20px 80px #0009;text-align:center}
+.panel{
+ width:min(460px,100%);max-height:92dvh;overflow:auto;
+ padding:25px 22px;border:1px solid #e8c77a55;border-radius:22px;
+ background:linear-gradient(145deg,#193a30,#091a17);
+ box-shadow:0 20px 80px #0009;text-align:center
+}
 .panel .icon{font-size:40px}
-.panel h1{font:700 25px Cinzel,serif;letter-spacing:3px;color:var(--gold);margin:10px 0}
+.panel h1{
+ font:700 25px Cinzel,serif;letter-spacing:3px;
+ color:var(--gold);margin:10px 0
+}
 .panel p{font-size:13px;line-height:1.6;color:#c2d0c0;margin:12px 0 18px}
 .panel button{width:100%;padding:14px}
-.settings{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.settings{
+ display:flex;justify-content:center;align-items:center;
+ gap:8px;flex-wrap:wrap;margin:12px 0 18px
+}
 .settings label{font-size:11px;color:#d4dfca}
+#soundBtn.muted{color:#ffaaa0;border-color:#ffaaa055}
 @media(max-width:600px){
  .brand{font-size:12px;letter-spacing:1px}
- .stat{min-width:43px;padding:5px}
- .stat b{font-size:14px}
- .stat span{font-size:7px}
+ .stat{min-width:42px;padding:5px}
+ .stat b{font-size:14px}.stat span{font-size:7px}
  .hud{top:8px;left:7px;right:7px}
  .controls{gap:5px}
  .controls button{padding:9px 10px;font-size:9px}
@@ -53,30 +111,34 @@ select{pointer-events:auto}
 <canvas id="canvas"></canvas>
 
 <header class="hud">
- <div class="brand">ZEN ARCHER<small>PANTANO KIBOASSSS</small></div>
+ <div class="brand">KIBOAS PÂNTANO
+  <small>HOTEL • SPA • RESERVAS • SOBREVIVÊNCIA</small>
+ </div>
  <div class="stats">
   <div class="stat"><span>Pontos</span><b id="score">0</b></div>
   <div class="stat"><span>Fase</span><b id="level">1</b></div>
   <div class="stat"><span>Vidas</span><b id="lives">5</b></div>
   <div class="stat"><span>Horda</span><b id="remaining">0</b></div>
+  <div class="stat"><span>Combo</span><b id="combo">x0</b></div>
  </div>
 </header>
 
-<div id="banner">FASE 1</div>
-<div id="hint">MIRA E TOCA PARA DISPARAR · NO COMPUTADOR USA O RATO</div>
+<div id="banner">KIBOAS PÂNTANO</div>
+<div id="quip"></div>
+<div id="hint">MIRA E TOCA PARA DISPARAR · NO COMPUTADOR USA O RATO · ESPAÇO DISPARA</div>
 
 <div class="controls">
  <button id="pauseBtn">Ⅱ PAUSAR</button>
- <button class="primary" id="shootBtn">🏹 DISPARAR</button>
+ <button class="primary" id="shootBtn">🔥 FLECHA DE FOGO</button>
  <button id="soundBtn">♫ SOM ON</button>
  <button id="restartBtn">↻ RECOMEÇAR</button>
 </div>
 
 <div class="overlay" id="start">
  <div class="panel">
-  <div class="icon">🏹🧟🧳</div>
-  <h1>PANTANO KIBOASSSS</h1>
-  <p>A última reserva está em perigo! Uma horda de zombies aproxima-se com malas, mochilas e bagagens enormes. Até os animais foram contaminados. Consegues defender a tua posição?</p>
+  <div class="icon">🏨🐊🏹🧟</div>
+  <h1>KIBOAS PÂNTANO</h1>
+  <p>O resort mais exclusivo do pântano! Check-in aberto, quartos com vista para o lodo e serviço de quartos... assustador. Os hóspedes perderam as malas, as reservas e aparentemente a cabeça. Defende a receção!</p>
   <div class="settings">
    <label for="language">Idioma das vozes:</label>
    <select id="language">
@@ -86,16 +148,24 @@ select{pointer-events:auto}
     <option value="es-ES">Español</option>
    </select>
   </div>
-  <button class="primary" id="startBtn">COMEÇAR A SOBREVIVER</button>
+  <button class="primary" id="startBtn">FAZER CHECK-IN E SOBREVIVER</button>
  </div>
 </div>
 
 <div class="overlay hide" id="pause">
- <div class="panel"><div class="icon">⏸</div><h1>PAUSA</h1><p>A horda está à espera...</p><button class="primary" id="resumeBtn">CONTINUAR</button></div>
+ <div class="panel">
+  <div class="icon">🛎️</div><h1>RECEPÇÃO EM PAUSA</h1>
+  <p>O gerente pediu um intervalo. Os hóspedes continuam zangados.</p>
+  <button class="primary" id="resumeBtn">RETOMAR O SERVIÇO</button>
+ </div>
 </div>
 
 <div class="overlay hide" id="end">
- <div class="panel"><div class="icon">☠️</div><h1 id="endTitle">FIM DE JOGO</h1><p id="endText"></p><button class="primary" id="againBtn">JOGAR NOVAMENTE</button></div>
+ <div class="panel">
+  <div class="icon">☠️🏨</div><h1 id="endTitle">HOTEL ENCERRADO</h1>
+  <p id="endText"></p>
+  <button class="primary" id="againBtn">TENTAR OUTRA RESERVA</button>
+ </div>
 </div>
 </div>
 
@@ -117,9 +187,9 @@ let sound=true,audio=null,master=null;
 let player,aim={x:0,y:0};
 let arrows=[],zombies=[],particles=[],texts=[],decor=[],bloodPools=[];
 let shake=0,flash=0,shootCooldown=0;
-let language='pt-PT';
-let speechQueue=[];
-let lastVoice=0;
+let language='pt-PT',lastVoice=0;
+let combo=0,comboTimer=0,hotelTips=0;
+let quipTimer=null;
 
 function resize(){
  W=innerWidth;H=innerHeight;
@@ -130,10 +200,9 @@ function resize(){
  aim.x=W*.72;aim.y=H*.48;
  makeDecor();
 }
-
 function makeDecor(){
  decor=[];
- for(let i=0;i<65;i++)decor.push({
+ for(let i=0;i<75;i++)decor.push({
   x:Math.random()*W,y:H*.40+Math.random()*H*.48,
   r:rand(1,3),a:rand(.08,.35)
  });
@@ -147,19 +216,16 @@ function audioInit(){
   audio??=new(window.AudioContext||window.webkitAudioContext)();
   if(audio.state==='suspended')audio.resume();
   if(!master){
-   master=audio.createGain();
-   master.gain.value=.18;
+   master=audio.createGain();master.gain.value=.2;
    master.connect(audio.destination);
   }
  }catch(e){}
 }
-
 function tone(f=240,d=.12,v=.04,type='triangle',end=90){
  if(!sound)return;
- audioInit();
- if(!audio)return;
+ audioInit();if(!audio)return;
  try{
-  let o=audio.createOscillator(),g=audio.createGain();
+  const o=audio.createOscillator(),g=audio.createGain();
   o.type=type;
   o.frequency.setValueAtTime(f,audio.currentTime);
   o.frequency.exponentialRampToValueAtTime(Math.max(1,end),audio.currentTime+d);
@@ -169,158 +235,199 @@ function tone(f=240,d=.12,v=.04,type='triangle',end=90){
   o.start();o.stop(audio.currentTime+d);
  }catch(e){}
 }
-
-function speak(text,kind='normal'){
+function speak(text,kind='normal',force=false){
  if(!sound||!('speechSynthesis'in window))return;
  const now=performance.now();
- if(now-lastVoice<1100)return;
+ if(!force&&now-lastVoice<900)return;
  lastVoice=now;
  try{
   const u=new SpeechSynthesisUtterance(text);
   u.lang=language;
-  u.rate=kind==='elder'?.78:kind==='child'?1.12:kind==='dog'?1.25:kind==='bird'?1.35:.94;
-  u.pitch=kind==='elder'?.72:kind==='child'?1.35:kind==='dog'?.8:kind==='bird'?1.65:.9;
-  u.volume=.9;
+  u.rate=kind==='elder'?.78:kind==='child'?1.12:kind==='dog'?1.25:kind==='bird'?1.35:.96;
+  u.pitch=kind==='elder'?.72:kind==='child'?1.35:kind==='dog'?.8:kind==='bird'?1.65:.95;
+  u.volume=.95;
+  speechSynthesis.cancel();
   speechSynthesis.speak(u);
  }catch(e){}
 }
-
-const phrases={
- 'pt-PT':['Eu tenho uma reserva!','A minha bagagem está aqui!','Não dispares!','Onde está a minha mala?','A reserva está no meu nome!'],
- 'pt-BR':['Eu tenho uma reserva!','Minha bagagem está aqui!','Não atira!','Cadê minha mala?','A reserva está no meu nome!'],
- 'en-US':['I have a reservation!','My luggage is here!','Don’t shoot!','Where is my suitcase?','The booking is in my name!'],
- 'es-ES':['¡Tengo una reserva!','¡Mi equipaje está aquí!','¡No dispares!','¿Dónde está mi maleta?','¡La reserva está a mi nombre!']
-};
-
-const cries={
- 'pt-PT':['Aaaah!','Socorro!','Grrrr!','Cuidado!'],
- 'pt-BR':['Aaaah!','Socorro!','Grrrr!','Cuidado!'],
- 'en-US':['Aaaah!','Help!','Grrrr!','Watch out!'],
- 'es-ES':['¡Aaaah!','¡Socorro!','Grrrr!','¡Cuidado!']
-};
-
-function speakZombie(z){
- if(Math.random()<.48){
-  const list=phrases[language]||phrases['pt-PT'];
-  speak(list[Math.floor(Math.random()*list.length)],z.kind);
- }else{
-  const list=cries[language]||cries['pt-PT'];
-  speak(list[Math.floor(Math.random()*list.length)],z.kind);
- }
+function showQuip(text){
+ const q=$('quip');
+ q.textContent=text;q.style.opacity=1;
+ clearTimeout(quipTimer);
+ quipTimer=setTimeout(()=>q.style.opacity=0,1900);
 }
 
+const hotelLines={
+ 'pt-PT':[
+  'A minha reserva era para um quarto com vista!',
+  'Isto não é o spa que eu reservei!',
+  'O pequeno-almoço estava incluído?!',
+  'Chamem o gerente! Ahhh!',
+  'A minha mala ficou no transfer!',
+  'Eu pedi cama king-size, não uma campa!',
+  'AAAAH! PERDI O MEU VOO!',
+  'Quero falar com o rececionista!',
+  'Disseram que a piscina era aquecida!',
+  'O checkout era só amanhã!'
+ ],
+ 'pt-BR':[
+  'Minha reserva era para um quarto com vista!',
+  'Isso não é o spa que eu reservei!',
+  'O café da manhã estava incluído?!',
+  'Chamem o gerente! Aaaah!',
+  'Minha mala ficou no transfer!',
+  'Pedi cama king-size, não uma cova!',
+  'AAAAH! PERDI MEU VOO!',
+  'Quero falar com a recepção!',
+  'Disseram que a piscina era aquecida!',
+  'O checkout era só amanhã!'
+ ],
+ 'en-US':[
+  'I booked a room with a view!',
+  'This is not the spa I booked!',
+  'Was breakfast included?!',
+  'Call the manager! Aaaah!',
+  'My suitcase is on the airport shuttle!',
+  'I asked for a king-size bed!',
+  'AAAAH! I MISSED MY FLIGHT!',
+  'I want to speak to reception!',
+  'You said the pool was heated!',
+  'Checkout is tomorrow!'
+ ],
+ 'es-ES':[
+  '¡Reservé una habitación con vistas!',
+  '¡Este no es el spa que reservé!',
+  '¿El desayuno estaba incluido?!',
+  '¡Llamad al gerente! ¡Aaah!',
+  '¡Mi maleta está en el autobús!',
+  '¡Pedí una cama king-size!',
+  '¡AAAAH! ¡HE PERDIDO MI VUELO!',
+  '¡Quiero hablar con recepción!',
+  '¡Dijeron que la piscina estaba climatizada!',
+  '¡El check-out era mañana!'
+ ]
+};
+const cries={
+ 'pt-PT':['Aaaah!','Socorro!','Grrrr!','O MEU CHECK-IN!'],
+ 'pt-BR':['Aaaah!','Socorro!','Grrrr!','MEU CHECK-IN!'],
+ 'en-US':['Aaaah!','Help!','Grrrr!','MY CHECK-IN!'],
+ 'es-ES':['¡Aaaah!','¡Socorro!','Grrrr!','¡MI RESERVA!']
+};
+function speakZombie(z,force=false){
+ const list=hotelLines[language]||hotelLines['pt-PT'];
+ const line=Math.random()<.78?list[Math.floor(Math.random()*list.length)]:
+  (cries[language]||cries['pt-PT'])[Math.floor(Math.random()*4)];
+ speak(line,z.kind,force);
+ showQuip(line);
+}
 function announce(s){
  const b=$('banner');
  b.textContent=s;b.style.opacity=1;
  clearTimeout(announce.t);
- announce.t=setTimeout(()=>b.style.opacity=0,1400);
+ announce.t=setTimeout(()=>b.style.opacity=0,1500);
 }
-
 function updateHUD(){
  $('score').textContent=score;
  $('level').textContent=level;
  $('lives').textContent=lives;
  $('remaining').textContent=Math.max(0,waveTotal-spawned+zombies.length);
+ $('combo').textContent='x'+combo;
 }
-
 function begin(){
  score=0;level=1;lives=5;kills=0;
  waveTotal=8;spawned=0;spawnTimer=.6;
  zombies=[];arrows=[];particles=[];texts=[];bloodPools=[];
- shake=0;flash=0;shootCooldown=0;
- state='playing';
- language=$('language').value;
+ shake=0;flash=0;shootCooldown=0;combo=0;comboTimer=0;
+ state='playing';language=$('language').value;
  $('start').classList.add('hide');
- $('pause').classList.add('hide');
- $('end').classList.add('hide');
+ $('pause').classList.add('hide');$('end').classList.add('hide');
  $('pauseBtn').textContent='Ⅱ PAUSAR';
  audioInit();
  if('speechSynthesis'in window)speechSynthesis.cancel();
- announce('FASE 1');
+ announce('BEM-VINDO AO KIBOAS PÂNTANO');
  updateHUD();
 }
-
 function spawnZombie(){
  const roll=Math.random();
  let kind;
- if(roll<.12)kind='child';
- else if(roll<.27)kind='elder';
- else if(roll<.43)kind='woman';
- else if(roll<.58)kind='dog';
- else if(roll<.70)kind='bird';
- else if(roll<.87)kind='traveller';
+ if(roll<.10)kind='child';
+ else if(roll<.23)kind='elder';
+ else if(roll<.38)kind='woman';
+ else if(roll<.52)kind='dog';
+ else if(roll<.63)kind='bird';
+ else if(roll<.83)kind='traveller';
+ else if(roll<.93)kind='bellhop';
  else kind='normal';
 
  const scales={
-  child:.72,elder:1.05,woman:1, dog:.76,bird:.63,traveller:1.1,normal:1
+  child:.72,elder:1.05,woman:1,dog:.76,bird:.63,
+  traveller:1.1,bellhop:1.02,normal:1
  };
  const lane=rand(.53,.82);
- const hasBag=kind==='traveller'||Math.random()<.45;
+ const hasBag=kind==='traveller'||kind==='bellhop'||Math.random()<.45;
  const z={
-  x:W+90,y:H*lane,baseY:H*lane,
+  x:W+100,y:H*lane,baseY:H*lane,
   scale:scales[kind]||1,
   speed:(kind==='dog'?rand(48,68):kind==='bird'?rand(65,90):rand(23,39))+level*2.5,
-  hp:level>3&&Math.random()<.2?2:1,
+  hp:level>3&&Math.random()<.22?2:1,
   phase:rand(0,TAU),hit:0,dead:false,fall:0,
-  kind,bag:hasBag,
-  bagSize:rand(1.05,1.65),
-  wobble:rand(0,TAU),
-  spoken:false
+  kind,bag:hasBag,bagSize:rand(1.05,1.7),
+  wobble:rand(0,TAU),stuck:[],burn:0,burnTick:0
  };
  zombies.push(z);spawned++;
- if(Math.random()<.72)speakZombie(z);
+ if(Math.random()<.78)speakZombie(z);
 }
-
 function addText(x,y,s,c='#ffe09a'){
- texts.push({x,y,s,c,life:1});
+ texts.push({x,y,s,c,life:1.2,max:1.2});
 }
-
 function burst(x,y,n,color,power=1){
  for(let i=0;i<n;i++){
   const a=rand(0,TAU),v=rand(35,180)*power;
   particles.push({
    x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
    life:rand(.35,.8),max:.8,r:rand(1.5,4),
-   color,gravity:rand(100,300)
+   color,gravity:rand(100,300),type:'spark'
   });
  }
 }
-
+function fireBurst(x,y,n=24){
+ const colors=['#ff2600','#ff6b00','#ffc400','#fff3a0'];
+ for(let i=0;i<n;i++){
+  const a=rand(0,TAU),v=rand(35,170);
+  particles.push({
+   x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
+   life:rand(.25,.65),max:.65,r:rand(2,6),
+   color:colors[Math.floor(Math.random()*colors.length)],
+   gravity:-rand(20,100),type:'fire'
+  });
+ }
+}
 function segment(x1,y1,x2,y2,w,color){
- ctx.strokeStyle=color;ctx.lineWidth=w;
- ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';
  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
 }
-
 function circle(x,y,r,fill,stroke){
  ctx.beginPath();ctx.arc(x,y,r,0,TAU);
  ctx.fillStyle=fill;ctx.fill();
  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}
 }
-
 function limb(points,width,color){
  for(let i=0;i<points.length-1;i++)
   segment(points[i][0],points[i][1],points[i+1][0],points[i+1][1],width,color);
  for(const p of points)circle(p[0],p[1],width*.48,color);
 }
-
 function addBlood(x,y,intensity=1){
  for(let i=0;i<Math.ceil(18+intensity*20);i++){
   bloodPools.push({
-   x:x+rand(-65,65),
-   y:clamp(y+rand(-8,8),H*.68,H-6),
-   rx:rand(9,30)*intensity,
-   ry:rand(2,8)*intensity,
-   a:rand(.62,.95)
+   x:x+rand(-65,65),y:clamp(y+rand(-8,8),H*.68,H-6),
+   rx:rand(9,30)*intensity,ry:rand(2,8)*intensity,a:rand(.62,.95)
   });
  }
  if(bloodPools.length>800)bloodPools.splice(0,bloodPools.length-800);
 }
-
 function drawBlood(){
  for(const b of bloodPools){
-  ctx.save();ctx.globalAlpha=b.a;
-  ctx.fillStyle='#420610';
+  ctx.save();ctx.globalAlpha=b.a;ctx.fillStyle='#420610';
   ctx.beginPath();ctx.ellipse(b.x,b.y,b.rx*1.5,b.ry*1.7,0,0,TAU);ctx.fill();
   ctx.fillStyle='#920d20';
   ctx.beginPath();ctx.ellipse(b.x-2,b.y-1,b.rx,b.ry,0,0,TAU);ctx.fill();
@@ -329,13 +436,12 @@ function drawBlood(){
   ctx.restore();
  }
 }
-
 function drawGround(){
  const g=ctx.createLinearGradient(0,H*.52,0,H);
  g.addColorStop(0,'#243b2c');g.addColorStop(1,'#101b16');
  ctx.fillStyle=g;ctx.fillRect(0,H*.52,W,H*.48);
- ctx.fillStyle='#536344';ctx.globalAlpha=.22;
- ctx.fillRect(0,H*.68,W,2);ctx.globalAlpha=1;
+ ctx.fillStyle='#536344';ctx.globalAlpha=.22;ctx.fillRect(0,H*.68,W,2);
+ ctx.globalAlpha=1;
  for(const d of decor){
   ctx.globalAlpha=d.a;ctx.fillStyle='#c1bd82';
   ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,TAU);ctx.fill();
@@ -347,49 +453,38 @@ function drawGround(){
   segment(x,y-H*.1,x-28,y-H*.16,4,'#17271e');
   segment(x,y-H*.13,x+25,y-H*.2,4,'#17271e');
  }
+ // Letreiro do resort
+ ctx.save();
+ ctx.fillStyle='#17251d';ctx.fillRect(W*.38,H*.42,W*.25,24);
+ ctx.strokeStyle='#c9a56c';ctx.lineWidth=2;ctx.strokeRect(W*.38,H*.42,W*.25,24);
+ ctx.fillStyle='#f0d18c';ctx.textAlign='center';ctx.font='bold 11px Cinzel';
+ ctx.fillText('KIBOAS • RESORT',W*.505,H*.42+16);
+ ctx.restore();
 }
 
 // ============================================
-// DESENHO DOS ZOMBIES E DAS SUAS BAGAGENS
+// HÓSPEDES, MALAS E ZOMBIES
 // ============================================
-
 function drawZombie(z){
- const s=z.scale;
- const x=z.x,y=z.y;
- const falling=z.dead;
+ const s=z.scale,x=z.x,y=z.y,falling=z.dead;
  const progress=falling?z.fall:0;
-
- ctx.save();
- ctx.translate(x,y);
- ctx.scale(s,s);
-
- if(falling){
-  ctx.rotate(progress*1.48);
-  ctx.globalAlpha=1-progress*.25;
- }
-
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ if(falling){ctx.rotate(progress*1.48);ctx.globalAlpha=1-progress*.25}
  const bob=falling?0:Math.sin(time*5+z.phase)*3;
- const skin=z.kind==='child'?'#9cae91':
-            z.kind==='elder'?'#a6a18b':
-            z.kind==='dog'?'#778d70':
-            z.kind==='bird'?'#788e83':'#829c80';
- const clothes=z.kind==='woman'?'#653d53':
-               z.kind==='elder'?'#77705c':
-               z.kind==='child'?'#506b82':
-               '#354a3c';
+ const skin=z.kind==='child'?'#9cae91':z.kind==='elder'?'#a6a18b':
+  z.kind==='dog'?'#778d70':z.kind==='bird'?'#788e83':'#829c80';
+ const clothes=z.kind==='woman'?'#653d53':z.kind==='elder'?'#77705c':
+  z.kind==='child'?'#506b82':z.kind==='bellhop'?'#283d36':'#354a3c';
 
- // Sombra
- ctx.fillStyle='#0007';
- ctx.beginPath();ctx.ellipse(0,3,30,7,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(0,3,32,7,0,0,TAU);ctx.fill();
 
- // Bagagem grande
+ // Bagagem grande às costas
  if(z.bag){
-  ctx.save();
-  ctx.translate(-20,-48+bob);
+  ctx.save();ctx.translate(-23,-48+bob);
   ctx.rotate(-.08+Math.sin(time*2+z.phase)*.025);
-  const bw=29*z.bagSize,bh=38*z.bagSize;
-  ctx.fillStyle='#252c26';
-  ctx.beginPath();ctx.roundRect(-bw/2+3,-bh/2+4,bw,bh,7);ctx.fill();
+  const bw=31*z.bagSize,bh=41*z.bagSize;
+  ctx.fillStyle='#252c26';ctx.beginPath();
+  ctx.roundRect(-bw/2+3,-bh/2+4,bw,bh,7);ctx.fill();
   ctx.fillStyle=z.kind==='traveller'?'#986a36':'#574e38';
   ctx.beginPath();ctx.roundRect(-bw/2,-bh/2,bw,bh,7);ctx.fill();
   ctx.strokeStyle='#c9a56c';ctx.lineWidth=2;ctx.stroke();
@@ -397,110 +492,104 @@ function drawZombie(z){
   ctx.beginPath();ctx.moveTo(-7,-bh/2);ctx.lineTo(-7,-bh/2-9);
   ctx.quadraticCurveTo(0,-bh/2-15,7,-bh/2-9);
   ctx.lineTo(7,-bh/2);ctx.stroke();
-  ctx.fillStyle='#2e342a';
-  ctx.fillRect(-bw/2+4,-3,bw-8,5);
-  ctx.fillStyle='#d8bd82';
-  ctx.fillRect(-3,-bh/2+9,6,6);
+  ctx.fillStyle='#2e342a';ctx.fillRect(-bw/2+4,-3,bw-8,5);
+  ctx.fillStyle='#d8bd82';ctx.fillRect(-3,-bh/2+9,6,6);
   ctx.restore();
  }
 
- // Corpo
  if(z.kind==='bird'){
-  ctx.fillStyle=clothes;
-  ctx.beginPath();ctx.ellipse(0,-22+bob,19,14,0,0,TAU);ctx.fill();
-  // Asas
+  ctx.fillStyle=clothes;ctx.beginPath();
+  ctx.ellipse(0,-22+bob,19,14,0,0,TAU);ctx.fill();
   const wing=Math.sin(time*9+z.phase)*8;
   ctx.save();ctx.translate(-9,-25+bob);ctx.rotate(-.3+wing*.035);
   ctx.fillStyle='#9aab89';ctx.beginPath();ctx.ellipse(-5,-2,13,6,-.4,0,TAU);ctx.fill();ctx.restore();
   ctx.save();ctx.translate(9,-25+bob);ctx.rotate(.3-wing*.035);
   ctx.fillStyle='#758b78';ctx.beginPath();ctx.ellipse(5,-2,13,6,.4,0,TAU);ctx.fill();ctx.restore();
-  // Bico
-  ctx.fillStyle='#d8a34c';
-  ctx.beginPath();ctx.moveTo(12,-52+bob);ctx.lineTo(26,-48+bob);ctx.lineTo(12,-45+bob);ctx.fill();
-  circle(7,-52+bob,10,skin);
-  circle(11,-54+bob,2.4,'#ff4242');
+  ctx.fillStyle='#d8a34c';ctx.beginPath();
+  ctx.moveTo(12,-52+bob);ctx.lineTo(26,-48+bob);ctx.lineTo(12,-45+bob);ctx.fill();
+  circle(7,-52+bob,10,skin);circle(11,-54+bob,2.4,'#ff4242');
   ctx.restore();return;
  }
-
  if(z.kind==='dog'){
-  // Corpo e patas do cão
-  ctx.fillStyle=clothes;
-  ctx.beginPath();ctx.ellipse(0,-20+bob,25,13,0,0,TAU);ctx.fill();
+  ctx.fillStyle=clothes;ctx.beginPath();ctx.ellipse(0,-20+bob,25,13,0,0,TAU);ctx.fill();
   limb([[-15,-14+bob],[-18,0]],5,skin);
   limb([[12,-14+bob],[16,0]],5,skin);
-  // Cauda
   segment(21,-22+bob,31,-31+bob,5,skin);
-  // Cabeça
   circle(20,-43+bob,17,skin);
-  // Orelhas
-  ctx.fillStyle='#52634d';
-  ctx.beginPath();ctx.ellipse(8,-56+bob,6,13,-.5,0,TAU);ctx.fill();
+  ctx.fillStyle='#52634d';ctx.beginPath();ctx.ellipse(8,-56+bob,6,13,-.5,0,TAU);ctx.fill();
   ctx.beginPath();ctx.ellipse(31,-55+bob,6,13,.5,0,TAU);ctx.fill();
-  // Focinho
-  ctx.fillStyle='#b4a38c';
-  ctx.beginPath();ctx.ellipse(31,-38+bob,11,7,0,0,TAU);ctx.fill();
-  circle(39,-40+bob,3,'#222');
-  circle(25,-48+bob,3,'#ff3e42');
+  ctx.fillStyle='#b4a38c';ctx.beginPath();ctx.ellipse(31,-38+bob,11,7,0,0,TAU);ctx.fill();
+  circle(39,-40+bob,3,'#222');circle(25,-48+bob,3,'#ff3e42');
   circle(34,-48+bob,3,'#ff3e42');
   ctx.restore();return;
  }
 
- // Pernas
  const walk=falling?0:Math.sin(time*8+z.phase)*8;
  limb([[-9,-12+bob],[-12+walk,-1]],6,clothes);
  limb([[9,-12+bob],[12-walk,-1]],6,clothes);
+ ctx.fillStyle=clothes;ctx.beginPath();
+ ctx.roundRect(-16,-65+bob,32,49,9);ctx.fill();
 
- // Tronco
- ctx.fillStyle=clothes;
- ctx.beginPath();ctx.roundRect(-16,-65+bob,32,49,9);ctx.fill();
-
- // Braços
+ // Farda do paquete do hotel
+ if(z.kind==='bellhop'){
+  ctx.fillStyle='#c8a34f';ctx.fillRect(-15,-62+bob,30,5);
+  circle(0,-58+bob,3,'#e7d49a');
+  ctx.fillStyle='#c8a34f';ctx.fillRect(-8,-72+bob,16,5);
+ }
  limb([[-14,-57+bob],[-24,-39+bob+walk*.35]],6,skin);
  limb([[14,-57+bob],[24,-39+bob-walk*.35]],6,skin);
+ ctx.fillStyle=skin;ctx.fillRect(-6,-72+bob,12,12);
 
- // Pescoço
- ctx.fillStyle=skin;
- ctx.fillRect(-6,-72+bob,12,12);
-
- // CABEÇA MAIOR PARA ACERTAR COM A FLECHA
+ // Cabeça ampliada
  const headRadius=z.kind==='child'?30:40;
  circle(0,-88+bob,headRadius,skin,'#354638');
+ ctx.fillStyle='#26342b';ctx.beginPath();
+ ctx.arc(0,-96+bob,headRadius*.95,Math.PI,TAU);ctx.fill();
 
- // Cabelo
- ctx.fillStyle='#26342b';
- ctx.beginPath();ctx.arc(0,-96+bob,headRadius*.95,Math.PI,TAU);ctx.fill();
-
- // Olhos zombies
- circle(-8,-90+bob,4,'#f3d9b0');
- circle(8,-90+bob,4,'#f3d9b0');
- circle(-8,-90+bob,2,'#e7353e');
- circle(8,-90+bob,2,'#e7353e');
-
- // Boca
+ circle(-8,-90+bob,4,'#f3d9b0');circle(8,-90+bob,4,'#f3d9b0');
+ circle(-8,-90+bob,2,'#e7353e');circle(8,-90+bob,2,'#e7353e');
  segment(-8,-79+bob,8,-78+bob,3,'#3b1518');
  segment(-5,-78+bob,0,-74+bob,2,'#ddd1b1');
-
- // Sobrancelhas
  segment(-13,-97+bob,-5,-99+bob,3,'#303a2b');
  segment(5,-99+bob,13,-97+bob,3,'#303a2b');
-
- // Feridas gráficas apenas nos adultos
  if(z.kind!=='child'){
-  circle(-13,-84+bob,2,'#9b2936');
-  circle(13,-82+bob,2,'#9b2936');
+  circle(-13,-84+bob,2,'#9b2936');circle(13,-82+bob,2,'#9b2936');
  }
 
- // Indicador de vida
+ // Flechas espetadas na cabeça: ficam visíveis enquanto o zombie cai
+ if(z.stuck){
+  for(const stuck of z.stuck){
+   ctx.save();
+   ctx.translate(stuck.ox,stuck.oy+bob);
+   ctx.rotate(stuck.angle);
+   segment(-24,0,17,0,3,'#c8aa70');
+   ctx.fillStyle='#ded9bd';ctx.beginPath();
+   ctx.moveTo(17,0);ctx.lineTo(7,-5);ctx.lineTo(7,5);ctx.fill();
+   segment(-22,0,-29,-5,2,'#e7e0ca');
+   segment(-22,0,-29,5,2,'#e7e0ca');
+   ctx.restore();
+  }
+ }
  if(z.hp>1&&!falling){
-  ctx.fillStyle='#0009';ctx.fillRect(-15,-119+bob,30,4);
-  ctx.fillStyle='#db4141';ctx.fillRect(-15,-119+bob,15,4);
+  ctx.fillStyle='#0009';ctx.fillRect(-15,-137+bob,30,4);
+  ctx.fillStyle='#db4141';ctx.fillRect(-15,-137+bob,15,4);
  }
-
+ // Fogo temporário no zombie
+ if(z.burn>0){
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<4;i++){
+   const fx=rand(-15,15),fy=rand(-70,-15);
+   ctx.fillStyle=i%2?'#ff4a00':'#ffca28';
+   ctx.globalAlpha=.65;
+   ctx.beginPath();ctx.ellipse(fx,fy,4,rand(7,13),0,0,TAU);ctx.fill();
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ }
  ctx.restore();
 }
 
 // ============================================
-// ARQUEIRO
+// ARQUEIRO — FATO AZUL E GRAVATA VERMELHA
 // ============================================
 
 function drawArcher(){
@@ -509,27 +598,64 @@ function drawArcher(){
 
  // Sombra
  ctx.fillStyle='#0008';
- ctx.beginPath();ctx.ellipse(x,y+3,28,8,0,0,TAU);ctx.fill();
+ ctx.beginPath();ctx.ellipse(x,y+3,31,8,0,0,TAU);ctx.fill();
 
- // Corpo
- ctx.fillStyle='#243b2c';
- ctx.beginPath();ctx.roundRect(x-13,y-59,27,54,9);ctx.fill();
+ // Pernas e sapatos
+ limb([[x-7,y-13],[x-11,y+1]],8,'#17202b');
+ limb([[x+7,y-13],[x+11,y+1]],8,'#17202b');
+ segment(x-17,y+2,x-7,y+2,5,'#111');
+ segment(x+7,y+2,x+18,y+2,5,'#111');
 
- // Pernas
- limb([[x-7,y-12],[x-12,y+1]],8,'#354a36');
- limb([[x+7,y-12],[x+12,y+1]],8,'#354a36');
+ // Calças
+ ctx.fillStyle='#17283d';
+ ctx.fillRect(x-13,y-22,26,13);
+
+ // Casaco azul-escuro
+ ctx.fillStyle='#102944';
+ ctx.beginPath();ctx.roundRect(x-17,y-61,34,43,5);ctx.fill();
+
+ // Camisa branca
+ ctx.fillStyle='#f4f1e8';
+ ctx.beginPath();
+ ctx.moveTo(x-7,y-60);ctx.lineTo(x+7,y-60);
+ ctx.lineTo(x+5,y-25);ctx.lineTo(x,y-20);
+ ctx.lineTo(x-5,y-25);ctx.fill();
+
+ // Lapelas do casaco
+ ctx.fillStyle='#1c3d5c';
+ ctx.beginPath();ctx.moveTo(x-16,y-60);ctx.lineTo(x-4,y-48);
+ ctx.lineTo(x-10,y-35);ctx.lineTo(x-17,y-42);ctx.fill();
+ ctx.beginPath();ctx.moveTo(x+16,y-60);ctx.lineTo(x+4,y-48);
+ ctx.lineTo(x+10,y-35);ctx.lineTo(x+17,y-42);ctx.fill();
+
+ // Gravata vermelha
+ ctx.fillStyle='#c92835';
+ ctx.beginPath();
+ ctx.moveTo(x-3,y-59);ctx.lineTo(x+3,y-59);
+ ctx.lineTo(x+5,y-52);ctx.lineTo(x,y-46);
+ ctx.lineTo(x-5,y-52);ctx.fill();
+ ctx.beginPath();
+ ctx.moveTo(x-5,y-46);ctx.lineTo(x+5,y-46);
+ ctx.lineTo(x+3,y-27);ctx.lineTo(x,y-23);
+ ctx.lineTo(x-3,y-27);ctx.fill();
+
+ // Botões dourados
+ circle(x+10,y-40,1.7,'#d7b76c');
+ circle(x+10,y-31,1.7,'#d7b76c');
+
+ // Braço e mão
+ limb([[x+12,y-53],[x+27,y-39]],7,'#102944');
+ circle(x+28,y-39,5,'#c7a77b');
 
  // Cabeça
- circle(x,y-75,17,'#c7a77b');
+ circle(x,y-77,17,'#c7a77b');
  ctx.fillStyle='#29352c';
- ctx.beginPath();ctx.arc(x,y-81,17,Math.PI,TAU);ctx.fill();
+ ctx.beginPath();ctx.arc(x,y-83,17,Math.PI,TAU);ctx.fill();
 
- // Capuz
- ctx.strokeStyle='#d0b779';ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(x,y-75,21,Math.PI*.9,Math.PI*2.1);ctx.stroke();
-
- // Braço
- limb([[x+9,y-49],[x+27,y-38]],7,'#bba17b');
+ // Colarinho
+ ctx.fillStyle='#fff';
+ ctx.beginPath();ctx.moveTo(x-7,y-61);ctx.lineTo(x,y-52);
+ ctx.lineTo(x+7,y-61);ctx.lineTo(x+4,y-47);ctx.lineTo(x-4,y-47);ctx.fill();
 
  // Arco
  const angle=Math.atan2(aim.y-(y-45),aim.x-(x+29));
@@ -543,18 +669,56 @@ function drawArcher(){
 }
 
 // ============================================
-// FLECHAS
+// FLECHAS INCENDIÁRIAS
 // ============================================
 
 function drawArrow(a){
  ctx.save();
+ const angle=Math.atan2(a.vy,a.vx);
  ctx.translate(a.x,a.y);
- ctx.rotate(Math.atan2(a.vy,a.vx));
+ ctx.rotate(angle);
+
+ // Brilho por trás da flecha
+ ctx.globalCompositeOperation='lighter';
+ const pulse=.8+Math.random()*.4;
+ const glow=ctx.createRadialGradient(-12,0,2,-12,0,28);
+ glow.addColorStop(0,'#ffcf33aa');
+ glow.addColorStop(1,'#ff320000');
+ ctx.fillStyle=glow;
+ ctx.beginPath();ctx.arc(-12,0,28*pulse,0,TAU);ctx.fill();
+
+ // Chama que sai da ponta
+ const flameLength=17+Math.random()*10;
+ ctx.fillStyle='#f52b0b';
+ ctx.beginPath();
+ ctx.moveTo(10,-5);
+ ctx.quadraticCurveTo(25,-flameLength,42+Math.random()*8,0);
+ ctx.quadraticCurveTo(25,flameLength,10,5);
+ ctx.fill();
+
+ ctx.fillStyle='#ff9d00';
+ ctx.beginPath();
+ ctx.moveTo(12,-3);
+ ctx.quadraticCurveTo(25,-9,34,0);
+ ctx.quadraticCurveTo(25,9,12,3);
+ ctx.fill();
+
+ ctx.fillStyle='#fff2a0';
+ ctx.beginPath();ctx.ellipse(16,0,7,2,0,0,TAU);ctx.fill();
+
+ // Corpo de madeira
+ ctx.globalCompositeOperation='source-over';
  segment(-23,0,17,0,3,'#c8aa70');
+
+ // Ponta metálica
  ctx.fillStyle='#ded9bd';
- ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(7,-5);ctx.lineTo(7,5);ctx.fill();
+ ctx.beginPath();
+ ctx.moveTo(17,0);ctx.lineTo(7,-5);ctx.lineTo(7,5);ctx.fill();
+
+ // Penas
  segment(-22,0,-29,-5,2,'#e7e0ca');
  segment(-22,0,-29,5,2,'#e7e0ca');
+
  ctx.restore();
 }
 
@@ -569,19 +733,17 @@ function shoot(){
  const speed=850;
 
  arrows.push({
-  x:sx,y:sy,
-  vx:dx/len*speed,
-  vy:dy/len*speed,
-  life:2.2
+  x:sx,y:sy,vx:dx/len*speed,vy:dy/len*speed,
+  life:2.2,trailTimer:0,fire:true
  });
 
  tone(620,.12,.07,'triangle',300);
  tone(900,.06,.025,'sine',600);
+ fireBurst(sx,sy,7);
 }
 
-
 // ============================================
-// DETEÇÃO DE IMPACTOS
+// DETEÇÃO DE IMPACTO
 // ============================================
 
 function hitZombie(a,z){
@@ -589,8 +751,7 @@ function hitZombie(a,z){
  const headY=z.y-88*z.scale;
  const headRadius=45*z.scale;
 
- const headDist=Math.hypot(a.x-headX,a.y-headY);
- if(headDist<headRadius+5){
+ if(Math.hypot(a.x-headX,a.y-headY)<headRadius+5){
   a.headshot=true;
   return true;
  }
@@ -604,17 +765,35 @@ function impact(a,z){
  z.hit=.2;
 
  tone(160,.12,.08,'sawtooth',70);
- burst(a.x,a.y,z.kind==='child'||z.kind==='dog'||z.kind==='bird'?8:28,
-  z.kind==='child'||z.kind==='dog'||z.kind==='bird'?'#a6d9a1':'#a51226',
-  1.15);
+ burst(a.x,a.y,18,'#ff7b12',1);
+ fireBurst(a.x,a.y,15);
 
  if(a.headshot){
-  score+=50;
-  addText(z.x,z.y-120,'TIRO NA CABEÇA! +50','#ffe58c');
+  // A flecha fica espetada na cabeça até o zombie desaparecer
+  if(!z.stuck)z.stuck=[];
+  z.stuck.push({
+   ox:(a.x-z.x)/z.scale,
+   oy:(a.y-(z.y-88*z.scale))/z.scale,
+   angle:Math.atan2(a.vy,a.vx)
+  });
+  score+=75;
+  combo++;
+  comboTimer=3;
+  addText(z.x,z.y-145,'TIRO NA CABEÇA! +75','#ffe58c');
+  speakZombie(z,true);
+  showQuip(language==='pt-BR'?'AAAAH! PERDI MEU VOO!':
+   language==='en-US'?'AAAAH! I MISSED MY FLIGHT!':
+   language==='es-ES'?'¡AAAAH! ¡HE PERDIDO MI VUELO!':
+   'AAAAH! PERDI O MEU VOO!');
+  tone(480,.18,.08,'sawtooth',180);
  }else{
   score+=15;
-  addText(z.x,z.y-95,'+15','#f4e3ba');
+  addText(z.x,z.y-105,'+15','#f4e3ba');
  }
+
+ // O fogo pode incendiar temporariamente o hóspede
+ z.burn=Math.max(z.burn,2.2);
+ z.burnTick=.35;
 
  if(z.hp<=0){
   z.dead=true;z.fall=0;
@@ -622,22 +801,24 @@ function impact(a,z){
   tone(95,.25,.07,'sawtooth',40);
 
   if(z.kind!=='child'&&z.kind!=='dog'&&z.kind!=='bird'){
-   addBlood(z.x,z.y,1.25);
-   burst(z.x,z.y-65,45,'#a51226',1.6);
-   burst(z.x,z.y-55,20,'#d33a43',1.3);
+   addBlood(z.x,z.y,1.1);
+   burst(z.x,z.y-65,30,'#a51226',1.3);
   }else{
-   burst(z.x,z.y-45,24,'#a6d9a1',1.1);
+   burst(z.x,z.y-45,18,'#a6d9a1',1.1);
   }
+  fireBurst(z.x,z.y-65,25);
+  addText(z.x,z.y-155,'CHECK-OUT DEFINITIVO!','#f3d48d');
 
-  addText(z.x,z.y-145,'ELIMINADO!','#f3d48d');
   if(kills%8===0){
    level++;
    waveTotal+=4;
    score+=level*100;
-   announce('NÍVEL '+level+' · NOVA HORDA!');
+   announce('UPGRADE DO RESORT — FASE '+level);
+   speak(language==='en-US'?'Welcome to the next level!':
+    language==='es-ES'?'¡Bienvenido al siguiente nivel!':
+    'Parabéns! Subiu de categoria no hotel!', 'normal',true);
   }
  }
-
  updateHUD();
 }
 
@@ -647,11 +828,8 @@ function impact(a,z){
 
 function drawAim(){
  ctx.save();
- ctx.strokeStyle='#f6d891aa';
- ctx.lineWidth=1.5;
- ctx.beginPath();
- ctx.arc(aim.x,aim.y,13,0,TAU);
- ctx.stroke();
+ ctx.strokeStyle='#f6d891aa';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.arc(aim.x,aim.y,13,0,TAU);ctx.stroke();
  segment(aim.x-20,aim.y,aim.x-7,aim.y,1,'#f6d891aa');
  segment(aim.x+7,aim.y,aim.x+20,aim.y,1,'#f6d891aa');
  segment(aim.x,aim.y-20,aim.x,aim.y-7,1,'#f6d891aa');
@@ -668,21 +846,27 @@ function update(dt){
  if(state!=='playing')return;
 
  shootCooldown=Math.max(0,shootCooldown-dt);
+ comboTimer-=dt;
+ if(comboTimer<=0){combo=0;updateHUD()}
 
- // Criar novos zombies
+ // Entrada de hóspedes na receção
  spawnTimer-=dt;
  if(spawnTimer<=0&&spawned<waveTotal){
   spawnZombie();
   spawnTimer=Math.max(.35,1.3-level*.055)+rand(0,.35);
  }
 
- // Flechas
+ // Movimento das flechas e rasto de fogo
  for(let i=arrows.length-1;i>=0;i--){
   const a=arrows[i];
-  a.x+=a.vx*dt;
-  a.y+=a.vy*dt;
-  a.vy+=380*dt;
+  a.x+=a.vx*dt;a.y+=a.vy*dt;
+  a.vy+=250*dt;
   a.life-=dt;
+  a.trailTimer-=dt;
+  if(a.trailTimer<=0){
+   fireBurst(a.x-10,a.y,3);
+   a.trailTimer=.045;
+  }
 
   let hit=false;
   for(const z of zombies){
@@ -690,12 +874,11 @@ function update(dt){
     impact(a,z);hit=true;break;
    }
   }
-
   if(hit||a.life<=0||a.x>W+60||a.y>H+60||a.y< -60)
    arrows.splice(i,1);
  }
 
- // Zombies
+ // Movimento e fogo nos hóspedes
  for(let i=zombies.length-1;i>=0;i--){
   const z=zombies[i];
   z.hit=Math.max(0,z.hit-dt);
@@ -706,54 +889,55 @@ function update(dt){
    continue;
   }
 
+  if(z.burn>0){
+   z.burn-=dt;z.burnTick-=dt;
+   if(z.burnTick<=0){
+    fireBurst(z.x,z.y-45,5);
+    z.burnTick=.22;
+   }
+  }
+
   z.x-=z.speed*dt;
   z.y=z.baseY+Math.sin(time*3+z.phase)*3;
 
-  // Chegada à defesa
   if(z.x<player.x+48){
    zombies.splice(i,1);
-   lives--;
+   lives--;combo=0;comboTimer=0;
    shake=10;flash=.2;
    burst(player.x+25,player.y-15,20,'#a52d32',.8);
    tone(100,.3,.08,'sawtooth',45);
+   showQuip(language==='en-US'?'A guest reached reception!':
+    language==='es-ES'?'¡Un huésped llegó a recepción!':
+    'Um hóspede chegou à receção!');
    updateHUD();
-
-   if(lives<=0){
-    finish(false);
-    return;
-   }
+   if(lives<=0){finish(false);return}
   }
  }
 
- // Partículas
+ // Partículas e faíscas
  for(let i=particles.length-1;i>=0;i--){
   const p=particles[i];
   p.x+=p.vx*dt;p.y+=p.vy*dt;
   p.vy+=p.gravity*dt;
   p.vx*=Math.pow(.25,dt);
   p.life-=dt;
-
-  if(p.life<=0){
-   particles.splice(i,1);
-  }
+  if(p.life<=0)particles.splice(i,1);
  }
 
- // Textos
+ // Textos flutuantes
  for(let i=texts.length-1;i>=0;i--){
   const t=texts[i];
   t.y-=35*dt;t.life-=dt;
   if(t.life<=0)texts.splice(i,1);
  }
 
- // Fim da horda e nova fase
+ // Conclusão da horda
  if(spawned>=waveTotal&&zombies.length===0){
-  level++;
-  waveTotal+=4;
-  spawned=0;
-  spawnTimer=1.8;
+  level++;waveTotal+=4;spawned=0;spawnTimer=1.8;
   score+=level*100;
-  announce('FASE '+level);
-  addText(W*.5,H*.35,'NOVA HORDA!','#ffe08a');
+  announce('FASE '+level+' — NOVOS HÓSPEDES!');
+  addText(W*.5,H*.35,'BÓNUS DE FIDELIDADE +'+(level*100),'#ffe08a');
+  tone(660,.25,.08,'sine',990);
   updateHUD();
  }
 }
@@ -766,18 +950,125 @@ function finish(win){
  state='over';
  if('speechSynthesis'in window)speechSynthesis.cancel();
 
- $('endTitle').textContent=win?'VITÓRIA':'FIM DE JOGO';
+ $('endTitle').textContent=win?'RESORT SALVO!':'HOTEL ENCERRADO';
  $('endText').textContent=
   'Pontuação: '+score+
   ' · Fase alcançada: '+level+
-  ' · Zombies eliminados: '+kills+
-  '. '+(win?'A horda foi derrotada!':'Os zombies ultrapassaram a defesa. Tenta novamente!');
+  ' · Hóspedes despachados: '+kills+
+  '. '+(win?'A gerência agradece a tua dedicação!':
+  'A receção foi invadida. A gerência lamenta o incómodo e não oferece reembolso.');
 
  $('end').classList.remove('hide');
 }
 
 // ============================================
-// DESENHO DO CENÁRIO
+// CENÁRIO DO PÂNTANO
+// ============================================
+
+function drawSky(){
+ const sky=ctx.createLinearGradient(0,0,0,H*.7);
+ sky.addColorStop(0,'#132b2a');
+ sky.addColorStop(.7,'#354337');
+ sky.addColorStop(1,'#25392b');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+
+ // Lua
+ const mg=ctx.createRadialGradient(W*.78,H*.19,3,W*.78,H*.19,100);
+ mg.addColorStop(0,'#f1dfae55');
+ mg.addColorStop(1,'#f1dfae00');
+ ctx.fillStyle=mg;ctx.fillRect(W*.78-100,H*.19-100,200,200);
+ circle(W*.78,H*.19,25,'#d6d3ad');
+
+ // Montanhas
+ ctx.fillStyle='#1b3026';
+ ctx.beginPath();ctx.moveTo(0,H*.57);
+ for(let x=0;x<=W;x+=30){
+  ctx.lineTo(x,H*.48+Math.sin(x*.009)*25+Math.sin(x*.021)*13);
+ }
+ ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+
+ // Névoa do pântano
+ ctx.save();
+ for(let i=0;i<5;i++){
+  const x=(time*12+i*W*.27)%(W+200)-100;
+  ctx.globalAlpha=.045;
+  ctx.fillStyle='#c0d2b2';
+  ctx.beginPath();ctx.ellipse(x,H*.61+i*24,110,13,0,0,TAU);ctx.fill();
+ }
+ ctx.restore();
+}
+
+function drawHotelDecor(){
+ // Edifício do hotel ao fundo
+ const hx=W*.48,hy=H*.38;
+ ctx.save();
+ ctx.fillStyle='#182a22';
+ ctx.fillRect(hx-75,hy-58,150,78);
+
+ ctx.fillStyle='#263b2c';
+ ctx.fillRect(hx-84,hy-67,168,12);
+
+ ctx.strokeStyle='#bfa16a';ctx.lineWidth=2;
+ ctx.strokeRect(hx-75,hy-58,150,78);
+
+ // Janelas
+ for(let i=0;i<4;i++){
+  ctx.fillStyle=i%2?'#e7bd65':'#d7d49a';
+  ctx.fillRect(hx-61+i*39,hy-44,18,22);
+  ctx.strokeStyle='#4b4530';ctx.lineWidth=2;
+  ctx.strokeRect(hx-61+i*39,hy-44,18,22);
+ }
+
+ // Porta
+ ctx.fillStyle='#49372a';
+ ctx.fillRect(hx-12,hy-24,24,44);
+ circle(hx+6,hy-4,2,'#e5c779');
+
+ // Placa iluminada
+ ctx.fillStyle='#101c16';
+ ctx.fillRect(hx-90,hy-91,180,22);
+ ctx.strokeStyle='#d9b66f';ctx.lineWidth=2;
+ ctx.strokeRect(hx-90,hy-91,180,22);
+ ctx.fillStyle='#f4d18c';
+ ctx.textAlign='center';ctx.font='bold 11px Cinzel';
+ ctx.fillText('KIBOAS PÂNTANO',hx,hy-76);
+
+ // Bandeira do hotel
+ segment(hx+88,hy-65,hx+88,hy-105,3,'#b9a16a');
+ ctx.fillStyle='#b72d35';
+ ctx.beginPath();
+ ctx.moveTo(hx+88,hy-105);ctx.lineTo(hx+116,hy-98);
+ ctx.lineTo(hx+88,hy-89);ctx.fill();
+
+ ctx.restore();
+}
+
+// ============================================
+// DESENHO DE PARTÍCULAS
+// ============================================
+
+function drawParticles(){
+ for(const p of particles){
+  const alpha=clamp(p.life/p.max,0,1);
+  ctx.save();
+  ctx.globalAlpha=alpha;
+
+  if(p.type==='fire'){
+   ctx.globalCompositeOperation='lighter';
+   ctx.fillStyle=p.color;
+   ctx.beginPath();
+   ctx.ellipse(p.x,p.y,p.r*.7,p.r*1.6,0,0,TAU);
+   ctx.fill();
+  }else{
+   ctx.fillStyle=p.color;
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill();
+  }
+  ctx.restore();
+ }
+}
+
+// ============================================
+// DESENHO GERAL
 // ============================================
 
 function render(){
@@ -790,54 +1081,40 @@ function render(){
   if(shake<.2)shake=0;
  }
 
- const sky=ctx.createLinearGradient(0,0,0,H*.7);
- sky.addColorStop(0,'#132b2a');
- sky.addColorStop(.7,'#354337');
- sky.addColorStop(1,'#25392b');
- ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-
- // Lua
- const mg=ctx.createRadialGradient(W*.78,H*.19,3,W*.78,H*.19,100);
- mg.addColorStop(0,'#f1dfae44');
- mg.addColorStop(1,'#f1dfae00');
- ctx.fillStyle=mg;
- ctx.fillRect(W*.78-100,H*.19-100,200,200);
- circle(W*.78,H*.19,25,'#d6d3ad');
-
- // Montanhas
- ctx.fillStyle='#1b3026';
- ctx.beginPath();ctx.moveTo(0,H*.57);
- for(let x=0;x<=W;x+=30)
-  ctx.lineTo(x,H*.48+Math.sin(x*.009)*25+Math.sin(x*.021)*13);
- ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
-
+ drawSky();
+ drawHotelDecor();
  drawGround();
  drawBlood();
 
+ // Hóspedes
  for(const z of zombies)drawZombie(z);
 
+ // Arqueiro de fato
  drawArcher();
 
+ // Flechas em voo
  for(const a of arrows)drawArrow(a);
+
+ // Mira
  drawAim();
 
- for(const p of particles){
-  ctx.globalAlpha=clamp(p.life/p.max,0,1);
-  circle(p.x,p.y,p.r,p.color);
- }
- ctx.globalAlpha=1;
+ // Faíscas e fogo
+ drawParticles();
 
+ // Textos de pontuação
  for(const t of texts){
-  ctx.globalAlpha=t.life;
+  ctx.save();
+  ctx.globalAlpha=clamp(t.life/t.max,0,1);
   ctx.textAlign='center';
   ctx.font='800 15px Cinzel';
   ctx.fillStyle=t.c;
   ctx.shadowColor='#000';
   ctx.shadowBlur=8;
   ctx.fillText(t.s,t.x,t.y);
+  ctx.restore();
  }
- ctx.globalAlpha=1;ctx.shadowBlur=0;
 
+ // Ecrã vermelho quando o hotel sofre danos
  if(flash>0){
   ctx.fillStyle='rgba(180,35,35,'+flash+')';
   ctx.fillRect(0,0,W,H);
@@ -861,7 +1138,7 @@ function loop(ts){
 requestAnimationFrame(loop);
 
 // ============================================
-// CONTROLAR RATO E ECRÃ TÁTIL
+// RATO E ECRÃ TÁTIL
 // ============================================
 
 function pointer(e){
@@ -869,7 +1146,6 @@ function pointer(e){
  aim.x=clamp(e.clientX-r.left,0,W);
  aim.y=clamp(e.clientY-r.top,70,H-80);
 }
-
 canvas.addEventListener('pointermove',pointer);
 
 canvas.addEventListener('pointerdown',e=>{
@@ -880,7 +1156,6 @@ canvas.addEventListener('pointerdown',e=>{
 });
 
 $('shootBtn').onclick=shoot;
-
 $('startBtn').onclick=begin;
 $('againBtn').onclick=begin;
 
@@ -888,7 +1163,11 @@ $('restartBtn').onclick=()=>{
  if(state!=='menu')begin();
 };
 
-$('pauseBtn').onclick=()=>{
+// ============================================
+// PAUSA
+// ============================================
+
+function togglePause(){
  if(state==='playing'){
   state='paused';
   $('pause').classList.remove('hide');
@@ -901,19 +1180,18 @@ $('pauseBtn').onclick=()=>{
   audioInit();
   if('speechSynthesis'in window)speechSynthesis.resume();
  }
-};
+}
+$('pauseBtn').onclick=togglePause;
+$('resumeBtn').onclick=togglePause;
 
-$('resumeBtn').onclick=()=>{
- state='playing';
- $('pause').classList.add('hide');
- $('pauseBtn').textContent='Ⅱ PAUSAR';
- audioInit();
- if('speechSynthesis'in window)speechSynthesis.resume();
-};
+// ============================================
+// SOM
+// ============================================
 
 $('soundBtn').onclick=()=>{
  sound=!sound;
  $('soundBtn').textContent=sound?'♫ SOM ON':'♪ SOM OFF';
+ $('soundBtn').classList.toggle('muted',!sound);
 
  if(sound){
   audioInit();
@@ -923,25 +1201,36 @@ $('soundBtn').onclick=()=>{
  }
 };
 
-// Teclado
+// ============================================
+// IDIOMA DAS VOZES
+// ============================================
+
+$('language').addEventListener('change',()=>{
+ language=$('language').value;
+ if('speechSynthesis'in window)speechSynthesis.cancel();
+});
+
+// ============================================
+// TECLADO
+// ============================================
+
 addEventListener('keydown',e=>{
  if(e.code==='Space'){
   e.preventDefault();
   shoot();
  }
  if(e.code==='Escape'){
-  $('pauseBtn').click();
+  togglePause();
  }
 });
 
-// Alterar idioma durante o jogo
-$('language').addEventListener('change',()=>{
- language=$('language').value;
- if('speechSynthesis'in window)speechSynthesis.cancel();
-});
+// ============================================
+// INICIALIZAÇÃO
+// ============================================
+
+updateHUD();
 
 })();
 </script>
 </body>
 </html>
-
