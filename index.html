@@ -306,13 +306,9 @@ function dropVanZombie(v){
 }
 
 function drawVan(v){
-ctx.save();
-ctx.translate(v.x, v.y);
-ctx.scale(1.5, 1.5);
-
-// mantém aqui todo o desenho atual da carrinha
-
-ctx.restore();
+ ctx.save();
+ ctx.translate(v.x, v.y);
+ ctx.scale(1.5, 1.5);
 
  const door=v.door;
 
