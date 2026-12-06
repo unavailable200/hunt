@@ -886,21 +886,32 @@ function drawArrow(a){
 }
 function shoot(){
  if(state!=='playing'||shootCooldown>0)return;
- shootCooldown=.28;audioInit();
+ shootCooldown=.22;
+ audioInit();
 
- const sx=player.x+32,sy=player.y-45;
- let dx=aim.x-sx,dy=aim.y-sy;
+ const sx=player.x+32;
+ const sy=player.y-45;
+
+ let dx=aim.x-sx;
+ let dy=aim.y-sy;
  const len=Math.max(1,Math.hypot(dx,dy));
- const speed=850;
+
+ // Mais velocidade e trajetória mais plana
+ const speed=1100;
 
  arrows.push({
-  x:sx,y:sy,vx:dx/len*speed,vy:dy/len*speed,
-  life:2.2,stuck:null,angle:Math.atan2(dy,dx)
+  x:sx,
+  y:sy,
+  vx:dx/len*speed,
+  vy:dy/len*speed,
+  life:4.5,
+  stuck:null,
+  angle:Math.atan2(dy,dx)
  });
 
  tone(620,.12,.07,'triangle',300);
  tone(900,.06,.025,'sine',600);
- fireBurst(sx,sy,5);
+ fireBurst(sx,sy,10);
 }
 
 // ============================================
@@ -925,30 +936,55 @@ function stickArrow(a,z){
  if(z.arrows)z.arrows.push(a);
 }
 function impact(a,z){
- z.hp--;z.hit=.2;combo++;
- tone(160,.12,.08,'sawtooth',70);
+ z.hp--;
+ z.hit=.3;
+ combo++;
+
+ tone(120,.2,.12,'sawtooth',45);
  shoutPain();
 
- burst(a.x,a.y,22,'#a51226',1.2);
- fireBurst(a.x,a.y,15);
+ // Explosão maior no momento do impacto
+ shake=12;
+ flash=.13;
+
+ burst(a.x,a.y,45,'#a51226',2);
+ burst(a.x,a.y,25,'#ffb52e',1.5);
+ fireBurst(a.x,a.y,30);
 
  if(a.headshot){
-  score+=50;addText(z.x,z.y-145,'TIRO NA CABEÇA! +50','#ffe58c');
+  score+=50;
+  addText(z.x,z.y-145,'TIRO NA CABEÇA! +50','#ffe58c');
  }else{
-  score+=15;addText(z.x,z.y-105,'AI! +15','#f4e3ba');
+  score+=15;
+  addText(z.x,z.y-105,'IMPACTO! +15','#ffb34d');
  }
 
  if(z.hp<=0){
-  z.dead=true;z.fall=0;kills++;score+=35;
-  addBlood(z.x,z.y,1.25);
-  burst(z.x,z.y-65,38,'#a51226',1.5);
+  z.dead=true;
+  z.fall=0;
+  kills++;
+  score+=35;
+
+  addBlood(z.x,z.y,1.8);
+
+  // Explosão final quando o zombie é eliminado
+  burst(z.x,z.y-65,75,'#a51226',2.2);
+  burst(z.x,z.y-65,35,'#ff9b24',1.8);
+  fireBurst(z.x,z.y-65,45);
+
+  shake=18;
+  flash=.2;
+
   addText(z.x,z.y-155,'ELIMINADO!','#f3d48d');
 
   if(kills%8===0){
-   level++;waveTotal+=4;score+=level*100;
+   level++;
+   waveTotal+=4;
+   score+=level*100;
    announce('NOVA FASE '+level);
   }
  }
+
  updateHUD();
 }
 
@@ -1176,7 +1212,7 @@ function update(dt){
   }
 
   a.x+=a.vx*dt;a.y+=a.vy*dt;
-  a.vy+=380*dt;a.life-=dt;
+  a.vy+=170*dt;a.life-=dt;
 
   let hit=false;
 
