@@ -215,7 +215,7 @@ vanTimer=12;
  ladySpawnTimer=rand(14,22);
  state='playing';language=$('language').value;
  $('start').classList.add('hide');$('pause').classList.add('hide');$('end').classList.add('hide');
- $('pauseBtn').textContent='Ⅱ PAUSAR';
+
  audioInit();if('speechSynthesis'in window)speechSynthesis.cancel();
  announce('O PÂNTANO ESTÁ VIVO!');updateHUD();
 }
@@ -1989,10 +1989,7 @@ $('language').addEventListener('change',()=>{
   speechSynthesis.cancel();
  }
 });
-$('language').addEventListener('change',()=>{
- language=$('language').value;
- if('speechSynthesis'in window)speechSynthesis.cancel();
-});
+
 
 addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();shoot();}
