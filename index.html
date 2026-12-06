@@ -1669,19 +1669,53 @@ for(const a of ants){
   a.eyeTimer=rand(.12,.32);
  }
 }
- // Entrada ocasional da senhora a gritar FOGO.
- ladySpawnTimer-=dt;
- if(ladySpawnTimer<=0&&ladies.length<1){
-  spawnFireLady();
-  ladySpawnTimer=rand(24,38);
+
+// Movimento das formigas gigantes
+for(let i=ants.length-1;i>=0;i--){
+ const a=ants[i];
+
+ a.hit=Math.max(0,a.hit-dt);
+
+ if(a.dead){
+  a.fall=Math.min(1,a.fall+dt*1.5);
+  if(a.fall>=1) ants.splice(i,1);
+  continue;
  }
 
- spawnTimer-=dt;
- if(spawnTimer<=0&&spawned<waveTotal){
-  spawnZombie();
-  if(Math.random()<.17)spawnGhost();
-  spawnTimer=Math.max(.35,1.3-level*.055)+rand(0,.35);
+ a.x-=a.speed*dt;
+ a.y=a.baseY+Math.sin(time*5+a.phase)*5;
+
+ // Se a formiga chegar ao jogador, perde uma vida
+ if(a.x<player.x+45){
+  ants.splice(i,1);
+  lives--;
+  combo=0;
+  shake=12;
+  flash=.2;
+  burst(player.x,player.y-15,25,'#8b1717',1);
+  tone(90,.3,.08,'sawtooth',35);
+  updateHUD();
+
+  if(lives<=0){
+   finish(false);
+   return;
+  }
  }
+}
+
+// Entrada ocasional da senhora a gritar FOGO.
+ladySpawnTimer-=dt;
+if(ladySpawnTimer<=0&&ladies.length<1){
+ spawnFireLady();
+ ladySpawnTimer=rand(24,38);
+}
+
+spawnTimer-=dt;
+if(spawnTimer<=0&&spawned<waveTotal){
+ spawnZombie();
+ if(Math.random()<.17)spawnGhost();
+ spawnTimer=Math.max(.35,1.3-level*.055)+rand(0,.35);
+}
 
  // Flechas em voo ou presas aos personagens.
  for(let i=arrows.length-1;i>=0;i--){
