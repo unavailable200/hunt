@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -64,9 +63,9 @@ button:active{transform:scale(.96)}
 
 <div class="overlay" id="start">
  <div class="panel">
-  <div style="font-size:40px">🏹🧟‍♂️👻</div>
+  <div style="font-size:40px">🏹🧟‍♂️👻🌊</div>
   <h1>KIBOAS PÂNTANO</h1>
-  <p>Uma reserva misteriosa no meio do pântano. Há malas perdidas, voos atrasados, zombies mal-humorados e um fantasma com um problema de cheiro. Defende o pântano!</p>
+  <p>Um pântano misterioso, malas perdidas, zombies mal-humorados, um fantasma com um problema de cheiro e uma enchente inesperada. Defende o pântano!</p>
   <div class="settings">
    <label for="language">Idioma das vozes:</label>
    <select id="language">
@@ -99,13 +98,15 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 let W=0,H=0,D=1,last=0,time=0;
-let state='menu',score=0,level=1,lives=5,kills=0,combo=0;
-let spawned=0,waveTotal=8,spawnTimer=0;
+let state='menu',score=0,level=1,lives=5,kills=0;
+let combo=0,spawned=0,waveTotal=8,spawnTimer=0;
 let sound=true,audio=null,master=null;
 let player,aim={x:0,y:0};
-let arrows=[],zombies=[],ghosts=[],particles=[],texts=[],decor=[],bloodPools=[];
+let arrows=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloodPools=[];
 let shake=0,flash=0,shootCooldown=0,language='pt-PT';
 let gasTimer=0,gasClouds=[],lastVoice=0;
+let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
+let ladySpawnTimer=18;
 
 function resize(){
  W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);
@@ -165,6 +166,12 @@ const ghostLines={
  'en-US':['Booo! Get out of my mist!','Who turned off the lights?'],
  'es-ES':['¡Buuu! ¡Fuera de mi niebla!','¿Quién apagó la luz?']
 };
+const fireLadyLines={
+ 'pt-PT':['FOGO! FOGO! Fujam!','FOGO! Está tudo a arder!','Socorro! FOGO!'],
+ 'pt-BR':['FOGO! FOGO! Corram!','FOGO! Está tudo pegando fogo!','Socorro! FOGO!'],
+ 'en-US':['FIRE! FIRE! Run!','FIRE! Everything is burning!','Help! FIRE!'],
+ 'es-ES':['¡FUEGO! ¡FUEGO! ¡Corran!','¡FUEGO! ¡Todo está ardiendo!','¡Socorro! ¡FUEGO!']
+};
 
 function speak(text,kind='normal',force=false){
  if(!sound||!('speechSynthesis'in window))return;
@@ -173,8 +180,8 @@ function speak(text,kind='normal',force=false){
  lastVoice=now;
  try{
   const u=new SpeechSynthesisUtterance(text);u.lang=language;
-  u.rate=kind==='elder'?.78:kind==='child'?1.12:kind==='ghost'?.82:1;
-  u.pitch=kind==='ghost'?.55:kind==='elder'?.75:kind==='child'?1.25:1;
+  u.rate=kind==='elder'?.78:kind==='child'?1.12:kind==='ghost'?.82:kind==='lady'?1.25:1;
+  u.pitch=kind==='ghost'?.55:kind==='elder'?.75:kind==='child'?1.25:kind==='lady'?1.2:1;
   u.volume=.95;speechSynthesis.speak(u);
  }catch(e){}
 }
@@ -191,7 +198,6 @@ function gasComplaints(){
  if(gasTimer<=0)return;
  speakRandom(smell[language]||smell['pt-PT'],'normal',true);
 }
-
 function announce(s){
  const b=$('banner');b.textContent=s;b.style.opacity=1;
  clearTimeout(announce.t);announce.t=setTimeout(()=>b.style.opacity=0,1500);
@@ -199,19 +205,21 @@ function announce(s){
 function updateHUD(){
  $('score').textContent=score;$('level').textContent=level;
  $('lives').textContent=lives;
- $('remaining').textContent=Math.max(0,waveTotal-spawned+zombies.length);
+ $('remaining').textContent=Math.max(0,waveTotal-spawned+zombies.length+ladies.length);
  $('combo').textContent='x'+combo;
 }
 function begin(){
  score=0;level=1;lives=5;kills=0;combo=0;
  waveTotal=8;spawned=0;spawnTimer=.6;
- zombies=[];ghosts=[];arrows=[];particles=[];texts=[];bloodPools=[];gasClouds=[];
+ zombies=[];ghosts=[];ladies=[];arrows=[];particles=[];texts=[];bloodPools=[];gasClouds=[];
  gasTimer=0;shake=0;flash=0;shootCooldown=0;
+ floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
+ ladySpawnTimer=rand(14,22);
  state='playing';language=$('language').value;
  $('start').classList.add('hide');$('pause').classList.add('hide');$('end').classList.add('hide');
  $('pauseBtn').textContent='Ⅱ PAUSAR';
  audioInit();if('speechSynthesis'in window)speechSynthesis.cancel();
- announce('KIBOAS PÂNTANO');updateHUD();
+ announce('O PÂNTANO ESTÁ VIVO!');updateHUD();
 }
 
 function spawnZombie(){
@@ -230,6 +238,21 @@ function spawnZombie(){
 }
 function spawnGhost(){
  ghosts.push({x:W+80,y:H*rand(.55,.78),phase:rand(0,TAU),speed:rand(28,42)+level,hit:0,dead:false,gas:false});
+}
+
+// Senhora loira, de aproximadamente 70 anos, que foge a gritar FOGO.
+function spawnFireLady(){
+ const lady={
+  x:W+70,y:H*rand(.68,.79),baseY:H*rand(.68,.79),
+  speed:rand(105,145)+level*3,
+  phase:rand(0,TAU),dead:false,fall:0,hit:0,
+  arrows:[],spoken:false
+ };
+ lady.y=lady.baseY;
+ ladies.push(lady);
+ speakRandom(fireLadyLines[language]||fireLadyLines['pt-PT'],'lady',true);
+ addText(W-100,lady.y-105,'FOGO! FOGO!','#ffd47b');
+ tone(520,.16,.045,'sawtooth',700);
 }
 
 function addText(x,y,s,c='#ffe09a'){
@@ -312,17 +335,16 @@ function drawSwampDecor(){
   ctx.beginPath();ctx.ellipse(x,H*.65+i*23,120,12,0,0,TAU);ctx.fill();
  }
  ctx.globalAlpha=1;ctx.restore();
-}
-
-// ============================================
+} 
+ // ============================================
 // ZOMBIES E BAGAGENS
 // ============================================
 
 function drawZombie(z){
  const s=z.scale;
- const bob=Math.sin(time*5+z.phase)*3;
+ const bob=Math.sin(time*5+z.phase)*3+(floodActive?Math.sin(time*7+z.phase)*5:0);
  ctx.save();
- ctx.translate(z.x,z.y);
+ ctx.translate(z.x,z.y+bob);
  ctx.scale(s,s);
  if(z.dead)ctx.rotate(z.fall*1.45);
 
@@ -380,7 +402,70 @@ function drawZombie(z){
   ctx.fillStyle='#0009';ctx.fillRect(-15,-137,30,4);
   ctx.fillStyle='#db4141';ctx.fillRect(-15,-137,20,4);
  }
+ ctx.restore();
+}
 
+// ============================================
+// SENHORA LOIRA DE 70 ANOS
+// ============================================
+
+function drawFireLady(l){
+ const bob=Math.sin(time*12+l.phase)*3;
+ const run=Math.sin(time*16+l.phase)*9;
+ ctx.save();
+ ctx.translate(l.x,l.y+bob);
+
+ ctx.fillStyle='#0008';
+ ctx.beginPath();ctx.ellipse(0,3,25,7,0,0,TAU);ctx.fill();
+
+ // Pernas a correr
+ limb([[-7,-15],[-12+run,-2]],6,'#51433a');
+ limb([[7,-15],[13-run,-2]],6,'#51433a');
+
+ // Sapatos
+ segment(-16+run,-2,-7+run,-2,6,'#302b27');
+ segment(9-run,-2,18-run,-2,6,'#302b27');
+
+ // Vestido
+ ctx.fillStyle='#765b80';
+ ctx.beginPath();
+ ctx.moveTo(-12,-58);ctx.lineTo(12,-58);
+ ctx.lineTo(19,-14);ctx.lineTo(-19,-14);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#b9a2c3';ctx.lineWidth=1.5;ctx.stroke();
+
+ // Braços levantados enquanto foge
+ limb([[-11,-51],[-22,-66+Math.sin(time*13)*4]],6,'#d4b28e');
+ limb([[11,-51],[22,-67-Math.sin(time*13)*4]],6,'#d4b28e');
+
+ // Pescoço e cabeça
+ ctx.fillStyle='#d4b28e';ctx.fillRect(-5,-68,10,12);
+ circle(0,-80,15,'#d9b998','#806c55');
+
+ // Cabelo loiro e grisalho
+ ctx.fillStyle='#e6c66d';
+ ctx.beginPath();ctx.arc(0,-85,16,Math.PI,TAU);ctx.fill();
+ ctx.beginPath();ctx.ellipse(-12,-78,5,13,-.2,0,TAU);ctx.fill();
+ ctx.beginPath();ctx.ellipse(12,-78,5,13,.2,0,TAU);ctx.fill();
+
+ // Madeixas claras
+ ctx.strokeStyle='#fff0a5';ctx.lineWidth=2;
+ segment(-9,-94,-5,-99,2,'#fff0a5');
+ segment(0,-96,4,-101,2,'#fff0a5');
+ segment(8,-94,11,-98,2,'#fff0a5');
+
+ // Óculos e expressão de susto
+ ctx.strokeStyle='#51483d';ctx.lineWidth=1.5;
+ ctx.strokeRect(-11,-83,9,7);ctx.strokeRect(2,-83,9,7);
+ segment(-2,-80,2,-80,1,'#51483d');
+ circle(-6,-80,1.7,'#332c27');
+ circle(6,-80,1.7,'#332c27');
+ ctx.beginPath();ctx.arc(0,-72,4,0,Math.PI);ctx.stroke();
+
+ // Grito
+ if(!l.dead){
+  ctx.fillStyle='#fff0b0';ctx.font='900 12px Arial';
+  ctx.textAlign='center';ctx.fillText('FOGO! FOGO!',0,-112);
+ }
  ctx.restore();
 }
 
@@ -393,13 +478,11 @@ function drawGhost(g){
  ctx.save();
  ctx.translate(g.x,g.y+bob);
 
- // Aura
  const aura=ctx.createRadialGradient(0,-30,5,0,-30,65);
  aura.addColorStop(0,'#75ff9c66');
  aura.addColorStop(1,'#75ff9c00');
  ctx.fillStyle=aura;ctx.fillRect(-70,-100,140,140);
 
- // Corpo fantasmagórico
  ctx.fillStyle='#75ed91';
  ctx.beginPath();
  ctx.moveTo(-25,-5);
@@ -416,7 +499,6 @@ function drawGhost(g){
 
  ctx.strokeStyle='#245c39';ctx.lineWidth=3;
  ctx.beginPath();ctx.arc(0,-24,8,.15,Math.PI-.15);ctx.stroke();
-
  ctx.restore();
 }
 
@@ -431,34 +513,28 @@ function drawArcher(){
  ctx.fillStyle='#0008';
  ctx.beginPath();ctx.ellipse(x,y+3,28,8,0,0,TAU);ctx.fill();
 
- // Calças
  ctx.fillStyle='#241d28';
  ctx.fillRect(x-12,y-13,10,14);
  ctx.fillRect(x+3,y-13,10,14);
 
- // Sapatos
  segment(x-12,y+1,x-2,y+1,7,'#171719');
  segment(x+4,y+1,x+15,y+1,7,'#171719');
 
- // Casaco cor de vinho
  ctx.fillStyle='#642c42';
  ctx.beginPath();ctx.roundRect(x-15,y-59,30,48,5);ctx.fill();
 
- // Camisa branca
  ctx.fillStyle='#f5f0e5';
  ctx.beginPath();
  ctx.moveTo(x-7,y-59);ctx.lineTo(x,y-48);
  ctx.lineTo(x+7,y-59);ctx.lineTo(x+5,y-14);
  ctx.lineTo(x-5,y-14);ctx.fill();
 
- // Gravata vermelha
  ctx.fillStyle='#bd2638';
  ctx.beginPath();
  ctx.moveTo(x-3,y-55);ctx.lineTo(x+3,y-55);
  ctx.lineTo(x+4,y-27);ctx.lineTo(x,y-21);
  ctx.lineTo(x-4,y-27);ctx.fill();
 
- // Lapelas do casaco
  ctx.fillStyle='#873b53';
  ctx.beginPath();
  ctx.moveTo(x-15,y-59);ctx.lineTo(x-5,y-49);
@@ -467,12 +543,10 @@ function drawArcher(){
  ctx.moveTo(x+15,y-59);ctx.lineTo(x+5,y-49);
  ctx.lineTo(x+9,y-38);ctx.lineTo(x+15,y-44);ctx.fill();
 
- // Cabeça
  circle(x,y-75,17,'#c7a77b');
  ctx.fillStyle='#29352c';
  ctx.beginPath();ctx.arc(x,y-81,17,Math.PI,TAU);ctx.fill();
 
- // Braço e arco
  limb([[x+10,y-49],[x+27,y-38]],7,'#c7a77b');
  const angle=Math.atan2(aim.y-(y-45),aim.x-(x+29));
  ctx.save();ctx.translate(x+28,y-44);ctx.rotate(angle);
@@ -480,7 +554,6 @@ function drawArcher(){
  ctx.beginPath();ctx.arc(0,0,26,-1.25,1.25);ctx.stroke();
  segment(7,-24,7,24,1.4,'#e8dfc7');
  ctx.restore();
-
  ctx.restore();
 }
 
@@ -495,16 +568,11 @@ function arrowPosition(a){
  }
  return {x:a.x,y:a.y};
 }
-
 function drawArrow(a){
  const p=arrowPosition(a);
  const angle=a.stuck?a.angle:Math.atan2(a.vy,a.vx);
+ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
 
- ctx.save();
- ctx.translate(p.x,p.y);
- ctx.rotate(angle);
-
- // Chama atrás da flecha
  ctx.globalCompositeOperation='lighter';
  const flick=Math.sin(time*25+a.x)*2;
  circle(-22,0,5+flick,'#ff7b18');
@@ -516,10 +584,8 @@ function drawArrow(a){
  ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(7,-5);ctx.lineTo(7,5);ctx.fill();
  segment(-22,0,-29,-5,2,'#e7e0ca');
  segment(-22,0,-29,5,2,'#e7e0ca');
-
  ctx.restore();
 }
-
 function shoot(){
  if(state!=='playing'||shootCooldown>0)return;
  shootCooldown=.28;audioInit();
@@ -552,16 +618,14 @@ function hitZombie(a,z){
  }
  return Math.hypot(a.x-z.x,a.y-(z.y-42*z.scale))<25*z.scale;
 }
-
 function stickArrow(a,z){
  a.stuck=z;
  a.ox=a.x-z.x;
  a.oy=a.y-z.y;
  a.angle=Math.atan2(a.vy,a.vx);
  a.vx=0;a.vy=0;
- z.arrows.push(a);
+ if(z.arrows)z.arrows.push(a);
 }
-
 function impact(a,z){
  z.hp--;z.hit=.2;combo++;
  tone(160,.12,.08,'sawtooth',70);
@@ -590,10 +654,27 @@ function impact(a,z){
  updateHUD();
 }
 
+// A senhora dá mais pontos do que um zombie normal.
+function hitFireLady(a,l){
+ return Math.hypot(a.x-l.x,a.y-(l.y-80))<34 ||
+        Math.hypot(a.x-l.x,a.y-(l.y-35))<24;
+}
+function impactFireLady(a,l){
+ l.dead=true;l.fall=0;combo++;
+ score+=250;
+ stickArrow(a,l);
+ addText(l.x,l.y-135,'SENHORA ATINGIDA! +250','#ffe58c');
+ burst(a.x,a.y,18,'#a51226',.8);
+ fireBurst(a.x,a.y,12);
+ addBlood(l.x,l.y,.8);
+ shoutPain();
+ tone(180,.18,.08,'sawtooth',70);
+ updateHUD();
+}
+
 function hitGhost(a,g){
  return Math.hypot(a.x-g.x,a.y-(g.y-30))<38;
 }
-
 function ghostImpact(a,g){
  g.dead=true;score+=100;combo++;
  gasTimer=7;
@@ -646,10 +727,9 @@ function drawGas(){
   }
   ctx.restore();
  }
-}
-
-// ============================================
-// CENÁRIO DO PÂNTANO
+} 
+ // ============================================
+// CENÁRIO DO PÂNTANO E ENCHENTE
 // ============================================
 
 function drawSky(){
@@ -670,6 +750,75 @@ function drawSky(){
  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
 }
 
+// A água entra pelos dois lados e avança para o centro.
+function drawFlood(){
+ if(!floodActive&&floodStrength<=.01)return;
+
+ const surface=floodLevel;
+ ctx.save();
+
+ const water=ctx.createLinearGradient(0,surface,0,H);
+ water.addColorStop(0,'#559b9b');
+ water.addColorStop(.16,'#287d83');
+ water.addColorStop(1,'#073b49');
+
+ ctx.fillStyle=water;
+ ctx.beginPath();
+ ctx.moveTo(0,H);
+ ctx.lineTo(0,surface);
+ for(let x=0;x<=W;x+=12){
+  const wave=Math.sin(x*.018+time*5)*7+
+             Math.sin(x*.038-time*3)*4;
+  ctx.lineTo(x,surface+wave);
+ }
+ ctx.lineTo(W,H);
+ ctx.closePath();
+ ctx.fill();
+
+ // Correntes que entram de ambos os lados.
+ for(let side=0;side<2;side++){
+  ctx.save();
+  if(side===1){ctx.translate(W,0);ctx.scale(-1,1);}
+  const reach=clamp(floodStrength,0,1)*W*.48;
+  const gradient=ctx.createLinearGradient(0,0,reach,0);
+  gradient.addColorStop(0,'#7bc6c0aa');
+  gradient.addColorStop(1,'#7bc6c000');
+  ctx.fillStyle=gradient;
+  ctx.beginPath();
+  ctx.moveTo(0,H*.57);
+  ctx.quadraticCurveTo(reach*.35,H*.53,reach,H*.67);
+  ctx.lineTo(reach,H);
+  ctx.lineTo(0,H);
+  ctx.closePath();
+  ctx.fill();
+
+  // Ondas brancas na frente da corrente.
+  ctx.strokeStyle='#b4e4d7aa';
+  ctx.lineWidth=3;
+  for(let i=0;i<5;i++){
+   const x=reach*(.45+i*.1);
+   const y=H*.68+i*22+Math.sin(time*5+i)*5;
+   ctx.beginPath();
+   ctx.ellipse(x,y,25+i*5,4,0,0,TAU);
+   ctx.stroke();
+  }
+  ctx.restore();
+ }
+
+ // Detritos e pequenas bolhas na água.
+ for(let i=0;i<22;i++){
+  const x=(i*97+time*65)%(W+30)-15;
+  const y=surface+25+(i*31)%(Math.max(30,H-surface-30));
+  ctx.globalAlpha=.25;
+  ctx.fillStyle=i%2?'#b8c5a0':'#d3e2bd';
+  ctx.beginPath();
+  ctx.ellipse(x,y,rand(3,8),rand(2,4),.2,0,TAU);
+  ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ ctx.restore();
+}
+
 // ============================================
 // ATUALIZAÇÃO DO JOGO
 // ============================================
@@ -681,6 +830,36 @@ function update(dt){
 
  shootCooldown=Math.max(0,shootCooldown-dt);
 
+ // Enchentes periódicas.
+ floodTimer-=dt;
+ if(floodTimer<=0&&!floodActive){
+  floodActive=true;
+  floodStrength=0;
+  floodLevel=H*.78;
+  floodTimer=13;
+  announce('ENCHENTE! A ÁGUA ESTÁ A SUBIR!');
+  tone(110,.7,.08,'sawtooth',55);
+ }
+ if(floodActive){
+  floodStrength=Math.min(1,floodStrength+dt*.22);
+  floodLevel=H*(.78-.22*floodStrength);
+  floodTimer-=dt;
+  if(floodTimer<=0){
+   floodActive=false;
+   floodTimer=rand(32,48);
+  }
+ }else{
+  floodStrength=Math.max(0,floodStrength-dt*.12);
+  floodLevel=H*.78;
+ }
+
+ // Entrada ocasional da senhora a gritar FOGO.
+ ladySpawnTimer-=dt;
+ if(ladySpawnTimer<=0&&ladies.length<1){
+  spawnFireLady();
+  ladySpawnTimer=rand(24,38);
+ }
+
  spawnTimer-=dt;
  if(spawnTimer<=0&&spawned<waveTotal){
   spawnZombie();
@@ -688,11 +867,11 @@ function update(dt){
   spawnTimer=Math.max(.35,1.3-level*.055)+rand(0,.35);
  }
 
- // Flechas em voo ou presas
+ // Flechas em voo ou presas aos personagens.
  for(let i=arrows.length-1;i>=0;i--){
   const a=arrows[i];
   if(a.stuck){
-   if(!zombies.includes(a.stuck)){
+   if(!zombies.includes(a.stuck)&&!ladies.includes(a.stuck)){
     arrows.splice(i,1);
    }
    continue;
@@ -702,16 +881,34 @@ function update(dt){
   a.vy+=380*dt;a.life-=dt;
 
   let hit=false;
+
   for(const z of zombies){
    if(!z.dead&&hitZombie(a,z)){
-    stickArrow(a,z);impact(a,z);hit=true;break;
+    stickArrow(a,z);
+    impact(a,z);
+    hit=true;
+    break;
+   }
+  }
+
+  // Colisão com a senhora loira.
+  if(!hit){
+   for(const l of ladies){
+    if(!l.dead&&hitFireLady(a,l)){
+     impactFireLady(a,l);
+     hit=true;
+     break;
+    }
    }
   }
 
   if(!hit){
    for(const g of ghosts){
     if(!g.dead&&hitGhost(a,g)){
-     ghostImpact(a,g);arrows.splice(i,1);hit=true;break;
+     ghostImpact(a,g);
+     arrows.splice(i,1);
+     hit=true;
+     break;
     }
    }
   }
@@ -721,7 +918,7 @@ function update(dt){
   }
  }
 
- // Zombies
+ // Zombies: continuam a avançar e passam a boiar durante a enchente.
  for(let i=zombies.length-1;i>=0;i--){
   const z=zombies[i];
   z.hit=Math.max(0,z.hit-dt);
@@ -733,12 +930,14 @@ function update(dt){
   }
 
   z.x-=z.speed*dt;
-  z.y=z.baseY+Math.sin(time*3+z.phase)*3;
+
+  const floating=floodActive?Math.sin(time*4+z.phase)*9-22*floodStrength:0;
+  z.y=z.baseY+Math.sin(time*3+z.phase)*3+floating;
 
   if(gasTimer>0&&Math.random()<dt*.4){
-   // A nuvem provoca reclamações dos zombies.
    if(gasVoiceTimer<=0){
-    gasComplaints();gasVoiceTimer=2.2;
+    gasComplaints();
+    gasVoiceTimer=2.2;
    }
   }
 
@@ -752,7 +951,27 @@ function update(dt){
   }
  }
 
- // Fantasmas
+ // Senhora: corre para a esquerda, a fugir.
+ for(let i=ladies.length-1;i>=0;i--){
+  const l=ladies[i];
+
+  if(l.dead){
+   l.fall=Math.min(1,l.fall+dt*1.5);
+   if(l.fall>=1)ladies.splice(i,1);
+   continue;
+  }
+
+  l.x-=l.speed*dt;
+  l.y=l.baseY+Math.sin(time*12+l.phase)*3;
+
+  if(l.x<player.x+35){
+   ladies.splice(i,1);
+   addText(player.x+80,player.y-110,'ELA FUGIU!','#ffe09a');
+   updateHUD();
+  }
+ }
+
+ // Fantasmas.
  for(let i=ghosts.length-1;i>=0;i--){
   const g=ghosts[i];
   if(g.dead){ghosts.splice(i,1);continue;}
@@ -764,7 +983,7 @@ function update(dt){
   }
  }
 
- // Duração da nuvem de gás
+ // Duração da nuvem de gás.
  if(gasTimer>0){
   gasTimer=Math.max(0,gasTimer-dt);
   gasVoiceTimer=Math.max(0,gasVoiceTimer-dt);
@@ -774,7 +993,7 @@ function update(dt){
   if(gasClouds[i].life<=0)gasClouds.splice(i,1);
  }
 
- // Partículas
+ // Partículas.
  for(let i=particles.length-1;i>=0;i--){
   const p=particles[i];
   p.x+=p.vx*dt;p.y+=p.vy*dt;
@@ -782,14 +1001,14 @@ function update(dt){
   if(p.life<=0)particles.splice(i,1);
  }
 
- // Textos
+ // Textos.
  for(let i=texts.length-1;i>=0;i--){
   const t=texts[i];t.y-=35*dt;t.life-=dt;
   if(t.life<=0)texts.splice(i,1);
  }
 
- // Próxima fase
- if(spawned>=waveTotal&&zombies.length===0&&ghosts.length===0){
+ // Próxima fase.
+ if(spawned>=waveTotal&&zombies.length===0&&ghosts.length===0&&ladies.length===0){
   level++;waveTotal+=4;spawned=0;spawnTimer=1.8;
   score+=level*100;announce('FASE '+level);updateHUD();
  }
@@ -820,10 +1039,15 @@ function render(){
   shake*=.88;if(shake<.2)shake=0;
  }
 
- drawSky();drawGround();drawSwampDecor();drawBlood();
+ drawSky();
+ drawGround();
+ drawSwampDecor();
+ drawFlood();
+ drawBlood();
 
  for(const z of zombies)drawZombie(z);
  for(const g of ghosts)if(!g.dead)drawGhost(g);
+ for(const l of ladies)drawFireLady(l);
 
  drawArcher();
  for(const a of arrows)drawArrow(a);
