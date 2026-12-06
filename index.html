@@ -98,6 +98,8 @@ let combo=0,spawned=0,waveTotal=8,spawnTimer=0;
 let sound=true,audio=null,master=null;
 let player,aim={x:0,y:0};
 let arrows=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloodPools=[];
+ let ants = [];
+let antSpawnTimer = 20;
 let vans=[];
 let vanTimer=12;
 let shake=0,flash=0,shootCooldown=0,language='pt-PT';
@@ -208,7 +210,8 @@ function updateHUD(){
 function begin(){
  score=0;level=1;lives=5;kills=0;combo=0;
  waveTotal=8;spawned=0;spawnTimer=.6;
- zombies=[];ghosts=[];ladies=[];arrows=[];particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
+zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
+antSpawnTimer=20;
 vanTimer=12;
  gasTimer=0;shake=0;flash=0;shootCooldown=0;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
@@ -237,7 +240,231 @@ function spawnZombie(){
 function spawnGhost(){
  ghosts.push({x:W+80,y:H*rand(.55,.78),phase:rand(0,TAU),speed:rand(28,42)+level,hit:0,dead:false,gas:false});
 }
+// ============================================
+// FORMIGAS GIGANTES
+// ============================================
 
+function spawnAnt(){
+ const ant={
+  x:W+100,
+  y:H*rand(.58,.78),
+  baseY:H*rand(.58,.78),
+  speed:rand(55,80)+level*3,
+  phase:rand(0,TAU),
+  hp:1,
+  dead:false,
+  fall:0,
+  hit:0,
+  eyeTimer:rand(0,0.3),
+  redEyes:true
+ };
+
+ ant.y=ant.baseY;
+ ants.push(ant);
+
+ announce('FORMIGAS GIGANTES A CAMINHO!');
+ tone(85,.35,.08,'sawtooth',35);
+ addText(W-100,ant.y-100,'FORMIGA GIGANTE!','#ff5555');
+}
+
+function drawAnt(a){
+ const walk=Math.sin(time*13+a.phase)*12;
+ const bob=Math.sin(time*7+a.phase)*2;
+
+ ctx.save();
+ ctx.translate(a.x,a.y+bob);
+
+ if(a.dead){
+  ctx.rotate(a.fall*1.4);
+  ctx.globalAlpha=1-a.fall*.45;
+ }
+
+ // Sombra
+ ctx.fillStyle='#0009';
+ ctx.beginPath();
+ ctx.ellipse(0,5,55,12,0,0,TAU);
+ ctx.fill();
+
+ // Pernas traseiras, centrais e dianteiras
+ const legColor='#090d0b';
+ for(let i=0;i<3;i++){
+  const lx=-24+i*24;
+  const swing=walk*(i===1?-1:1);
+
+  // Pernas do lado mais afastado
+  limb([
+   [lx,-18],
+   [lx-15+swing*.5,-35],
+   [lx-30+swing,-13]
+  ],5, '#171d19');
+
+  // Pernas do lado mais próximo
+  limb([
+   [lx,10],
+   [lx+12-swing*.5,30],
+   [lx+27-swing,48]
+  ],6,legColor);
+ }
+
+ // Abdómen grande e segmentado
+ const abdomen=ctx.createRadialGradient(12,-18,4,15,-12,38);
+ abdomen.addColorStop(0,'#444a3e');
+ abdomen.addColorStop(.4,'#171c17');
+ abdomen.addColorStop(1,'#050807');
+
+ ctx.fillStyle=abdomen;
+ ctx.beginPath();
+ ctx.ellipse(22,-12,36,25,-.08,0,TAU);
+ ctx.fill();
+
+ // Segmentos do abdómen
+ ctx.strokeStyle='#4b5143';
+ ctx.lineWidth=2;
+ for(let i=0;i<3;i++){
+  ctx.beginPath();
+  ctx.ellipse(12+i*11,-12,9,23,-.08,0,TAU);
+  ctx.stroke();
+ }
+
+ // Tórax
+ const thorax=ctx.createLinearGradient(0,-30,0,20);
+ thorax.addColorStop(0,'#454a3b');
+ thorax.addColorStop(.5,'#20251d');
+ thorax.addColorStop(1,'#080b09');
+
+ ctx.fillStyle=thorax;
+ ctx.beginPath();
+ ctx.ellipse(-13,-12,20,19,0,0,TAU);
+ ctx.fill();
+
+ // Cabeça
+ const head=ctx.createRadialGradient(-35,-29,3,-32,-12,27);
+ head.addColorStop(0,'#505344');
+ head.addColorStop(.5,'#20251d');
+ head.addColorStop(1,'#070a08');
+
+ ctx.fillStyle=head;
+ ctx.beginPath();
+ ctx.ellipse(-35,-17,25,24,-.15,0,TAU);
+ ctx.fill();
+
+ // Olhos que piscam vermelho e preto
+ const eyeColor=a.redEyes?'#ff1010':'#020303';
+
+ ctx.save();
+ ctx.shadowColor=a.redEyes?'#ff0000':'transparent';
+ ctx.shadowBlur=a.redEyes?22:0;
+
+ circle(-49,-24,7,eyeColor,'#080808');
+ circle(-29,-25,7,eyeColor,'#080808');
+
+ if(a.redEyes){
+  circle(-51,-26,2,'#ffffff');
+  circle(-31,-27,2,'#ffffff');
+ }
+
+ ctx.restore();
+
+ // Antenas
+ const antenna=Math.sin(time*5+a.phase)*4;
+ limb([
+  [-43,-36],
+  [-48,-52+antenna],
+  [-57,-57+antenna]
+ ],3,'#171d19');
+
+ limb([
+  [-29,-38],
+  [-24,-54-antenna],
+  [-16,-59-antenna]
+ ],3,'#171d19');
+
+ circle(-57,-57+antenna,3,'#555b45');
+ circle(-16,-59-antenna,3,'#555b45');
+
+ // Mandíbulas ameaçadoras
+ ctx.fillStyle='#9a3b27';
+ ctx.strokeStyle='#40160f';
+ ctx.lineWidth=2;
+
+ ctx.beginPath();
+ ctx.moveTo(-54,-5);
+ ctx.lineTo(-69,5);
+ ctx.lineTo(-60,12);
+ ctx.lineTo(-48,3);
+ ctx.closePath();
+ ctx.fill();
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.moveTo(-29,-5);
+ ctx.lineTo(-17,7);
+ ctx.lineTo(-25,13);
+ ctx.lineTo(-36,3);
+ ctx.closePath();
+ ctx.fill();
+ ctx.stroke();
+
+ // Brilho na carapaça
+ segment(-2,-30,15,-34,2,'#747865');
+ segment(17,-28,31,-25,2,'#555c4b');
+
+ // Barra de vida
+ if(a.hp>1&&!a.dead){
+  ctx.fillStyle='#0009';
+  ctx.fillRect(-25,-68,50,5);
+  ctx.fillStyle='#ed2929';
+  ctx.fillRect(-25,-68,25,5);
+ }
+
+ ctx.restore();
+}
+
+function hitAnt(arrow,a){
+ return Math.hypot(arrow.x-(a.x-35),arrow.y-(a.y-17))<34 ||
+        Math.hypot(arrow.x-(a.x+12),arrow.y-(a.y-12))<38;
+}
+
+function impactAnt(arrow,a){
+ a.hp--;
+ a.hit=.3;
+ combo++;
+
+ score+=50;
+ burst(arrow.x,arrow.y,18,'#8b1717',1.2);
+ burst(arrow.x,arrow.y,12,'#d7a64b',.8);
+
+ tone(110,.18,.08,'sawtooth',45);
+ shake=8;
+
+ addText(a.x,a.y-75,'FORMIGA ATINGIDA! +50','#ff8a65');
+
+ if(a.hp<=0){
+  a.dead=true;
+  a.fall=0;
+  kills++;
+
+  score+=100;
+
+  burst(a.x,a.y-15,45,'#171d12',1.8);
+  burst(a.x,a.y-15,25,'#8d1d1d',1.2);
+  addBlood(a.x,a.y,1.2);
+
+  addText(a.x,a.y-95,'FORMIGA DESTRUÍDA! +150','#ff5555');
+
+  shake=15;
+  flash=.15;
+
+  if(kills%8===0){
+   level++;
+   waveTotal+=4;
+   score+=level*100;
+   announce('NOVA FASE '+level);
+  }
+ }
+
+ updateHUD();
+}
 // Senhora loira, de aproximadamente 70 anos, que foge a gritar FOGO.
 function spawnFireLady(){
  const lady={
@@ -1423,7 +1650,25 @@ for(let i=vans.length-1;i>=0;i--){
   floodStrength=Math.max(0,floodStrength-dt*.12);
   floodLevel=H*.78;
  }
+// Aparecimento periódico das formigas gigantes
+antSpawnTimer-=dt;
 
+if(antSpawnTimer<=0){
+ if(ants.length<3){
+  spawnAnt();
+ }
+ antSpawnTimer=rand(25,40)-Math.min(level*1.5,12);
+}
+
+// Piscar dos olhos das formigas
+for(const a of ants){
+ a.eyeTimer-=dt;
+
+ if(a.eyeTimer<=0){
+  a.redEyes=!a.redEyes;
+  a.eyeTimer=rand(.12,.32);
+ }
+}
  // Entrada ocasional da senhora a gritar FOGO.
  ladySpawnTimer-=dt;
  if(ladySpawnTimer<=0&&ladies.length<1){
@@ -1453,25 +1698,37 @@ for(let i=vans.length-1;i>=0;i--){
 
   let hit=false;
 
-  for(const z of zombies){
-   if(!z.dead&&hitZombie(a,z)){
-    stickArrow(a,z);
-    impact(a,z);
-    hit=true;
-    break;
-   }
-  }
+for(const z of zombies){
+ if(!z.dead&&hitZombie(a,z)){
+  stickArrow(a,z);
+  impact(a,z);
+  hit=true;
+  break;
+ }
+}
 
-  // Colisão com a senhora loira.
-  if(!hit){
-   for(const l of ladies){
-    if(!l.dead&&hitFireLady(a,l)){
-     impactFireLady(a,l);
-     hit=true;
-     break;
-    }
-   }
+// Colisão das flechas com as formigas gigantes
+if(!hit){
+ for(const ant of ants){
+  if(!ant.dead&&hitAnt(a,ant)){
+   impactAnt(a,ant);
+   arrows.splice(i,1);
+   hit=true;
+   break;
   }
+ }
+}
+
+// Colisão com a senhora loira.
+if(!hit){
+ for(const l of ladies){
+  if(!l.dead&&hitFireLady(a,l)){
+   impactFireLady(a,l);
+   hit=true;
+   break;
+  }
+ }
+}
 
   if(!hit){
    for(const g of ghosts){
