@@ -690,8 +690,10 @@ function drawGhost(g){
 }
 
 
+
 // ============================================
-// ARQUEIRO REALISTA
+// ARQUEIRO REALISTA - 2X MAIOR
+// Fato azul-marinho, camisa branca e gravata vermelha
 // ============================================
 
 function drawArcher(){
@@ -699,14 +701,19 @@ function drawArcher(){
 
  ctx.save();
 
+ // Aumentar o personagem para o dobro
+ ctx.translate(x,y);
+ ctx.scale(2,2);
+ ctx.translate(-x,-y);
+
  // Sombra
  ctx.fillStyle='#0008';
  ctx.beginPath();
  ctx.ellipse(x,y+3,28,8,0,0,TAU);
  ctx.fill();
 
- // Pernas
- ctx.fillStyle='#241d28';
+ // Pernas - calças azul-marinho
+ ctx.fillStyle='#101d3b';
  ctx.fillRect(x-12,y-13,10,14);
  ctx.fillRect(x+3,y-13,10,14);
 
@@ -720,31 +727,55 @@ function drawArcher(){
  ctx.roundRect(x+3,y-5,14,7,3);
  ctx.fill();
 
- // Tronco
- ctx.fillStyle='#642c42';
+ // Casaco azul-marinho
+ ctx.fillStyle='#101d3b';
  ctx.beginPath();
  ctx.roundRect(x-15,y-59,30,48,5);
  ctx.fill();
 
- // Camisa
- ctx.fillStyle='#f5f0e5';
+ // Camisa branca
+ ctx.fillStyle='#ffffff';
  ctx.beginPath();
  ctx.moveTo(x-7,y-59);
  ctx.lineTo(x,y-48);
  ctx.lineTo(x+7,y-59);
  ctx.lineTo(x+5,y-14);
  ctx.lineTo(x-5,y-14);
+ ctx.closePath();
  ctx.fill();
 
- // Colete vermelho
- ctx.fillStyle='#bd2638';
+ // Gravata vermelha
+ ctx.fillStyle='#c62828';
  ctx.beginPath();
- ctx.moveTo(x-3,y-55);
- ctx.lineTo(x+3,y-55);
- ctx.lineTo(x+4,y-27);
- ctx.lineTo(x,y-21);
- ctx.lineTo(x-4,y-27);
+ ctx.moveTo(x-3,y-54);
+ ctx.lineTo(x+3,y-54);
+ ctx.lineTo(x+2,y-46);
+ ctx.lineTo(x+5,y-22);
+ ctx.lineTo(x,y-17);
+ ctx.lineTo(x-5,y-22);
+ ctx.lineTo(x-2,y-46);
+ ctx.closePath();
  ctx.fill();
+
+ // Lapelas do fato
+ ctx.fillStyle='#192b50';
+ ctx.beginPath();
+ ctx.moveTo(x-15,y-59);
+ ctx.lineTo(x-6,y-51);
+ ctx.lineTo(x-11,y-39);
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(x+15,y-59);
+ ctx.lineTo(x+6,y-51);
+ ctx.lineTo(x+11,y-39);
+ ctx.closePath();
+ ctx.fill();
+
+ // Botões dourados
+ circle(x+9,y-34,1.5,'#d7ad65');
+ circle(x+9,y-25,1.5,'#d7ad65');
 
  // Cinto
  ctx.fillStyle='#493020';
@@ -754,9 +785,9 @@ function drawArcher(){
  ctx.fillStyle='#d5ad65';
  ctx.fillRect(x-3,y-26,7,8);
 
- // Dobras do tecido
- segment(x-12,y-48,x-7,y-30,1,'#a66c7c');
- segment(x+11,y-47,x+7,y-29,1,'#a66c7c');
+ // Dobras do fato
+ segment(x-12,y-48,x-9,y-31,1,'#405276');
+ segment(x+11,y-47,x+8,y-30,1,'#405276');
 
  // Aljava
  ctx.save();
