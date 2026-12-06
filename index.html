@@ -53,13 +53,8 @@ button:active{transform:scale(.96)}
  </div>
 </header>
 <div id="banner">KIBOAS PÂNTANO</div>
-<div id="hint">MIRA E TOCA PARA DISPARAR · NO COMPUTADOR USA O RATO · ESPAÇO DISPARA</div>
-<div class="controls">
- <button id="pauseBtn">Ⅱ PAUSAR</button>
- <button class="primary" id="shootBtn">🔥 FLECHA DE FOGO</button>
- <button id="soundBtn">♫ SOM ON</button>
- <button id="restartBtn">↻ RECOMEÇAR</button>
-</div>
+<div id="hint"></div>
+
 
 <div class="overlay" id="start">
  <div class="panel">
@@ -430,7 +425,7 @@ function drawVan(v){
  ctx.fillStyle='#c6c8c0';
  ctx.font='bold 10px Arial';
  ctx.textAlign='center';
- ctx.fillText('🇸🇹 VANDERLEY EXPRESS 🇸🇹',0,-35);
+ ctx.fillText('🇸🇹 VANDERLEY EXPRESS',0,-35);
 
  // Luzes de presença
  ctx.fillStyle='#ffcf65';
