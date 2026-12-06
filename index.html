@@ -1952,36 +1952,43 @@ canvas.addEventListener('pointerdown',e=>{
  if(state==='playing'){pointer(e);shoot();}
 });
 
-$('shootBtn').onclick=shoot;
+// ============================================
+// CONTROLOS DO JOGO
+// ============================================
+
 $('startBtn').onclick=begin;
 $('againBtn').onclick=begin;
-$('restartBtn').onclick=()=>{if(state!=='menu')begin();};
 
 function togglePause(){
  if(state==='playing'){
-  state='paused';$('pause').classList.remove('hide');
-  $('pauseBtn').textContent='▶ CONTINUAR';
-  if('speechSynthesis'in window)speechSynthesis.pause();
+  state='paused';
+  $('pause').classList.remove('hide');
+
+  if('speechSynthesis' in window){
+   speechSynthesis.pause();
+  }
+
  }else if(state==='paused'){
-  state='playing';$('pause').classList.add('hide');
-  $('pauseBtn').textContent='Ⅱ PAUSAR';
+  state='playing';
+  $('pause').classList.add('hide');
+
   audioInit();
-  if('speechSynthesis'in window)speechSynthesis.resume();
+
+  if('speechSynthesis' in window){
+   speechSynthesis.resume();
+  }
  }
 }
-$('pauseBtn').onclick=togglePause;
+
 $('resumeBtn').onclick=togglePause;
 
-$('soundBtn').onclick=()=>{
- sound=!sound;
- $('soundBtn').textContent=sound?'♫ SOM ON':'♪ SOM OFF';
- if(sound)audioInit();
- else{
-  if(audio)audio.suspend();
-  if('speechSynthesis'in window)speechSynthesis.cancel();
- }
-};
+$('language').addEventListener('change',()=>{
+ language=$('language').value;
 
+ if('speechSynthesis' in window){
+  speechSynthesis.cancel();
+ }
+});
 $('language').addEventListener('change',()=>{
  language=$('language').value;
  if('speechSynthesis'in window)speechSynthesis.cancel();
