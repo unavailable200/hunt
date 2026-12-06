@@ -2194,11 +2194,28 @@ drawAbajours();
  drawFlood();
  drawBlood();
 
- for(const z of zombies)drawZombie(z);
- for(const g of ghosts)if(!g.dead)drawGhost(g);
- for(const l of ladies)drawFireLady(l);
+// Desenhar zombies
+for(const z of zombies){
+ drawZombie(z);
+}
 
- drawArcher();
+// Desenhar fantasmas
+for(const g of ghosts){
+ if(!g.dead) drawGhost(g);
+}
+
+// Desenhar senhora
+for(const l of ladies){
+ drawFireLady(l);
+}
+
+// DESENHAR FORMIGAS GIGANTES
+for(const a of ants){
+ drawAnt(a);
+}
+
+// Desenhar arqueiro
+drawArcher();
  for(const a of arrows)drawArrow(a);
  drawAim();
  drawGas();
