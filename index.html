@@ -205,7 +205,6 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 let W=0,H=0,D=1,last=0,time=0;
 let cameraX=0;
-let christmasTreeX=0;
 let state='menu',score=0,level=1,lives=5,kills=0;
 let combo=0,spawned=0,waveTotal=8,spawnTimer=0;
 let sound=true,audio=null,master=null;
@@ -242,12 +241,7 @@ function resize(){
   jumpHeight:0,
   jumpSpeed:0
  };
- 
-const treeH=mobile
- ? clamp(H*.19,125,165)
- : clamp(H*.30,165,230);
 
-christmasTreeX=player.x+treeH*.68*.85+cameraX;
  aim.x=W*.72;
  aim.y=H*.48;
 
@@ -348,12 +342,6 @@ function updateHUD(){
 function begin(){
  score=0;level=1;lives=5;kills=0;combo=0;
  cameraX=0;
- const mobile=W<=600;
-const treeH=mobile
- ? clamp(H*.19,125,165)
- : clamp(H*.30,165,230);
-
-christmasTreeX=player.x+treeH*.68*.85;
 waveTotal=12;spawned=0;spawnTimer=.4;
 zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
 antSpawnTimer=20;
@@ -2186,10 +2174,7 @@ if(moveLength>0){
  moveY/=moveLength;
 }
 
-// O arqueiro avança automaticamente para a direita.
-const autoForwardSpeed=85;
-
-player.x+=(autoForwardSpeed+moveX*playerSpeed)*dt;
+player.x+=moveX*playerSpeed*dt;
 player.y+=moveY*playerSpeed*dt;
 
 // O jogador pode avançar continuamente para a direita.
@@ -2818,8 +2803,7 @@ const treeH = mobile
 const treeW=treeH*.68;
 
  // Posicionar ao lado direito do arqueiro, no chão
- // A árvore fica fixa no mundo e desaparece atrás do jogador.
-const cx=christmasTreeX-cameraX;
+ const cx=clamp(player.x+treeW*.85,treeW*.55+5,W-treeW*.55-5);
  const base=player.y+3;
 
  ctx.save();
