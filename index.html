@@ -224,18 +224,26 @@ let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
 let ladySpawnTimer=18;
 
 function resize(){
- W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);
- canvas.width=W*D;canvas.height=H*D;
+ W=innerWidth;
+ H=innerHeight;
+ D=Math.min(devicePixelRatio||1,2);
+
+ canvas.width=W*D;
+ canvas.height=H*D;
  ctx.setTransform(D,0,0,D,0,0);
- const mobile = W <= 600;
 
-player = {
- x: mobile ? W*.13 : W*.14,
- y: mobile ? H*.78 : H*.72
-};
+ const mobile=W<=600;
 
-aim.x = W*.72;
-aim.y = H*.48;
+ player={
+  x:mobile?W*.13:W*.14,
+  y:mobile?H*.78:H*.72,
+  jumpHeight:0,
+  jumpSpeed:0
+ };
+
+ aim.x=W*.72;
+ aim.y=H*.48;
+
  makeDecor();
 }
 function makeDecor(){
@@ -1427,7 +1435,8 @@ function drawGhost(g){
 // ============================================
 
 function drawArcher(){
- const x=player.x,y=player.y;
+ const x=player.x;
+const y=player.y-player.jumpHeight;
 
  ctx.save();
 
@@ -1624,7 +1633,7 @@ function shoot(){
  audioInit();
 
  const sx=player.x+32;
- const sy=player.y-45;
+const sy=player.y-player.jumpHeight-45;
 
  let dx=aim.x-sx;
  let dy=aim.y-sy;
@@ -2091,7 +2100,44 @@ function drawScooterMan(){
 
  ctx.restore();
 }
- 
+ // ============================================
+// MOVIMENTO DO ARQUEIRO COM AS SETAS
+// ============================================
+
+const keys={};
+
+const playerSpeed=260;
+const jumpForce=480;
+const gravity=1100;
+
+addEventListener('keydown',e=>{
+
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Enter'].includes(e.code)){
+  e.preventDefault();
+ }
+
+ keys[e.code]=true;
+
+ // Saltar com a tecla J
+ if(e.code==='KeyJ' && state==='playing'){
+  if(player.jumpHeight<=0){
+   player.jumpSpeed=jumpForce;
+  }
+ }
+
+ // Disparar com ENTER
+ if(e.code==='Enter'){
+  shoot();
+ }
+
+ if(e.code==='Escape'){
+  togglePause();
+ }
+});
+
+addEventListener('keyup',e=>{
+ keys[e.code]=false;
+});
 // ============================================
 // ATUALIZAÇÃO DO JOGO
 // ============================================
@@ -2100,7 +2146,42 @@ let gasVoiceTimer=0;
 function update(dt){
  time+=dt;
  if(state!=='playing')return;
+// MOVIMENTO HORIZONTAL E PROFUNDIDADE
+let moveX=0;
+let moveY=0;
 
+if(keys['ArrowLeft']) moveX-=1;
+if(keys['ArrowRight']) moveX+=1;
+if(keys['ArrowUp']) moveY-=1;
+if(keys['ArrowDown']) moveY+=1;
+
+// Movimento diagonal sem ganhar velocidade extra
+const moveLength=Math.hypot(moveX,moveY);
+
+if(moveLength>0){
+ moveX/=moveLength;
+ moveY/=moveLength;
+}
+
+player.x+=moveX*playerSpeed*dt;
+player.y+=moveY*playerSpeed*dt;
+
+// Limites do cenário
+player.x=clamp(player.x,35,W-45);
+player.y=clamp(player.y,H*.53,H*.86);
+
+// FÍSICA DO SALTO
+if(player.jumpHeight>0 || player.jumpSpeed>0){
+
+ player.jumpHeight+=player.jumpSpeed*dt;
+ player.jumpSpeed-=gravity*dt;
+
+ if(player.jumpHeight<=0){
+  player.jumpHeight=0;
+  player.jumpSpeed=0;
+  tone(100,.08,.025,'triangle',60);
+ }
+}
  // ============================================
 // MOVIMENTO E SONO DO SENHOR DE TROTINETE
 // ============================================
