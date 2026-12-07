@@ -867,8 +867,9 @@ function drawReceptionist(r){
  ctx.restore();
 }
 
+
 function drawFatScooterGuy(g){
-  const s = mobile ? 1.05 : 1.4;
+  const s = W <= 600 ? 1.05 : 1.4;
 
   ctx.save();
   ctx.translate(g.x, g.y);
@@ -890,7 +891,7 @@ function drawFatScooterGuy(g){
   circle(-25, 5, 6, '#222');
   circle(30, 5, 6, '#222');
 
-  // Pernas e calças de ganga
+  // Calças de ganga
   ctx.fillStyle = '#24517c';
   ctx.fillRect(-13, -43, 12, 42);
   ctx.fillRect(2, -43, 12, 42);
@@ -900,20 +901,20 @@ function drawFatScooterGuy(g){
   ctx.fillRect(-17, -5, 18, 7);
   ctx.fillRect(2, -5, 18, 7);
 
-  // Corpo e barriga enorme
-  ctx.fillStyle = '#888';
+  // Camisa e barriga grande
+  ctx.fillStyle = '#777';
   ctx.beginPath();
-  ctx.ellipse(0, -68, 34, 39, 0, 0, TAU);
+  ctx.ellipse(0, -68, 38, 42, 0, 0, TAU);
   ctx.fill();
 
   ctx.fillStyle = '#aaa';
   ctx.beginPath();
-  ctx.ellipse(0, -61, 31, 29, 0, 0, TAU);
+  ctx.ellipse(0, -61, 32, 29, 0, 0, TAU);
   ctx.fill();
 
   // Braços
-  limb(-27, -88, -42, -55, '#888', 9);
-  limb(27, -88, 42, -55, '#888', 9);
+  limb([[-27,-88],[-42,-55]], 9, '#888');
+  limb([[27,-88],[42,-55]], 9, '#888');
 
   // Pescoço
   ctx.fillStyle = '#d9a477';
@@ -956,15 +957,17 @@ function drawFatScooterGuy(g){
   ctx.lineTo(43, -28);
   ctx.stroke();
 
-  // Quando dorme, aparecem os ZZZ
+  // ZZZ quando dorme
   if(g.phase === 'sleeping'){
     ctx.save();
     ctx.fillStyle = '#fff';
     ctx.strokeStyle = '#222';
     ctx.lineWidth = 3;
     ctx.font = 'bold 22px Arial';
-    ctx.strokeText('ZZZ', 15, -160 - Math.sin(time*3)*5);
-    ctx.fillText('ZZZ', 15, -160 - Math.sin(time*3)*5);
+    ctx.textAlign = 'left';
+    const zy = -160 - Math.sin(time*3)*5;
+    ctx.strokeText('ZZZ', 15, zy);
+    ctx.fillText('ZZZ', 15, zy);
     ctx.restore();
   }
 
@@ -976,6 +979,7 @@ function drawFatScooterGuy(g){
 
   ctx.restore();
 }
+
  
 function drawVan(v){
  ctx.save();
@@ -2288,7 +2292,22 @@ if(!hit){
   }
  }
 }
+// Colisão com o homem da trotinete
+if(!hit && fatScooterGuy){
+ const g = fatScooterGuy;
 
+ if(
+  Math.abs(a.x-g.x)<42 &&
+  Math.abs(a.y-(g.y-75))<65
+ ){
+  g.hit=true;
+  g.hitTimer=.5;
+  burst(a.x,a.y,12,'#d7a64b',1);
+  tone(150,.15,.06,'sawtooth',60);
+  arrows.splice(i,1);
+  hit=true;
+ }
+}
 // Colisão com a senhora loira.
 if(!hit){
  for(const l of ladies){
