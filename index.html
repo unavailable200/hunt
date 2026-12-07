@@ -213,8 +213,6 @@ let arrows=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloo
 let antSpawnTimer = 20;
 let vans=[];
 let vanTimer=12;
- let fatScooterGuy = null;
-let fatScooterTimer = 8;
  let receptionists=[];
 let receptionistTimer=3;
 let shake=0,flash=0,shootCooldown=0,language='pt-PT';
@@ -337,8 +335,6 @@ antSpawnTimer=20;
 vanTimer=12;
  receptionists=[];
 receptionistTimer=3;
- fatScooterGuy = null;
-fatScooterTimer = 8;
  gasTimer=0;shake=0;flash=0;shootCooldown=0;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
  ladySpawnTimer=rand(14,22);
@@ -633,25 +629,6 @@ function spawnReceptionists(){
 
  announce('OS RECEPCIONISTAS ESTÃO A CHEGAR!');
 }
-
-function spawnFatScooterGuy(){
-  if(fatScooterGuy) return;
-
-  fatScooterGuy = {
-    x: -100,
-    y: H * .72,
-    speed: 115,
-    phase: 'arriving',
-    angle: 0,
-    rotation: 0,
-    sleepTimer: 0,
-    zzzTimer: 0,
-    hit: false,
-    hitTimer: 0
-  };
-
-  announce('🚲 Um dorminhoco de trotinete!');
-}
  
 // ============================================
 // CARRINHA PRETA MERCEDES - TRANSPORTE DE ZOMBIES
@@ -866,120 +843,6 @@ function drawReceptionist(r){
 
  ctx.restore();
 }
-
-
-function drawFatScooterGuy(g){
-  const s = W <= 600 ? 1.05 : 1.4;
-
-  ctx.save();
-  ctx.translate(g.x, g.y);
-
-  if(g.phase === 'circle'){
-    ctx.rotate(g.rotation);
-  }
-
-  ctx.scale(s, s);
-
-  // Trotinete
-  ctx.strokeStyle = '#333';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(-35, 0);
-  ctx.lineTo(35, 0);
-  ctx.stroke();
-
-  circle(-25, 5, 6, '#222');
-  circle(30, 5, 6, '#222');
-
-  // Calças de ganga
-  ctx.fillStyle = '#24517c';
-  ctx.fillRect(-13, -43, 12, 42);
-  ctx.fillRect(2, -43, 12, 42);
-
-  // Sapatos
-  ctx.fillStyle = '#222';
-  ctx.fillRect(-17, -5, 18, 7);
-  ctx.fillRect(2, -5, 18, 7);
-
-  // Camisa e barriga grande
-  ctx.fillStyle = '#777';
-  ctx.beginPath();
-  ctx.ellipse(0, -68, 38, 42, 0, 0, TAU);
-  ctx.fill();
-
-  ctx.fillStyle = '#aaa';
-  ctx.beginPath();
-  ctx.ellipse(0, -61, 32, 29, 0, 0, TAU);
-  ctx.fill();
-
-  // Braços
-  limb([[-27,-88],[-42,-55]], 9, '#888');
-  limb([[27,-88],[42,-55]], 9, '#888');
-
-  // Pescoço
-  ctx.fillStyle = '#d9a477';
-  ctx.fillRect(-8, -112, 16, 13);
-
-  // Cabeça
-  circle(0, -124, 19, '#d9a477');
-
-  // Cabelo preto e grisalho
-  ctx.fillStyle = '#242424';
-  ctx.beginPath();
-  ctx.arc(0, -130, 20, Math.PI, TAU);
-  ctx.fill();
-
-  ctx.strokeStyle = '#aaa';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(-12, -143);
-  ctx.lineTo(-7, -149);
-  ctx.moveTo(5, -145);
-  ctx.lineTo(11, -150);
-  ctx.stroke();
-
-  // Cara
-  circle(-7, -126, 2, '#222');
-  circle(7, -126, 2, '#222');
-
-  ctx.strokeStyle = '#633';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, -117, 6, 0, Math.PI);
-  ctx.stroke();
-
-  // Guiador
-  ctx.strokeStyle = '#333';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(30, -3);
-  ctx.lineTo(30, -28);
-  ctx.lineTo(43, -28);
-  ctx.stroke();
-
-  // ZZZ quando dorme
-  if(g.phase === 'sleeping'){
-    ctx.save();
-    ctx.fillStyle = '#fff';
-    ctx.strokeStyle = '#222';
-    ctx.lineWidth = 3;
-    ctx.font = 'bold 22px Arial';
-    ctx.textAlign = 'left';
-    const zy = -160 - Math.sin(time*3)*5;
-    ctx.strokeText('ZZZ', 15, zy);
-    ctx.fillText('ZZZ', 15, zy);
-    ctx.restore();
-  }
-
-  if(g.hit){
-    ctx.fillStyle = '#ff4444';
-    ctx.font = 'bold 20px Arial';
-    ctx.fillText('!', 25, -145);
-  }
-
-  ctx.restore();
-}
-
  
 function drawVan(v){
  ctx.save();
@@ -2027,58 +1890,6 @@ let gasVoiceTimer=0;
 function update(dt){
  time+=dt;
  if(state!=='playing')return;
-
- // Homem gorducho de trotinete
-if(!fatScooterGuy){
-  fatScooterTimer -= dt;
-  if(fatScooterTimer <= 0){
-    spawnFatScooterGuy();
-    fatScooterTimer = 35 + Math.random()*15;
-  }
-}
-
-if(fatScooterGuy){
-  const g = fatScooterGuy;
-
-  if(g.hitTimer > 0) g.hitTimer -= dt;
-  else g.hit = false;
-
-  if(g.phase === 'arriving'){
-    g.x += g.speed * dt;
-
-    if(g.x >= W * .5){
-      g.x = W * .5;
-      g.phase = 'circle';
-      g.rotation = 0;
-    }
-  }
-
-  else if(g.phase === 'circle'){
-    g.rotation += dt * 2.5;
-
-    if(g.rotation >= TAU){
-      g.rotation = TAU;
-      g.phase = 'sleeping';
-      g.sleepTimer = 5;
-    }
-  }
-
-  else if(g.phase === 'sleeping'){
-    g.sleepTimer -= dt;
-
-    if(g.sleepTimer <= 0){
-      g.phase = 'leaving';
-    }
-  }
-
-  else if(g.phase === 'leaving'){
-    g.x += g.speed * dt;
-
-    if(g.x > W + 120){
-      fatScooterGuy = null;
-    }
-  }
-}
  // RECEPCIONISTAS A CAMINHAR DA ESQUERDA PARA A DIREITA
 
 receptionistTimer-=dt;
@@ -2292,22 +2103,7 @@ if(!hit){
   }
  }
 }
-// Colisão com o homem da trotinete
-if(!hit && fatScooterGuy){
- const g = fatScooterGuy;
 
- if(
-  Math.abs(a.x-g.x)<42 &&
-  Math.abs(a.y-(g.y-75))<65
- ){
-  g.hit=true;
-  g.hitTimer=.5;
-  burst(a.x,a.y,12,'#d7a64b',1);
-  tone(150,.15,.06,'sawtooth',60);
-  arrows.splice(i,1);
-  hit=true;
- }
-}
 // Colisão com a senhora loira.
 if(!hit){
  for(const l of ladies){
@@ -2750,9 +2546,6 @@ function render(){
 drawAbajours();
  drawSwampDecor();
  drawChristmasTree();
-if(fatScooterGuy){
-  drawFatScooterGuy(fatScooterGuy);
-}
  for(const v of vans)drawVan(v);
  for(const r of receptionists){
  drawReceptionist(r);
