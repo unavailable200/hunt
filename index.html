@@ -164,7 +164,7 @@ button:active{transform:scale(.96)}
  </div>
 </header>
 <div id="banner">KIBOAS PÂNTANO</div>
-<div id="hint"></div>
+<div id="hint">Botão esquerdo: flechas · Botão direito: lançar casinhas vermelhas à cabeça dos zombies · J: saltar</div>
 
 
 <div class="overlay" id="start">
@@ -209,7 +209,8 @@ let state='menu',score=0,level=1,lives=5,kills=0;
 let combo=0,spawned=0,waveTotal=8,spawnTimer=0;
 let sound=true,audio=null,master=null;
 let player,aim={x:0,y:0};
-let arrows=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloodPools=[];
+let arrows=[],houseShots=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloodPools=[];
+let houseShotCooldown=0;
  let ants = [];
 let antSpawnTimer = 20;
 let vans=[];
@@ -343,7 +344,7 @@ function begin(){
  score=0;level=1;lives=5;kills=0;combo=0;
  cameraX=0;
 waveTotal=12;spawned=0;spawnTimer=.4;
-zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
+zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];houseShots=[];houseShotCooldown=0;particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
 antSpawnTimer=20;
 vanTimer=12;
  scooterMan=null;
@@ -1669,6 +1670,56 @@ const sy=player.y-player.jumpHeight-45;
 // IMPACTOS E FLECHAS CRAVADAS
 // ============================================
 
+// Dispara uma das casinhas vermelhas da árvore com o botão direito do rato.
+function shootHouse(){
+ if(state!=='playing'||houseShotCooldown>0)return;
+ houseShotCooldown=.42;
+ audioInit();
+
+ const sx=player.x+30;
+ const sy=player.y-player.jumpHeight-48;
+ const dx=aim.x-sx;
+ const dy=aim.y-sy;
+ const len=Math.max(1,Math.hypot(dx,dy));
+ const speed=850;
+
+ houseShots.push({
+  x:sx,y:sy,
+  vx:dx/len*speed,
+  vy:dy/len*speed,
+  life:3.2,
+  spin:0
+ });
+
+ tone(260,.16,.07,'square',130);
+ burst(sx,sy,7,'#d92332',.45);
+}
+
+// Projétil visual: pequena casinha vermelha lançada pela árvore.
+function drawHouseShot(p){
+ ctx.save();
+ ctx.translate(p.x,p.y);
+ ctx.rotate(p.spin);
+ ctx.scale(.62,.62);
+ ctx.fillStyle='#bd2630';
+ ctx.strokeStyle='#f4c77b';
+ ctx.lineWidth=2;
+ ctx.fillRect(-10,-5,20,15);
+ ctx.beginPath();
+ ctx.moveTo(-13,-5);
+ ctx.lineTo(0,-18);
+ ctx.lineTo(13,-5);
+ ctx.closePath();
+ ctx.fill();
+ ctx.stroke();
+ ctx.fillStyle='#ffdf70';
+ ctx.fillRect(-6,0,4,5);
+ ctx.fillRect(3,0,4,5);
+ ctx.fillStyle='#54291e';
+ ctx.fillRect(-2,3,5,7);
+ ctx.restore();
+}
+
 function hitZombie(a,z){
  const headX=z.x;
  const headY=z.y-88*z.scale;
@@ -2156,6 +2207,7 @@ addEventListener('keyup',e=>{
 let gasVoiceTimer=0;
 function update(dt){
  time+=dt;
+ houseShotCooldown=Math.max(0,houseShotCooldown-dt);
  if(state!=='playing')return;
 // MOVIMENTO HORIZONTAL E PROFUNDIDADE
 let moveX=0;
@@ -2197,6 +2249,7 @@ if(player.x>W*.65){
  for(const a of arrows){
   if(!a.stuck)a.x-=dx;
  }
+ for(const p of houseShots)p.x-=dx;
  for(const p of particles)p.x-=dx;
  for(const t of texts)t.x-=dx;
  for(const b of bloodPools)b.x-=dx;
@@ -2482,6 +2535,35 @@ if(Math.random()<Math.min(.50,.25+level*.015))spawnGhost();
 spawnTimer=Math.max(.20,1.05-level*.075)+rand(0,.20);
 }
 
+ // Projéteis das casinhas vermelhas: acertam especificamente a cabeça dos zombies.
+ for(let i=houseShots.length-1;i>=0;i--){
+  const p=houseShots[i];
+  p.x+=p.vx*dt;
+  p.y+=p.vy*dt;
+  p.vy+=95*dt;
+  p.spin+=dt*5;
+  p.life-=dt;
+
+  let hitHouse=false;
+  for(const z of zombies){
+   if(z.dead)continue;
+   const headX=z.x;
+   const headY=z.y-88*z.scale;
+   const headRadius=43*z.scale;
+   if(Math.hypot(p.x-headX,p.y-headY)<headRadius+9){
+    const hit={x:p.x,y:p.y,headshot:true};
+    impact(hit,z);
+    burst(p.x,p.y,22,'#d92332',1.1);
+    hitHouse=true;
+    break;
+   }
+  }
+
+  if(hitHouse||p.life<=0||p.x>W+80||p.x< -80||p.y>H+80||p.y< -80){
+   houseShots.splice(i,1);
+  }
+ }
+
  // Flechas em voo ou presas aos personagens.
  for(let i=arrows.length-1;i>=0;i--){
   const a=arrows[i];
@@ -2568,8 +2650,19 @@ if(!hit){
    }
   }
 
-  if(z.x<player.x+48){
-   zombies.splice(i,1);lives--;combo=0;
+  // Só perde vida quando existe contacto real entre o zombie e o jogador.
+  // A posição vertical também conta; saltar pode evitar o contacto.
+  const distanceX = z.x - player.x;
+  const distanceY = z.y - player.y;
+  const touchingZombie =
+   Math.abs(distanceX) < 38 &&
+   Math.abs(distanceY) < 32 + z.scale * 8 &&
+   player.jumpHeight < 28;
+
+  if(touchingZombie){
+   zombies.splice(i,1);
+   lives--;
+   combo=0;
    shake=10;flash=.2;
    burst(player.x+25,player.y-15,20,'#a52d32',.8);
    tone(100,.3,.08,'sawtooth',45);
@@ -2994,6 +3087,7 @@ for(const a of ants){
 // Desenhar arqueiro
 drawArcher();
  for(const a of arrows)drawArrow(a);
+ for(const p of houseShots)drawHouseShot(p);
  drawAim();
  drawGas();
  drawParticles();
@@ -3034,8 +3128,17 @@ function pointer(e){
 }
 canvas.addEventListener('pointermove',pointer);
 canvas.addEventListener('pointerdown',e=>{
- if(state==='playing'){pointer(e);shoot();}
+ if(state==='playing'){
+  pointer(e);
+  if(e.button===2){
+   e.preventDefault();
+   shootHouse();
+  }else if(e.button===0){
+   shoot();
+  }
+ }
 });
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ============================================
 // CONTROLOS DO JOGO
