@@ -215,6 +215,9 @@ let vans=[];
 let vanTimer=12;
  let receptionists=[];
 let receptionistTimer=3;
+ // SENHOR GORDO DE TROTINETE
+let scooterMan = null;
+let scooterManTimer = 12;
 let shake=0,flash=0,shootCooldown=0,language='pt-PT';
 let gasTimer=0,gasClouds=[],lastVoice=0;
 let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
@@ -333,6 +336,8 @@ function begin(){
 zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
 antSpawnTimer=20;
 vanTimer=12;
+ scooterMan=null;
+scooterManTimer=12;
  receptionists=[];
 receptionistTimer=3;
  gasTimer=0;shake=0;flash=0;shootCooldown=0;
@@ -1882,6 +1887,211 @@ function drawFlood(){
  ctx.restore();
 }
 
+ // ============================================
+// SENHOR GORDO DE TROTINETE
+// ============================================
+
+function spawnScooterMan(){
+
+ scooterMan = {
+  x:-130,
+  y:H*.78,
+  phase:'arriving',
+  speed:155,
+  sleepTimer:0,
+  wakeTimer:0,
+  phaseOffset:rand(0,TAU),
+  zTimer:0
+ };
+
+ announce('UM SENHOR DE TROTINETE!');
+}
+
+// ============================================
+// DESENHAR SENHOR GORDO
+// ============================================
+
+function drawScooterMan(){
+
+ if(!scooterMan)return;
+
+ const s=scooterMan;
+ const bob=Math.sin(time*5+s.phaseOffset)*2;
+
+ ctx.save();
+ ctx.translate(s.x,s.y+bob);
+
+ const sleeping=s.phase==='sleeping';
+ const waking=s.phase==='waking';
+
+ // Trotinete
+ const scooterVisible=s.phase!=='leaving' || s.wakeTimer>0;
+
+ if(scooterVisible){
+
+  // Rodas
+  circle(-30,0,9,'#111','#777');
+  circle(30,0,9,'#111','#777');
+
+  circle(-30,0,4,'#aaa');
+  circle(30,0,4,'#aaa');
+
+  // Plataforma
+  segment(-30,-7,30,-7,6,'#252b30');
+
+  // Guiador
+  segment(28,-7,28,-65,5,'#333b40');
+  segment(15,-65,41,-65,5,'#555d62');
+ }
+
+ // Movimento de dormir
+ if(sleeping){
+
+  ctx.save();
+  ctx.translate(0,-5);
+  ctx.rotate(-.08);
+
+  // Corpo inclinado
+  ctx.fillStyle='#858b8e';
+  ctx.beginPath();
+  ctx.ellipse(0,-43,27,34,0,0,TAU);
+  ctx.fill();
+
+  // Barriga grande
+  circle(0,-27,23,'#a9adae','#62696b');
+
+  // Cabeça
+  circle(-7,-88,23,'#d7ad89');
+
+  // Cabelo
+  ctx.fillStyle='#77736b';
+  ctx.beginPath();
+  ctx.arc(-7,-96,22,Math.PI,TAU);
+  ctx.fill();
+
+  // Olhos fechados
+  segment(-17,-88,-10,-86,2,'#44352e');
+  segment(-4,-86,3,-88,2,'#44352e');
+
+  // Boca aberta a ressonar
+  circle(-6,-76,4,'#492d2d');
+
+  // Braço pendurado
+  limb([[18,-52],[33,-32],[39,-20]],9,'#d7ad89');
+
+  // Calças de ganga
+  ctx.fillStyle='#234d80';
+  ctx.fillRect(-18,-16,16,18);
+  ctx.fillRect(3,-16,16,18);
+
+  // Sapatos
+  segment(-20,1,-7,1,8,'#252525');
+  segment(5,1,20,1,8,'#252525');
+
+  ctx.restore();
+
+  // Letras ZZZ
+  ctx.save();
+  ctx.fillStyle='#f6e2a8';
+  ctx.font='900 22px Arial';
+  ctx.textAlign='center';
+
+  const zRise=(time*22)%25;
+
+  ctx.globalAlpha=.8;
+  ctx.fillText('Z',-38,-120-zRise);
+  ctx.font='900 16px Arial';
+  ctx.fillText('Z',-17,-140-zRise);
+
+  ctx.restore();
+
+ }else{
+
+  // Pernas e calças de ganga
+  const walk=Math.sin(time*10+s.phaseOffset)*7;
+
+  limb([
+   [-12,-19],
+   [-15+walk,-5],
+   [-18+walk,0]
+  ],10,'#234d80');
+
+  limb([
+   [12,-19],
+   [15-walk,-5],
+   [18-walk,0]
+  ],10,'#234d80');
+
+  // Sapatos
+  segment(-25+walk,0,-12+walk,0,9,'#252525');
+  segment(12-walk,0,26-walk,0,9,'#252525');
+
+  // Corpo com barriga grande
+  ctx.fillStyle='#858b8e';
+  ctx.beginPath();
+  ctx.roundRect(-27,-88,54,67,13);
+  ctx.fill();
+
+  // Barriga
+  const belly=ctx.createRadialGradient(
+   -5,-49,3,
+   0,-46,30
+  );
+  belly.addColorStop(0,'#c0c3c2');
+  belly.addColorStop(1,'#858b8e');
+
+  ctx.fillStyle=belly;
+  ctx.beginPath();
+  ctx.ellipse(0,-48,29,30,0,0,TAU);
+  ctx.fill();
+
+  // Pescoço
+  ctx.fillStyle='#d7ad89';
+  ctx.fillRect(-9,-98,18,16);
+
+  // Cabeça
+  circle(0,-108,23,'#d7ad89');
+
+  // Cabelo grisalho
+  ctx.fillStyle='#77736b';
+  ctx.beginPath();
+  ctx.arc(0,-116,23,Math.PI,TAU);
+  ctx.fill();
+
+  // Orelhas
+  circle(-22,-108,5,'#d7ad89');
+  circle(22,-108,5,'#d7ad89');
+
+  // Olhos
+  circle(-8,-109,2.5,'#30251e');
+  circle(8,-109,2.5,'#30251e');
+
+  // Sobrancelhas
+  segment(-13,-116,-5,-117,2,'#62594e');
+  segment(5,-117,13,-116,2,'#62594e');
+
+  // Nariz
+  circle(0,-102,3,'#bd8e71');
+
+  // Bigode
+  segment(-10,-98,-2,-96,4,'#77736b');
+  segment(2,-96,10,-98,4,'#77736b');
+
+  // Sorriso
+  segment(-6,-91,6,-91,2,'#6a3833');
+
+  // Braços
+  limb([[-24,-77],[-36,-52]],10,'#858b8e');
+  limb([[24,-77],[34,-55]],10,'#858b8e');
+
+  // Mãos
+  circle(-36,-52,7,'#d7ad89');
+  circle(34,-55,7,'#d7ad89');
+ }
+
+ ctx.restore();
+}
+ 
 // ============================================
 // ATUALIZAÇÃO DO JOGO
 // ============================================
@@ -1890,6 +2100,80 @@ let gasVoiceTimer=0;
 function update(dt){
  time+=dt;
  if(state!=='playing')return;
+
+ // ============================================
+// MOVIMENTO E SONO DO SENHOR DE TROTINETE
+// ============================================
+
+if(!scooterMan){
+
+ scooterManTimer-=dt;
+
+ if(scooterManTimer<=0){
+  spawnScooterMan();
+ }
+
+}else{
+
+ const s=scooterMan;
+
+ if(s.phase==='arriving'){
+
+  s.x+=s.speed*dt;
+
+  // Para no centro do ecrã
+  if(s.x>=W*.50){
+
+   s.x=W*.50;
+   s.phase='sleeping';
+   s.sleepTimer=5;
+
+   announce('O SENHOR ADORMECEU!');
+   addText(s.x,s.y-155,'ZZZZ...','#f6e2a8');
+
+  }
+
+ }else if(s.phase==='sleeping'){
+
+  s.sleepTimer-=dt;
+  s.zTimer+=dt;
+
+  if(s.sleepTimer<=0){
+
+   s.phase='waking';
+   s.wakeTimer=1.5;
+
+   announce('ESTÁ A ACORDAR!');
+   addText(s.x,s.y-155,'BOM DIA!','#ffe09a');
+
+  }
+
+ }else if(s.phase==='waking'){
+
+  s.wakeTimer-=dt;
+
+  if(s.wakeTimer<=0){
+
+   s.phase='leaving';
+
+   announce('O SENHOR FOI-SE EMBORA!');
+
+  }
+
+ }else if(s.phase==='leaving'){
+
+  s.x+=s.speed*dt;
+
+  if(s.x>W+160){
+
+   scooterMan=null;
+   scooterManTimer=rand(35,50);
+
+  }
+
+ }
+
+}
  // RECEPCIONISTAS A CAMINHAR DA ESQUERDA PARA A DIREITA
 
 receptionistTimer-=dt;
@@ -2549,6 +2833,10 @@ drawAbajours();
  for(const v of vans)drawVan(v);
  for(const r of receptionists){
  drawReceptionist(r);
+}
+ // Senhor gordo de trotinete
+if(scooterMan){
+ drawScooterMan();
 }
  drawFlood();
  drawBlood();
