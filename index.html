@@ -340,7 +340,7 @@ function updateHUD(){
 }
 function begin(){
  score=0;level=1;lives=5;kills=0;combo=0;
- waveTotal=8;spawned=0;spawnTimer=.6;
+waveTotal=12;spawned=0;spawnTimer=.4;
 zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
 antSpawnTimer=20;
 vanTimer=12;
@@ -365,7 +365,8 @@ function spawnZombie(){
  const hasBag=kind==='traveller'||Math.random()<.48;
  const z={
   x:W+80,y:H*lane,baseY:H*lane,scale:kind==='child'?.72:kind==='elder'?1.05:1,
-  speed:rand(24,40)+level*2.5,hp:level>3&&Math.random()<.2?2:1,
+  speed:rand(35,55)+level*4,
+hp:level>=3&&Math.random()<Math.min(.65,.20+level*.035)?2:1,
   phase:rand(0,TAU),dead:false,fall:0,kind,bag:hasBag,
   bagSize:rand(1.05,1.65),hit:0,arrows:[],spoken:false
  };
@@ -373,7 +374,7 @@ function spawnZombie(){
  if(Math.random()<.72)speakZombie();
 }
 function spawnGhost(){
- ghosts.push({x:W+80,y:H*rand(.55,.78),phase:rand(0,TAU),speed:rand(28,42)+level,hit:0,dead:false,gas:false});
+ ghosts.push({x:W+80,y:H*rand(.55,.78),phase:rand(0,TAU),speed:rand(38,55)+level*3,hit:0,dead:false,gas:false});
 }
 // ============================================
 // FORMIGAS GIGANTES
@@ -384,7 +385,7 @@ function spawnAnt(){
   x:W+100,
   y:H*rand(.58,.78),
   baseY:H*rand(.58,.78),
-  speed:rand(55,80)+level*3,
+ speed:rand(70,100)+level*5,
   phase:rand(0,TAU),
   hp:1,
   dead:false,
@@ -592,7 +593,7 @@ function impactAnt(arrow,a){
 
   if(kills%8===0){
    level++;
-   waveTotal+=4;
+   waveTotal+=6;
    score+=level*100;
    announce('NOVA FASE '+level);
   }
@@ -658,7 +659,7 @@ function spawnVan(){
   stopX:W*.53,
   door:0,
   dropped:0,
-  total:3,
+  total:Math.min(7,3+Math.floor(level/2)),
   speed:190
  });
 
@@ -1722,7 +1723,7 @@ function impact(a,z){
 
   if(kills%8===0){
    level++;
-   waveTotal+=4;
+   waveTotal+=6;
    score+=level*100;
    announce('NOVA FASE '+level);
   }
@@ -2289,7 +2290,7 @@ vanTimer-=dt;
 
 if(vanTimer<=0&&vans.length===0){
  spawnVan();
- vanTimer=rand(35,50);
+ vanTimer=Math.max(15,rand(25,38)-level*1.2);
 }
 
 for(let i=vans.length-1;i>=0;i--){
@@ -2370,10 +2371,10 @@ for(let i=vans.length-1;i>=0;i--){
 antSpawnTimer-=dt;
 
 if(antSpawnTimer<=0){
- if(ants.length<3){
+ if(ants.length<Math.min(6,3+Math.floor(level/2))){
   spawnAnt();
- }
- antSpawnTimer=rand(25,40)-Math.min(level*1.5,12);
+}
+antSpawnTimer=Math.max(8,rand(18,30)-level*1.8);
 }
 
 // Piscar dos olhos das formigas
@@ -2429,8 +2430,8 @@ if(ladySpawnTimer<=0&&ladies.length<1){
 spawnTimer-=dt;
 if(spawnTimer<=0&&spawned<waveTotal){
  spawnZombie();
- if(Math.random()<.17)spawnGhost();
- spawnTimer=Math.max(.35,1.3-level*.055)+rand(0,.35);
+if(Math.random()<Math.min(.50,.25+level*.015))spawnGhost();
+spawnTimer=Math.max(.20,1.05-level*.075)+rand(0,.20);
 }
 
  // Flechas em voo ou presas aos personagens.
@@ -2587,7 +2588,7 @@ if(!hit){
 
  // Próxima fase.
  if(spawned>=waveTotal&&zombies.length===0&&ghosts.length===0&&ladies.length===0){
-  level++;waveTotal+=4;spawned=0;spawnTimer=1.8;
+  level++;waveTotal+=6;spawned=0;spawnTimer=1.8;
   score+=level*100;announce('FASE '+level);updateHUD();
  }
 }
