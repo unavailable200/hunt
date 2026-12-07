@@ -213,6 +213,8 @@ let arrows=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloo
 let antSpawnTimer = 20;
 let vans=[];
 let vanTimer=12;
+ let receptionists=[];
+let receptionistTimer=3;
 let shake=0,flash=0,shootCooldown=0,language='pt-PT';
 let gasTimer=0,gasClouds=[],lastVoice=0;
 let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
@@ -331,6 +333,8 @@ function begin(){
 zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
 antSpawnTimer=20;
 vanTimer=12;
+ receptionists=[];
+receptionistTimer=3;
  gasTimer=0;shake=0;flash=0;shootCooldown=0;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
  ladySpawnTimer=rand(14,22);
@@ -599,6 +603,34 @@ function spawnFireLady(){
 }
 
 // ============================================
+// DOIS RECEPCIONISTAS FUMADORES
+// ============================================
+
+function spawnReceptionists(){
+
+ receptionists.push(
+  {
+   x:-80,
+   y:H*.65,
+   speed:85,
+   phase:rand(0,TAU),
+   cigarette:0,
+   smoke:0
+  },
+  {
+   x:-160,
+   y:H*.75,
+   speed:95,
+   phase:rand(0,TAU),
+   cigarette:0,
+   smoke:0
+  }
+ );
+
+ announce('OS RECEPCIONISTAS ESTÃO A CHEGAR!');
+}
+ 
+// ============================================
 // CARRINHA PRETA MERCEDES - TRANSPORTE DE ZOMBIES
 // ============================================
 
@@ -645,6 +677,173 @@ function dropVanZombie(v){
  tone(100,.2,.08,'sawtooth',50);
 }
 
+// ============================================
+// RECEPCIONISTA DE FATO A FUMAR
+// ============================================
+
+function drawReceptionist(r){
+
+ const bob=Math.sin(time*5+r.phase)*2;
+ const walk=Math.sin(time*9+r.phase)*7;
+
+ ctx.save();
+ ctx.translate(r.x,r.y+bob);
+
+ const scale=W<=600?1.05:1.45;
+ ctx.scale(scale,scale);
+
+ // Sombra
+ ctx.fillStyle='#0008';
+ ctx.beginPath();
+ ctx.ellipse(0,3,25,7,0,0,TAU);
+ ctx.fill();
+
+ // Pernas
+ limb(
+  [[-8,-15],[-12+walk,-2]],
+  6,'#101d3b'
+ );
+
+ limb(
+  [[8,-15],[12-walk,-2]],
+  6,'#101d3b'
+ );
+
+ // Sapatos
+ segment(-18+walk,-2,-7+walk,-2,6,'#30251f');
+ segment(9-walk,-2,19-walk,-2,6,'#30251f');
+
+ // Casaco azul-marinho
+ ctx.fillStyle='#101d3b';
+ ctx.beginPath();
+ ctx.roundRect(-15,-59,30,48,5);
+ ctx.fill();
+
+ // Camisa branca
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();
+ ctx.moveTo(-7,-59);
+ ctx.lineTo(0,-48);
+ ctx.lineTo(7,-59);
+ ctx.lineTo(5,-14);
+ ctx.lineTo(-5,-14);
+ ctx.closePath();
+ ctx.fill();
+
+ // Gravata vermelha
+ ctx.fillStyle='#c62828';
+ ctx.beginPath();
+ ctx.moveTo(-3,-54);
+ ctx.lineTo(3,-54);
+ ctx.lineTo(2,-46);
+ ctx.lineTo(5,-22);
+ ctx.lineTo(0,-17);
+ ctx.lineTo(-5,-22);
+ ctx.lineTo(-2,-46);
+ ctx.closePath();
+ ctx.fill();
+
+ // Lapelas
+ ctx.fillStyle='#192b50';
+ ctx.beginPath();
+ ctx.moveTo(-15,-59);
+ ctx.lineTo(-6,-51);
+ ctx.lineTo(-11,-39);
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(15,-59);
+ ctx.lineTo(6,-51);
+ ctx.lineTo(11,-39);
+ ctx.closePath();
+ ctx.fill();
+
+ // Botões
+ circle(9,-34,1.5,'#d7ad65');
+ circle(9,-25,1.5,'#d7ad65');
+
+ // Cabeça
+ circle(0,-75,17,'#c7a77b');
+
+ // Cabelo
+ ctx.fillStyle='#29352c';
+ ctx.beginPath();
+ ctx.arc(0,-81,17,Math.PI,TAU);
+ ctx.fill();
+
+ // Barba
+ ctx.fillStyle='#49352c';
+ ctx.beginPath();
+ ctx.moveTo(-10,-70);
+ ctx.lineTo(-7,-58);
+ ctx.lineTo(0,-55);
+ ctx.lineTo(8,-58);
+ ctx.lineTo(10,-70);
+ ctx.closePath();
+ ctx.fill();
+
+ // Olhos
+ circle(-6,-76,2,'#29231e');
+ circle(6,-76,2,'#29231e');
+
+ // Braço esquerdo
+ limb(
+  [[-12,-49],[-23,-35+walk*.3]],
+  7,'#c7a77b'
+ );
+
+ // Braço direito levantado a fumar
+ limb(
+  [[12,-49],[25,-55],[29,-65]],
+  7,'#c7a77b'
+ );
+
+ // CIGARRO
+ ctx.save();
+ ctx.translate(29,-67);
+ ctx.rotate(-.25);
+
+ // Cigarro branco
+ ctx.fillStyle='#eee8d8';
+ ctx.fillRect(0,-2,13,3);
+
+ // Filtro
+ ctx.fillStyle='#b98542';
+ ctx.fillRect(0,-2,3,3);
+
+ // Ponta acesa
+ ctx.fillStyle='#ff4a18';
+ ctx.shadowColor='#ff5a18';
+ ctx.shadowBlur=9;
+ circle(13,-.5,2,'#ff5a18');
+
+ ctx.restore();
+
+ // FUMO ANIMADO
+ for(let i=0;i<4;i++){
+
+  const sx=43+Math.sin(time*2+i+r.phase)*5;
+  const sy=-75-i*11-(time*12%12);
+
+  ctx.globalAlpha=.35-i*.065;
+  ctx.strokeStyle='#d5ded2';
+  ctx.lineWidth=2;
+
+  ctx.beginPath();
+  ctx.moveTo(sx,sy);
+  ctx.quadraticCurveTo(
+   sx+8,sy-7,
+   sx+Math.sin(time*3+i)*8,sy-14
+  );
+  ctx.stroke();
+ }
+
+ ctx.globalAlpha=1;
+
+ ctx.restore();
+}
+ 
 function drawVan(v){
  ctx.save();
  ctx.translate(v.x, v.y);
@@ -1691,6 +1890,35 @@ let gasVoiceTimer=0;
 function update(dt){
  time+=dt;
  if(state!=='playing')return;
+ // RECEPCIONISTAS A CAMINHAR DA ESQUERDA PARA A DIREITA
+
+receptionistTimer-=dt;
+
+if(receptionistTimer<=0){
+
+ if(receptionists.length===0){
+  spawnReceptionists();
+ }
+
+ receptionistTimer=rand(22,32);
+}
+
+for(let i=receptionists.length-1;i>=0;i--){
+
+ const r=receptionists[i];
+
+ // Movimento no sentido contrário aos zombies
+ r.x+=r.speed*dt;
+
+ // Animação do fumo
+ r.smoke+=dt;
+ r.cigarette+=dt;
+
+ // Remover quando saírem do ecrã
+ if(r.x>W+100){
+  receptionists.splice(i,1);
+ }
+}
 // EVENTO DA CARRINHA PRETA
 vanTimer-=dt;
 
@@ -2319,6 +2547,9 @@ drawAbajours();
  drawSwampDecor();
  drawChristmasTree();
  for(const v of vans)drawVan(v);
+ for(const r of receptionists){
+ drawReceptionist(r);
+}
  drawFlood();
  drawBlood();
 
