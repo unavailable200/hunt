@@ -29,6 +29,38 @@ button:active{transform:scale(.96)}
 .panel p{font-size:13px;line-height:1.6;color:#c2d0c0}
 .settings{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0}
 
+
+#mobileControls{display:none}
+@media (pointer:coarse), (max-width:700px){
+ #mobileControls{
+  display:flex;position:absolute;z-index:5;left:0;right:0;bottom:max(9px,env(safe-area-inset-bottom));
+  align-items:flex-end;justify-content:space-between;padding:0 12px;pointer-events:none;
+  user-select:none;-webkit-user-select:none;
+ }
+ .movePad{width:142px;height:142px;position:relative;pointer-events:auto;flex:0 0 142px}
+ .moveBtn{
+  position:absolute;width:46px;height:46px;padding:0;border-radius:13px;
+  background:#102b25eF;border:1px solid #d8c58a88;color:#fff4d5;
+  font-size:19px;touch-action:none;box-shadow:0 3px 10px #0008;
+ }
+ .moveBtn.up{left:48px;top:0}.moveBtn.left{left:0;top:48px}
+ .moveBtn.down{left:48px;top:96px}.moveBtn.right{left:96px;top:48px}
+ .moveBtn:active,.moveBtn.pressed,.actionBtn:active{filter:brightness(1.35);transform:scale(.94)}
+ .actionPad{display:grid;grid-template-columns:repeat(2,minmax(68px,84px));gap:8px;pointer-events:auto}
+ .actionBtn{min-height:54px;padding:8px 7px;border-radius:15px;font-size:10px;
+  touch-action:none;box-shadow:0 3px 10px #0008}
+ .jumpBtn{background:#234d80;border-color:#9bbde0}
+ .fireBtn{background:#a52a25;border-color:#ffb19b}
+ .houseBtn{grid-column:1 / -1;background:#8b2630;border-color:#ffc1a0;min-height:43px}
+ #hint{bottom:165px;font-size:9px;padding:0 10px}
+}
+@media(max-width:380px){
+ .movePad{transform:scale(.88);transform-origin:bottom left;margin-right:-15px}
+ .actionPad{grid-template-columns:repeat(2,minmax(62px,75px));gap:6px}
+ .actionBtn{font-size:9px;min-height:49px}
+ #hint{bottom:148px}
+}
+
 @media(max-width:600px){
 
  html,body{
@@ -164,7 +196,20 @@ button:active{transform:scale(.96)}
  </div>
 </header>
 <div id="banner">KIBOAS PÂNTANO</div>
-<div id="hint">Botão esquerdo: flechas · Botão direito: lançar casinhas vermelhas à cabeça dos zombies · J: saltar</div>
+<div id="hint">Desktop: setas/WASD para andar · J para saltar · rato/ESPAÇO para disparar</div>
+<div id="mobileControls" aria-label="Controlos táteis">
+ <div class="movePad">
+  <button class="moveBtn up" data-key="ArrowUp" aria-label="Andar para cima">▲</button>
+  <button class="moveBtn left" data-key="ArrowLeft" aria-label="Andar para a esquerda">◀</button>
+  <button class="moveBtn down" data-key="ArrowDown" aria-label="Andar para baixo">▼</button>
+  <button class="moveBtn right" data-key="ArrowRight" aria-label="Andar para a direita">▶</button>
+ </div>
+ <div class="actionPad">
+  <button id="jumpBtn" class="actionBtn jumpBtn">SALTAR</button>
+  <button id="fireBtn" class="actionBtn fireBtn">FLECHAS</button>
+  <button id="houseBtn" class="actionBtn houseBtn">CASINHA</button>
+ </div>
+</div>
 
 
 <div class="overlay" id="start">
@@ -205,6 +250,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 let W=0,H=0,D=1,last=0,time=0;
 let cameraX=0;
+let treeWorldX=0;
 let state='menu',score=0,level=1,lives=5,kills=0;
 let combo=0,spawned=0,waveTotal=8,spawnTimer=0;
 let sound=true,audio=null,master=null;
@@ -243,6 +289,7 @@ function resize(){
   jumpSpeed:0
  };
 
+ treeWorldX=player.x+Math.max(90,W*.10);
  aim.x=W*.72;
  aim.y=H*.48;
 
@@ -355,6 +402,8 @@ receptionistTimer=3;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
  ladySpawnTimer=rand(14,22);
  state='playing';language=$('language').value;
+ mobileFireHeld=false;mobileHouseHeld=false;
+ Object.keys(keys).forEach(k=>keys[k]=false);
  $('start').classList.add('hide');$('pause').classList.add('hide');$('end').classList.add('hide');
 
  audioInit();if('speechSynthesis'in window)speechSynthesis.cancel();
@@ -1452,7 +1501,7 @@ const y=player.y-player.jumpHeight;
  // Aumentar o personagem para o dobro
 ctx.translate(x,y);
 
-const mobileScale = W <= 600 ? 1.05 : 2;
+const mobileScale = W <= 600 ? 0.79 : 1.5;
 
 ctx.scale(mobileScale,mobileScale);
 
@@ -2167,6 +2216,7 @@ function drawScooterMan(){
 // ============================================
 
 const keys={};
+let mobileFireHeld=false,mobileHouseHeld=false;
 
 const playerSpeed=260;
 const jumpForce=480;
@@ -2174,14 +2224,14 @@ const gravity=1100;
 
 addEventListener('keydown',e=>{
 
- if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Enter'].includes(e.code)){
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Enter','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){
   e.preventDefault();
  }
 
  keys[e.code]=true;
 
  // Saltar com a tecla J
- if(e.code==='KeyJ' && state==='playing'){
+ if(e.code==='KeyJ' && state==='playing' && !e.repeat){
   if(player.jumpHeight<=0){
    player.jumpSpeed=jumpForce;
   }
@@ -2213,10 +2263,10 @@ function update(dt){
 let moveX=0;
 let moveY=0;
 
-if(keys['ArrowLeft']) moveX-=1;
-if(keys['ArrowRight']) moveX+=1;
-if(keys['ArrowUp']) moveY-=1;
-if(keys['ArrowDown']) moveY+=1;
+if(keys['ArrowLeft']||keys['KeyA']) moveX-=1;
+if(keys['ArrowRight']||keys['KeyD']) moveX+=1;
+if(keys['ArrowUp']||keys['KeyW']) moveY-=1;
+if(keys['ArrowDown']||keys['KeyS']) moveY+=1;
 
 // Movimento diagonal sem ganhar velocidade extra
 const moveLength=Math.hypot(moveX,moveY);
@@ -2896,8 +2946,8 @@ const treeH = mobile
 const treeW=treeH*.68;
 
  // Posicionar ao lado direito do arqueiro, no chão
- const cx=clamp(player.x+treeW*.85,treeW*.55+5,W-treeW*.55-5);
- const base=player.y+3;
+ const cx=treeWorldX-cameraX;
+ const base=H*.79;
 
  ctx.save();
  ctx.translate(cx,base);
@@ -3118,7 +3168,7 @@ function loop(ts){
 requestAnimationFrame(loop);
 
 // ============================================
-// CONTROLAR RATO E ECRÃ TÁTIL
+// CONTROLAR RATO, TOQUE E CONTROLADORES
 // ============================================
 
 function pointer(e){
@@ -3126,20 +3176,64 @@ function pointer(e){
  aim.x=clamp(e.clientX-r.left,0,W);
  aim.y=clamp(e.clientY-r.top,70,H-80);
 }
-canvas.addEventListener('pointermove',pointer);
+canvas.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'||e.pointerType==='pen'||e.pointerType==='touch') pointer(e);
+});
 canvas.addEventListener('pointerdown',e=>{
- if(state==='playing'){
-  pointer(e);
-  if(e.button===2){
-   e.preventDefault();
-   shootHouse();
-  }else if(e.button===0){
-   shoot();
-  }
+ if(state!=='playing')return;
+ pointer(e);
+ // No computador, mantém-se o rato: esquerdo = flecha; direito = casinha.
+ // No telemóvel, a mira é feita ao tocar/arrastar no cenário e os botões disparam.
+ if(e.pointerType==='mouse'){
+  if(e.button===2){e.preventDefault();shootHouse();}
+  else if(e.button===0)shoot();
  }
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
+// Botões direcionais: funcionam enquanto o dedo estiver pressionado.
+document.querySelectorAll('.moveBtn').forEach(btn=>{
+ const key=btn.dataset.key;
+ const press=e=>{e.preventDefault();keys[key]=true;btn.classList.add('pressed');};
+ const release=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('pressed');};
+ btn.addEventListener('pointerdown',press);
+ btn.addEventListener('pointerup',release);
+ btn.addEventListener('pointercancel',release);
+ btn.addEventListener('lostpointercapture',release);
+});
+
+// Salto por toque.
+$('jumpBtn').addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ if(state==='playing'&&player.jumpHeight<=0&&player.jumpSpeed<=0){
+  player.jumpSpeed=jumpForce;
+  tone(300,.08,.025,'triangle',520);
+ }
+});
+
+// Disparo contínuo enquanto se mantém o botão pressionado.
+$('fireBtn').addEventListener('pointerdown',e=>{e.preventDefault();mobileFireHeld=true;shoot();});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('fireBtn').addEventListener(ev,e=>{e.preventDefault();mobileFireHeld=false;}));
+$('houseBtn').addEventListener('pointerdown',e=>{e.preventDefault();mobileHouseHeld=true;shootHouse();});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('houseBtn').addEventListener(ev,e=>{e.preventDefault();mobileHouseHeld=false;}));
+
+// Segurança: liberta todos os controlos se o dedo/rato sair da janela.
+addEventListener('blur',()=>{
+ Object.keys(keys).forEach(k=>keys[k]=false);
+ mobileFireHeld=false;
+ mobileHouseHeld=false;
+});
+addEventListener('pointerup',e=>{
+ if(e.pointerType==='touch'){
+  // Os botões mantêm o seu próprio estado; esta proteção evita teclas presas.
+  document.querySelectorAll('.moveBtn').forEach(btn=>{
+   if(btn.matches(':active')) return;
+   keys[btn.dataset.key]=false;
+  });
+ }
+});
+// Evita que o navegador faça scroll/zoom durante os controlos.
+document.getElementById('mobileControls').addEventListener('contextmenu',e=>e.preventDefault());
 // ============================================
 // CONTROLOS DO JOGO
 // ============================================
@@ -3181,7 +3275,6 @@ $('language').addEventListener('change',()=>{
 
 addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();shoot();}
- if(e.code==='Escape')togglePause();
 });
 
 updateHUD();
