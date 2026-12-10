@@ -1540,73 +1540,54 @@ function drawGhost(g){
 
 
 // ============================================
-// ARQUEIRO REALISTA - FATO AZUL-MARINHO
-// Camisa branca, gravata vermelha
-// Olhos realistas, pestanejar e boca animada
+// ARQUEIRO REALISTA - 2X MAIOR
+// Fato azul-marinho, camisa branca e gravata vermelha
 // ============================================
 
 function drawArcher(){
  const x=player.x;
- const y=player.y-player.jumpHeight;
+const y=player.y-player.jumpHeight;
 
  ctx.save();
 
- const mobileScale = W <= 600 ? 0.79 : 1.5;
+ // Aumentar o personagem para o dobro
+ctx.translate(x,y);
 
- ctx.translate(x,y);
- ctx.scale(mobileScale,mobileScale);
- ctx.translate(-x,-y);
+const mobileScale = W <= 600 ? 0.79 : 1.5;
 
- const breathe=Math.sin(time*2.1)*0.7;
- const blinkCycle=(time+archerBlinkOffset)%4.2;
- const blinking=blinkCycle>3.94;
- const blinkAmt=blinking
-   ? Math.sin((blinkCycle-3.94)/.26*Math.PI)
-   : 0;
+ctx.scale(mobileScale,mobileScale);
 
- const talking=archerTalking;
- const mouthOpen=talking
-   ? 2+Math.abs(Math.sin(time*15))*3
-   : 0.7;
+ctx.translate(-x,-y);
 
- // SOMBRA
+ // Sombra
  ctx.fillStyle='#0008';
  ctx.beginPath();
- ctx.ellipse(x,player.y+3,
-  28*Math.max(.55,1-player.jumpHeight/260),
-  7,0,0,TAU);
+ ctx.ellipse(x,player.y+3,28*Math.max(.55,1-player.jumpHeight/260),7,0,0,TAU);
  ctx.fill();
 
- // PERNAS
+ // Pernas - calças azul-marinho
  ctx.fillStyle='#101d3b';
- ctx.beginPath();
- ctx.roundRect(x-13,y-17,11,19,3);
- ctx.roundRect(x+3,y-17,11,19,3);
- ctx.fill();
+ ctx.fillRect(x-12,y-13,10,14);
+ ctx.fillRect(x+3,y-13,10,14);
 
- // BOTAS
+ // Botas
  ctx.fillStyle='#30251f';
  ctx.beginPath();
- ctx.roundRect(x-16,y-5,14,8,3);
- ctx.roundRect(x+3,y-5,15,8,3);
+ ctx.roundRect(x-15,y-5,13,7,3);
  ctx.fill();
 
- segment(x-14,y-3,x-5,y-3,1,'#79604a');
- segment(x+5,y-3,x+14,y-3,1,'#79604a');
-
- // CASACO AZUL-MARINHO
- const jacket=ctx.createLinearGradient(x-16,y-55,x+16,y-12);
- jacket.addColorStop(0,'#243b65');
- jacket.addColorStop(.5,'#101d3b');
- jacket.addColorStop(1,'#080f25');
-
- ctx.fillStyle=jacket;
  ctx.beginPath();
- ctx.roundRect(x-16,y-59+breathe,32,48,5);
+ ctx.roundRect(x+3,y-5,14,7,3);
  ctx.fill();
 
- // CAMISA BRANCA
- ctx.fillStyle='#fff';
+ // Casaco azul-marinho
+ ctx.fillStyle='#101d3b';
+ ctx.beginPath();
+ ctx.roundRect(x-15,y-59,30,48,5);
+ ctx.fill();
+
+ // Camisa branca
+ ctx.fillStyle='#ffffff';
  ctx.beginPath();
  ctx.moveTo(x-7,y-59);
  ctx.lineTo(x,y-48);
@@ -1616,12 +1597,8 @@ function drawArcher(){
  ctx.closePath();
  ctx.fill();
 
- // GRAVATA VERMELHA
- const tie=ctx.createLinearGradient(x-4,y-50,x+4,y-20);
- tie.addColorStop(0,'#ef5350');
- tie.addColorStop(1,'#9e1717');
-
- ctx.fillStyle=tie;
+ // Gravata vermelha
+ ctx.fillStyle='#c62828';
  ctx.beginPath();
  ctx.moveTo(x-3,y-54);
  ctx.lineTo(x+3,y-54);
@@ -1633,37 +1610,39 @@ function drawArcher(){
  ctx.closePath();
  ctx.fill();
 
- // LAPELAS
+ // Lapelas do fato
  ctx.fillStyle='#192b50';
  ctx.beginPath();
- ctx.moveTo(x-16,y-59);
+ ctx.moveTo(x-15,y-59);
  ctx.lineTo(x-6,y-51);
  ctx.lineTo(x-11,y-39);
  ctx.closePath();
  ctx.fill();
 
  ctx.beginPath();
- ctx.moveTo(x+16,y-59);
+ ctx.moveTo(x+15,y-59);
  ctx.lineTo(x+6,y-51);
  ctx.lineTo(x+11,y-39);
  ctx.closePath();
  ctx.fill();
 
- // BOTÕES
+ // Botões dourados
  circle(x+9,y-34,1.5,'#d7ad65');
  circle(x+9,y-25,1.5,'#d7ad65');
 
- // CINTO E FIVELA
+ // Cinto
  ctx.fillStyle='#493020';
  ctx.fillRect(x-15,y-25,30,6);
+
+ // Fivela
  ctx.fillStyle='#d5ad65';
  ctx.fillRect(x-3,y-26,7,8);
 
- // DOBRAS DO FATO
+ // Dobras do fato
  segment(x-12,y-48,x-9,y-31,1,'#405276');
  segment(x+11,y-47,x+8,y-30,1,'#405276');
 
- // ALJAVA
+ // Aljava
  ctx.save();
  ctx.translate(x-17,y-49);
  ctx.rotate(-.18);
@@ -1673,159 +1652,59 @@ function drawArcher(){
  ctx.roundRect(-5,-17,12,39,4);
  ctx.fill();
 
- for(let i=0;i<4;i++){
-  segment(-3+i*3,-18,-5+i*3,-35,2,'#d7bd85');
-  circle(-5+i*3,-35,1.5,'#c7c7bd');
+ for(let i=0;i<3;i++){
+  segment(-3+i*4,-18,-5+i*4,-35,2,'#d7bd85');
  }
  ctx.restore();
 
- // CABEÇA - VOLUME E SOMBRAS
- const skinGrad=ctx.createRadialGradient(
-  x-6,y-84,2,x,y-75,23
- );
- skinGrad.addColorStop(0,'#f0c99e');
- skinGrad.addColorStop(.58,'#c7a77b');
- skinGrad.addColorStop(1,'#8e624b');
+ // Cabeça
+ circle(x,y-75,17,'#c7a77b');
 
- ctx.fillStyle=skinGrad;
- ctx.beginPath();
- ctx.ellipse(x,y-75,17,19,0,0,TAU);
- ctx.fill();
-
- // ORELHAS
- circle(x-16,y-74,4.2,'#b78361');
- circle(x+16,y-74,4.2,'#b78361');
- circle(x-16,y-74,1.8,'#875b46');
- circle(x+16,y-74,1.8,'#875b46');
-
- // CABELO
+ // Cabelo
  ctx.fillStyle='#29352c';
  ctx.beginPath();
- ctx.moveTo(x-17,y-79);
- ctx.quadraticCurveTo(x-20,y-96,x-5,y-94);
- ctx.quadraticCurveTo(x+9,y-99,x+17,y-86);
- ctx.lineTo(x+15,y-80);
- ctx.quadraticCurveTo(x+5,y-87,x-1,y-84);
- ctx.quadraticCurveTo(x-9,y-80,x-17,y-79);
- ctx.closePath();
+ ctx.arc(x,y-81,17,Math.PI,TAU);
  ctx.fill();
 
- // MADEIXAS
- segment(x-12,y-89,x-5,y-93,2,'#53604b');
- segment(x-2,y-91,x+5,y-94,2,'#53604b');
- segment(x+7,y-89,x+12,y-87,1.5,'#53604b');
-
- // BARBA
+ // Barba
  ctx.fillStyle='#49352c';
  ctx.beginPath();
- ctx.moveTo(x-13,y-69);
- ctx.quadraticCurveTo(x-12,y-59,x,y-56);
- ctx.quadraticCurveTo(x+12,y-59,x+13,y-69);
- ctx.lineTo(x+8,y-72);
- ctx.quadraticCurveTo(x,y-67,x-8,y-72);
+ ctx.moveTo(x-10,y-70);
+ ctx.lineTo(x-7,y-58);
+ ctx.lineTo(x,y-55);
+ ctx.lineTo(x+8,y-58);
+ ctx.lineTo(x+10,y-70);
  ctx.closePath();
  ctx.fill();
 
- segment(x-8,y-64,x-3,y-60,1,'#76513e');
- segment(x+3,y-60,x+8,y-64,1,'#76513e');
+ // Olhos
+ circle(x-6,y-76,2,'#29231e');
+ circle(x+6,y-76,2,'#29231e');
 
- // SOBRANCELHAS
- segment(x-11,y-84,x-3,y-86,2.4,'#382b25');
- segment(x+3,y-86,x+11,y-84,2.4,'#382b25');
-
- // OLHOS REALISTAS COM PESTANEJAR
- const lookX=clamp((aim.x-x)/Math.max(1,W)*5,-2,2);
- const lookY=clamp((aim.y-(y-78))/Math.max(1,H)*5,-1.2,1.2);
-
- for(const ex of [x-6,x+6]){
-  const eyeH=Math.max(1.1,5.1*(1-blinkAmt));
-
-  // Branco dos olhos
-  ctx.fillStyle='#f7f0df';
-  ctx.beginPath();
-  ctx.ellipse(ex,y-77,4.2,eyeH,0,0,TAU);
-  ctx.fill();
-
-  if(blinkAmt<.8){
-   // Íris
-   circle(ex+lookX,y-77+lookY,2.15,'#547d86');
-
-   // Pupila
-   circle(ex+lookX,y-77+lookY,1.05,'#17252b');
-
-   // Reflexo de luz
-   circle(ex+lookX-.65,y-78+lookY,.65,'#ffffff');
-  }
-
-  // Pálpebras
-  ctx.strokeStyle='#49352c';
-  ctx.lineWidth=1.15;
-  ctx.beginPath();
-  ctx.ellipse(ex,y-77,4.2,eyeH,0,Math.PI,TAU);
-  ctx.stroke();
- }
-
- // NARIZ
- segment(x,y-75,x-1,y-68,1.4,'#a87558');
- segment(x-1,y-68,x+2,y-67,1.2,'#8f6049');
- circle(x-2,y-67,.7,'#80533f');
-
- // BOCA ANIMADA
- ctx.fillStyle='#4b2523';
- ctx.beginPath();
- ctx.ellipse(x,y-63,4.2,mouthOpen,0,0,TAU);
- ctx.fill();
-
- if(mouthOpen>2.2){
-  ctx.fillStyle='#f6e8d7';
-  ctx.fillRect(x-2.7,y-64.4,5.4,1.4);
-
-  ctx.fillStyle='#a94d54';
-  ctx.beginPath();
-  ctx.ellipse(x,y-61.5,1.8,.9,0,0,TAU);
-  ctx.fill();
- }else{
-  segment(x-3,y-63,x+3,y-63,1,'#d69b87');
- }
-
- // BRAÇO DE APOIO
+ // Manga, antebraço, braçadeira de couro e mão de apoio.
  limb([[x+10,y-49],[x+22,y-42],[x+29,y-38]],8,'#101d3b');
  limb([[x+22,y-42],[x+34,y-35]],6,'#c7a77b');
  circle(x+35,y-34,5,'#b88d69');
-
- // BRAÇADEIRA
- ctx.fillStyle='#75482d';
- ctx.beginPath();
- ctx.roundRect(x+17,y-47,10,9,3);
- ctx.fill();
-
+ ctx.fillStyle='#75482d';ctx.beginPath();ctx.roundRect(x+17,y-47,10,9,3);ctx.fill();
  segment(x+19,y-44,x+25,y-44,1,'#d8b477');
+ // Sobrancelhas e expressão mais definida.
+ segment(x-10,y-83,x-3,y-84,2,'#382b25');
+ segment(x+3,y-84,x+10,y-83,2,'#382b25');
+ segment(x-5,y-66,x+5,y-66,1,'#d6b092');
 
- // ARCO
- const angle=Math.atan2(
-  aim.y-(y-45),
-  aim.x-(x+29)
- );
+ // Arco
+ const angle=Math.atan2(aim.y-(y-45),aim.x-(x+29));
 
  ctx.save();
  ctx.translate(x+28,y-44);
  ctx.rotate(angle);
 
- // Madeira do arco
  ctx.strokeStyle='#d7ad65';
  ctx.lineWidth=4;
  ctx.beginPath();
  ctx.arc(0,0,26,-1.25,1.25);
  ctx.stroke();
 
- // Reflexos
- ctx.strokeStyle='#f4d99a';
- ctx.lineWidth=1;
- ctx.beginPath();
- ctx.arc(-1,0,24,-1.2,1.2);
- ctx.stroke();
-
- // Corda
  segment(7,-24,7,24,1.4,'#e8dfc7');
  segment(-1,-18,7,0,1,'#f4e8c9');
  segment(7,0,-1,18,1,'#f4e8c9');
@@ -1838,7 +1717,6 @@ function drawArcher(){
  ctx.restore();
  ctx.restore();
 }
-
 
 // ============================================
 // FLECHAS DE FOGO
