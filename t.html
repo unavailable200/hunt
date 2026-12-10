@@ -217,15 +217,7 @@ button:active{transform:scale(.96)}
   <div style="font-size:40px">🏹🧟‍♂️👻🌊</div>
   <h1>KIBOAS PÂNTANO</h1>
   <p>Um pântano misterioso, malas perdidas, zombies mal-humorados, um fantasma com um problema de cheiro e uma enchente inesperada. Defende o pântano!</p>
-  <div class="settings">
-   <label for="language">Idioma das vozes:</label>
-   <select id="language">
-    <option value="pt-PT">Português de Portugal</option>
-    <option value="pt-BR">Português do Brasil</option>
-    <option value="en-US">English</option>
-    <option value="es-ES">Español</option>
-   </select>
-  </div>
+  <div class="settings"><span>Vozes e diálogos exclusivamente em Português de Portugal 🇵🇹</span></div>
   <button class="primary" id="startBtn">COMEÇAR A SOBREVIVER</button>
  </div>
 </div>
@@ -255,7 +247,7 @@ let state='menu',score=0,level=1,lives=5,kills=0;
 let combo=0,spawned=0,waveTotal=8,spawnTimer=0;
 let sound=true,audio=null,master=null;
 let player,aim={x:0,y:0};
-let arrows=[],houseShots=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloodPools=[];
+let arrows=[],arrowVolleyQueue=[],houseShots=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloodPools=[];
 let houseShotCooldown=0;
  let ants = [];
 let antSpawnTimer = 20;
@@ -266,7 +258,7 @@ let receptionistTimer=3;
  // SENHOR GORDO DE TROTINETE
 let scooterMan = null;
 let scooterManTimer = 12;
-let shake=0,flash=0,shootCooldown=0,language='pt-PT';
+let shake=0,flash=0,shootCooldown=0,language='pt-PT',ptVoice=null;
 let gasTimer=0,gasClouds=[],lastVoice=0;
 let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
 let ladySpawnTimer=18;
@@ -322,61 +314,79 @@ function tone(f=240,d=.12,v=.04,type='triangle',end=90){
 }
 
 const phrases={
- 'pt-PT':['Eu tenho uma reserva!','A minha bagagem está aqui!','Não dispares!','Onde está a minha mala?','A reserva está no meu nome!','Vou perder o meu voo!','Exijo falar com a gerência!'],
- 'pt-BR':['Eu tenho uma reserva!','Minha bagagem está aqui!','Não atira!','Cadê minha mala?','A reserva está no meu nome!','Vou perder meu voo!','Quero falar com o gerente!'],
- 'en-US':['I have a reservation!','My luggage is here!','Don’t shoot!','Where is my suitcase?','The booking is in my name!','I am missing my flight!','I want to speak to the manager!'],
- 'es-ES':['¡Tengo una reserva!','¡Mi equipaje está aquí!','¡No dispares!','¿Dónde está mi maleta?','¡La reserva está a mi nombre!','¡Voy a perder mi vuelo!','¡Quiero hablar con el encargado!']
+ 'pt-PT':[
+  'A minha reserva inclui pequeno-almoço e sobrevivência!',
+  'Isto não estava nas fotografias do hotel!',
+  'Não me morda! Ainda tenho o check-out por fazer!',
+  'Quero falar com a gerência. E tragam alho, se faz favor!',
+  'A minha mala tem mais juízo do que eu!',
+  'Eu pedi uma suite, não uma perseguição!',
+  'Há seguro de viagem para mortos-vivos?',
+  'Alguém viu o meu transfer? Acho que foi comido!',
+  'Tenho pontos de fidelização. Isto conta como upgrade?',
+  'Socorro! O serviço de quartos perdeu a cabeça!'
+ ]
 };
-const pain={
- 'pt-PT':['AAAAH! Isso dói!','A minha cabeça!','Ai! A minha mala!','O meu voo! Vou perder o voo!'],
- 'pt-BR':['AAAAH! Isso dói!','Minha cabeça!','Ai! Minha mala!','Meu voo! Vou perder o voo!'],
- 'en-US':['AAAAH! That hurts!','My head!','My luggage!','My flight! I am missing my flight!'],
- 'es-ES':['¡AAAAH! ¡Eso duele!','¡Mi cabeza!','¡Mi equipaje!','¡Mi vuelo! ¡Voy a perderlo!']
-};
-const smell={
- 'pt-PT':['Que cheiro a bosta é este?!','Isto tresanda!','Quem foi que se peidou?!','Nem no pântano se aguenta este cheiro!'],
- 'pt-BR':['Que cheiro de cocô é esse?!','Isso está fedendo!','Quem soltou esse pum?!','Nem no pântano dá para aguentar!'],
- 'en-US':['What is that awful smell?!','That stinks!','Who did that?!','Even the swamp smells better!'],
- 'es-ES':['¡Qué peste es esta!','¡Esto apesta!','¿Quién ha sido?!','¡Ni el pantano huele tan mal!']
-};
-const ghostLines={
- 'pt-PT':['Buuu! Saiam da minha névoa!','Quem apagou a luz?'],
- 'pt-BR':['Buuu! Saiam da minha névoa!','Quem apagou a luz?'],
- 'en-US':['Booo! Get out of my mist!','Who turned off the lights?'],
- 'es-ES':['¡Buuu! ¡Fuera de mi niebla!','¿Quién apagó la luz?']
-};
-const fireLadyLines={
- 'pt-PT':['FOGO! FOGO! Fujam!','FOGO! Está tudo a arder!','Socorro! FOGO!'],
- 'pt-BR':['FOGO! FOGO! Corram!','FOGO! Está tudo pegando fogo!','Socorro! FOGO!'],
- 'en-US':['FIRE! FIRE! Run!','FIRE! Everything is burning!','Help! FIRE!'],
- 'es-ES':['¡FUEGO! ¡FUEGO! ¡Corran!','¡FUEGO! ¡Todo está ardiendo!','¡Socorro! ¡FUEGO!']
-};
-
+const pain={'pt-PT':[
+ 'Ai! Isso não estava incluído no pacote!',
+ 'A minha cabeça! E nem sequer tenho seguro!',
+ 'Largue-me! Esta roupa foi cara!',
+ 'Salvem a mala! A mim logo se vê!',
+ 'Isto vai direitinho para o livro de reclamações!'
+]};
+const smell={'pt-PT':[
+ 'Credo! Quem abriu uma fábrica de chulé?',
+ 'Isto tresanda mais do que um balneário ao domingo!',
+ 'Foi um fantasma ou um camião do lixo?',
+ 'Nem o pântano merece este cheiro!',
+ 'Abram uma janela! Ah, espera, estamos ao ar livre!'
+]};
+const ghostLines={'pt-PT':[
+ 'Buuu! A renda desta assombração está em atraso!',
+ 'Saiam da minha névoa! Acabei de a lavar!',
+ 'Sou um fantasma, não sou o serviço de limpeza!',
+ 'Quem apagou a luz? Ah, fui eu. Que susto!'
+]};
+const fireLadyLines={'pt-PT':[
+ 'FOGO! FOGO! E eu ainda nem fiz o jantar!',
+ 'Está tudo a arder! Onde está o extintor e o meu saco?',
+ 'Fujam! Eu avisei que aquela torrada estava demasiado escura!',
+ 'Chamem os bombeiros e a minha cabeleireira!',
+ 'Valha-me Nossa Senhora! Nem trouxe os chinelos!'
+]};
+const antLines={'pt-PT':[
+ 'Uma formiga deste tamanho? Isto já não é um piquenique!',
+ 'Quem deixou o insecto crescer sem supervisão?',
+ 'É uma formiga ou o novo segurança do hotel?'
+]};
+function choosePtVoice(){
+ if(!('speechSynthesis' in window))return;
+ const vs=speechSynthesis.getVoices()||[];
+ const pt=vs.filter(v=>/^pt[-_]PT$/i.test(v.lang)||/portugal|portugu[eê]s.*portugal/i.test(v.name));
+ ptVoice=pt.find(v=>/female|feminina|joana|helia|catarina|antonio/i.test(v.name))||pt[0]||null;
+}
+if('speechSynthesis' in window){
+ try{choosePtVoice();speechSynthesis.onvoiceschanged=choosePtVoice;}catch(e){ptVoice=null;}
+}
 function speak(text,kind='normal',force=false){
  if(!sound||!('speechSynthesis'in window))return;
  const now=performance.now();
- if(!force&&now-lastVoice<850)return;
+ if(!force&&now-lastVoice<2200)return;
  lastVoice=now;
  try{
-  const u=new SpeechSynthesisUtterance(text);u.lang=language;
-  u.rate=kind==='elder'?.78:kind==='child'?1.12:kind==='ghost'?.82:kind==='lady'?1.25:1;
-  u.pitch=kind==='ghost'?.55:kind==='elder'?.75:kind==='child'?1.25:kind==='lady'?1.2:1;
-  u.volume=.95;speechSynthesis.speak(u);
+  // Substitui a fala anterior em vez de empilhar frases irritantes.
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';
+  if(ptVoice)u.voice=ptVoice;
+  u.rate=kind==='elder'?.88:kind==='child'?1.04:kind==='ghost'?.91:kind==='lady'?1.05:.96;
+  u.pitch=kind==='ghost'?.82:kind==='elder'?.88:kind==='child'?1.1:kind==='lady'?1.08:1;
+  u.volume=.76;speechSynthesis.speak(u);
  }catch(e){}
 }
-function speakRandom(list,kind='normal',force=false){
- speak(list[Math.floor(Math.random()*list.length)],kind,force);
-}
-function speakZombie(){
- speakRandom(phrases[language]||phrases['pt-PT']);
-}
-function shoutPain(){
- speakRandom(pain[language]||pain['pt-PT'],'normal',true);
-}
-function gasComplaints(){
- if(gasTimer<=0)return;
- speakRandom(smell[language]||smell['pt-PT'],'normal',true);
-}
+function speakRandom(list,kind='normal',force=false){speak(list[Math.floor(Math.random()*list.length)],kind,force);}
+function speakZombie(){speakRandom(phrases['pt-PT']);}
+function shoutPain(){speakRandom(pain['pt-PT'],'normal',true);}
+function gasComplaints(){if(gasTimer>0)speakRandom(smell['pt-PT'],'normal',true);}
 function announce(s){
  const b=$('banner');b.textContent=s;b.style.opacity=1;
  clearTimeout(announce.t);announce.t=setTimeout(()=>b.style.opacity=0,1500);
@@ -391,7 +401,7 @@ function begin(){
  score=0;level=1;lives=5;kills=0;combo=0;
  cameraX=0;
 waveTotal=12;spawned=0;spawnTimer=.4;
-zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];houseShots=[];houseShotCooldown=0;particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
+zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];arrowVolleyQueue=[];houseShots=[];houseShotCooldown=0;particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
 antSpawnTimer=20;
 vanTimer=12;
  scooterMan=null;
@@ -401,12 +411,12 @@ receptionistTimer=3;
  gasTimer=0;shake=0;flash=0;shootCooldown=0;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
  ladySpawnTimer=rand(14,22);
- state='playing';language=$('language').value;
+ state='playing';language='pt-PT';
  mobileFireHeld=false;mobileHouseHeld=false;
  Object.keys(keys).forEach(k=>keys[k]=false);
  $('start').classList.add('hide');$('pause').classList.add('hide');$('end').classList.add('hide');
 
- audioInit();if('speechSynthesis'in window)speechSynthesis.cancel();
+ audioInit();if('speechSynthesis'in window){speechSynthesis.cancel();choosePtVoice();}
  announce('O PÂNTANO ESTÁ VIVO!');updateHUD();
 }
 
@@ -423,7 +433,7 @@ hp:level>=3&&Math.random()<Math.min(.65,.20+level*.035)?2:1,
   bagSize:rand(1.05,1.65),hit:0,arrows:[],spoken:false
  };
  zombies.push(z);spawned++;
- if(Math.random()<.72)speakZombie();
+ if(Math.random()<.38)speakZombie();
 }
 function spawnGhost(){
  ghosts.push({x:W+80,y:H*rand(.55,.78),phase:rand(0,TAU),speed:rand(38,55)+level*3,hit:0,dead:false,gas:false});
@@ -451,6 +461,7 @@ function spawnAnt(){
  ants.push(ant);
 
  announce('FORMIGAS GIGANTES A CAMINHO!');
+ if(Math.random()<.7)speakRandom(antLines['pt-PT'],'normal',true);
  tone(85,.35,.08,'sawtooth',35);
  addText(W-100,ant.y-100,'FORMIGA GIGANTE!','#ff5555');
 }
@@ -917,6 +928,30 @@ function drawVan(v){
 ctx.scale(vanScale, vanScale);
 
  const door=v.door;
+ const moving=v.phase==='enter'||v.phase==='leave';
+ const smokePower=moving?1:.58;
+ // Fumo contínuo do escape traseiro, com volume e dissipação.
+ for(let i=0;i<6;i++){
+  const drift=(time*27+i*15)%68;
+  const sx=-119-drift*.62;
+  const sy=-13-drift*.20+Math.sin(time*2.7+i)*3;
+  const r=4+drift*.17;
+  ctx.globalAlpha=(1-drift/72)*.24*smokePower;
+  const puff=ctx.createRadialGradient(sx,sy,1,sx,sy,r);
+  puff.addColorStop(0,'#d4d9d3');puff.addColorStop(1,'#66716b00');
+  ctx.fillStyle=puff;ctx.beginPath();ctx.arc(sx,sy,r,0,TAU);ctx.fill();
+ }
+ // Pequena baforada do compartimento do motor.
+ for(let i=0;i<3;i++){
+  const drift=(time*17+i*21)%52;
+  const sx=76+drift*.12,sy=-105-drift*.42;
+  const r=4+drift*.13;
+  ctx.globalAlpha=(1-drift/56)*.13*smokePower;
+  const puff=ctx.createRadialGradient(sx,sy,1,sx,sy,r);
+  puff.addColorStop(0,'#b9c3bc');puff.addColorStop(1,'#65716b00');
+  ctx.fillStyle=puff;ctx.beginPath();ctx.arc(sx,sy,r,0,TAU);ctx.fill();
+ }
+ ctx.globalAlpha=1;
 
  // Sombra
  ctx.fillStyle='#0009';
@@ -1024,6 +1059,10 @@ ctx.scale(vanScale, vanScale);
  ctx.fillRect(112,-70,9,12);
  ctx.shadowBlur=0;
 
+ // Ponteira metálica do escape.
+ ctx.fillStyle='#69736e';ctx.fillRect(-123,-12,12,5);
+ ctx.fillStyle='#202725';ctx.fillRect(-126,-11,5,3);
+
  // Luzes traseiras
  ctx.fillStyle='#d52222';
  ctx.fillRect(-117,-83,6,24);
@@ -1050,12 +1089,14 @@ function addText(x,y,s,c='#ffe09a'){
  texts.push({x,y,s,c,life:1,max:1});
 }
 function burst(x,y,n,color,power=1,type='normal'){
+ n=Math.min(n,Math.max(0,360-particles.length));
  for(let i=0;i<n;i++){
   const a=rand(0,TAU),v=rand(35,180)*power;
   particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.35,.8),max:.8,r:rand(1.5,4),color,gravity:rand(100,300),type});
  }
 }
 function fireBurst(x,y,n=12){
+ n=Math.min(n,Math.max(0,360-particles.length));
  const colors=['#ffdc62','#ff8a24','#ef3d16','#fff1a1'];
  for(let i=0;i<n;i++){
   const a=rand(0,TAU),v=rand(15,100);
@@ -1075,18 +1116,29 @@ function limb(points,width,color){
  for(const p of points)circle(p[0],p[1],width*.48,color);
 }
 function addBlood(x,y,intensity=1){
- for(let i=0;i<Math.ceil(18+intensity*20);i++){
-  bloodPools.push({x:x+rand(-65,65),y:clamp(y+rand(-8,8),H*.68,H-6),rx:rand(9,30)*intensity,ry:rand(2,8)*intensity,a:rand(.62,.95)});
+ // Poças baixas e pequenas, colocadas junto aos pés (nunca à altura do tronco).
+ const n=Math.ceil(5+Math.min(1.3,intensity)*5);
+ for(let i=0;i<n;i++){
+  bloodPools.push({
+   x:x+rand(-34,34),
+   y:clamp(y+rand(8,25),H*.70,H*.94),
+   rx:rand(6,15)*Math.min(1.2,intensity),
+   ry:rand(1.5,3.3),
+   a:rand(.28,.48)
+  });
  }
- if(bloodPools.length>800)bloodPools.splice(0,bloodPools.length-800);
+ if(bloodPools.length>150)bloodPools.splice(0,bloodPools.length-150);
 }
 function drawBlood(){
+ // Sem sombras grandes nem manchas altas: sangue fica no plano do chão.
+ ctx.save();
  for(const b of bloodPools){
-  ctx.save();ctx.globalAlpha=b.a;ctx.fillStyle='#420610';
-  ctx.beginPath();ctx.ellipse(b.x,b.y,b.rx*1.5,b.ry*1.7,0,0,TAU);ctx.fill();
-  ctx.fillStyle='#920d20';ctx.beginPath();ctx.ellipse(b.x-2,b.y-1,b.rx,b.ry,0,0,TAU);ctx.fill();
-  ctx.restore();
+  ctx.globalAlpha=b.a;ctx.fillStyle='#28060b';
+  ctx.beginPath();ctx.ellipse(b.x,b.y+1,b.rx*1.25,b.ry*1.4,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#8d1022';
+  ctx.beginPath();ctx.ellipse(b.x,b.y,b.rx,b.ry,0,0,TAU);ctx.fill();
  }
+ ctx.globalAlpha=1;ctx.restore();
 }
 
 // O pântano não tem edifícios, placas nem construções.
@@ -1510,7 +1562,7 @@ ctx.translate(-x,-y);
  // Sombra
  ctx.fillStyle='#0008';
  ctx.beginPath();
- ctx.ellipse(x,y+3,28,8,0,0,TAU);
+ ctx.ellipse(x,player.y+3,28*Math.max(.55,1-player.jumpHeight/260),7,0,0,TAU);
  ctx.fill();
 
  // Pernas - calças azul-marinho
@@ -1629,8 +1681,16 @@ ctx.translate(-x,-y);
  circle(x-6,y-76,2,'#29231e');
  circle(x+6,y-76,2,'#29231e');
 
- // Braço
- limb([[x+10,y-49],[x+27,y-38]],7,'#c7a77b');
+ // Manga, antebraço, braçadeira de couro e mão de apoio.
+ limb([[x+10,y-49],[x+22,y-42],[x+29,y-38]],8,'#101d3b');
+ limb([[x+22,y-42],[x+34,y-35]],6,'#c7a77b');
+ circle(x+35,y-34,5,'#b88d69');
+ ctx.fillStyle='#75482d';ctx.beginPath();ctx.roundRect(x+17,y-47,10,9,3);ctx.fill();
+ segment(x+19,y-44,x+25,y-44,1,'#d8b477');
+ // Sobrancelhas e expressão mais definida.
+ segment(x-10,y-83,x-3,y-84,2,'#382b25');
+ segment(x+3,y-84,x+10,y-83,2,'#382b25');
+ segment(x-5,y-66,x+5,y-66,1,'#d6b092');
 
  // Arco
  const angle=Math.atan2(aim.y-(y-45),aim.x-(x+29));
@@ -1646,6 +1706,8 @@ ctx.translate(-x,-y);
  ctx.stroke();
 
  segment(7,-24,7,24,1.4,'#e8dfc7');
+ segment(-1,-18,7,0,1,'#f4e8c9');
+ segment(7,0,-1,18,1,'#f4e8c9');
 
  // Empunhadura
  ctx.strokeStyle='#70462b';
@@ -1687,32 +1749,28 @@ function drawArrow(a){
 }
 function shoot(){
  if(state!=='playing'||shootCooldown>0)return;
- shootCooldown=.22;
+ shootCooldown=.34;
  audioInit();
-
  const sx=player.x+32;
-const sy=player.y-player.jumpHeight-45;
-
- let dx=aim.x-sx;
- let dy=aim.y-sy;
+ const sy=player.y-player.jumpHeight-45;
+ const dx=aim.x-sx,dy=aim.y-sy;
  const len=Math.max(1,Math.hypot(dx,dy));
-
- // Mais velocidade e trajetória mais plana
- const speed=1100;
-
- arrows.push({
-  x:sx,
-  y:sy,
-  vx:dx/len*speed,
-  vy:dy/len*speed,
-  life:4.5,
-  stuck:null,
-  angle:Math.atan2(dy,dx)
- });
-
- tone(620,.12,.07,'triangle',300);
- tone(900,.06,.025,'sine',600);
- fireBurst(sx,sy,10);
+ const base=Math.atan2(dy,dx);
+ const speed=1020;
+ // Quatro flechas sucessivas, não simultâneas: mantém o jogo fluido.
+ for(let i=0;i<4;i++){
+  const offset=(i-1.5)*.026;
+  const angle=base+offset;
+  arrowVolleyQueue.push({
+   delay:i*.095,
+   x:sx,y:sy,
+   vx:Math.cos(angle)*speed,
+   vy:Math.sin(angle)*speed,
+   life:4.2,stuck:null,angle
+  });
+ }
+ tone(620,.12,.055,'triangle',300);
+ fireBurst(sx,sy,6);
 }
 
 // ============================================
@@ -1938,76 +1996,49 @@ function drawSky(){
  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
 }
 
-// A água entra pelos dois lados e avança para o centro.
+// A inundação nasce no tubo rebentado junto aos candeeiros e acumula-se no chão.
 function drawFlood(){
  if(!floodActive&&floodStrength<=.01)return;
-
+ const pipeX=W*.5+Math.min(W*.25,245);
+ const pipeY=H*.105+38;
  const surface=floodLevel;
  ctx.save();
-
+ // Jacto descendente do tubo partido.
+ const jet=ctx.createLinearGradient(pipeX,pipeY,pipeX,surface);
+ jet.addColorStop(0,'#d8fff2dd');jet.addColorStop(.28,'#65c9c8bb');jet.addColorStop(1,'#318d99aa');
+ ctx.globalAlpha=clamp(floodStrength*1.7,0,1);
+ ctx.fillStyle=jet;ctx.beginPath();
+ ctx.moveTo(pipeX-4,pipeY);ctx.bezierCurveTo(pipeX-18,pipeY+H*.16,pipeX+22,surface-H*.10,pipeX-12,surface);
+ ctx.lineTo(pipeX+15,surface);ctx.bezierCurveTo(pipeX+27,surface-H*.10,pipeX+5,pipeY+H*.16,pipeX+4,pipeY);
+ ctx.closePath();ctx.fill();
+ // Salpicos no impacto, limitados para não pesar no motor gráfico.
+ for(let i=0;i<8;i++){
+  const ph=time*7+i*2.4;
+  const sx=pipeX+Math.sin(ph)*(9+i*2);
+  const sy=surface-5-Math.abs(Math.cos(ph))*(5+i%4*4);
+  circle(sx,sy,1.5+(i%3),'#c8fff1');
+ }
+ // Lâmina de água rasa junto ao chão (nunca sobe ao nível do tronco).
+ ctx.globalAlpha=1;
  const water=ctx.createLinearGradient(0,surface,0,H);
- water.addColorStop(0,'#559b9b');
- water.addColorStop(.16,'#287d83');
- water.addColorStop(1,'#073b49');
-
- ctx.fillStyle=water;
- ctx.beginPath();
- ctx.moveTo(0,H);
- ctx.lineTo(0,surface);
- for(let x=0;x<=W;x+=12){
-  const wave=Math.sin(x*.018+time*5)*7+
-             Math.sin(x*.038-time*3)*4;
+ water.addColorStop(0,'#4c9fa0');water.addColorStop(.22,'#246f79');water.addColorStop(1,'#073b49');
+ ctx.fillStyle=water;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,surface);
+ for(let x=0;x<=W;x+=14){
+  const wave=Math.sin(x*.018+time*4)*2.5+Math.sin(x*.037-time*2.5)*1.5;
   ctx.lineTo(x,surface+wave);
  }
- ctx.lineTo(W,H);
- ctx.closePath();
- ctx.fill();
-
- // Correntes que entram de ambos os lados.
- for(let side=0;side<2;side++){
-  ctx.save();
-  if(side===1){ctx.translate(W,0);ctx.scale(-1,1);}
-  const reach=clamp(floodStrength,0,1)*W*.48;
-  const gradient=ctx.createLinearGradient(0,0,reach,0);
-  gradient.addColorStop(0,'#7bc6c0aa');
-  gradient.addColorStop(1,'#7bc6c000');
-  ctx.fillStyle=gradient;
-  ctx.beginPath();
-  ctx.moveTo(0,H*.57);
-  ctx.quadraticCurveTo(reach*.35,H*.53,reach,H*.67);
-  ctx.lineTo(reach,H);
-  ctx.lineTo(0,H);
-  ctx.closePath();
-  ctx.fill();
-
-  // Ondas brancas na frente da corrente.
-  ctx.strokeStyle='#b4e4d7aa';
-  ctx.lineWidth=3;
-  for(let i=0;i<5;i++){
-   const x=reach*(.45+i*.1);
-   const y=H*.68+i*22+Math.sin(time*5+i)*5;
-   ctx.beginPath();
-   ctx.ellipse(x,y,25+i*5,4,0,0,TAU);
-   ctx.stroke();
-  }
-  ctx.restore();
+ ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+ // Ondulação discreta na superfície.
+ ctx.strokeStyle='#b9e8dd99';ctx.lineWidth=1.5;
+ for(let i=0;i<10;i++){
+  const x=(i*137+time*42)%(W+30)-15;
+  const y=surface+8+(i%4)*8+Math.sin(time*3+i)*2;
+  ctx.beginPath();ctx.ellipse(x,y,10+(i%3)*4,1.8,0,0,TAU);ctx.stroke();
  }
-
- // Detritos e pequenas bolhas na água.
- for(let i=0;i<22;i++){
-  const x=(i*97+time*65)%(W+30)-15;
-  const y=surface+25+(i*31)%(Math.max(30,H-surface-30));
-  ctx.globalAlpha=.25;
-  ctx.fillStyle=i%2?'#b8c5a0':'#d3e2bd';
-  ctx.beginPath();
-  ctx.ellipse(x,y,rand(3,8),rand(2,4),.2,0,TAU);
-  ctx.fill();
- }
- ctx.globalAlpha=1;
  ctx.restore();
 }
 
- // ============================================
+// ============================================
 // SENHOR GORDO DE TROTINETE
 // ============================================
 
@@ -2219,8 +2250,8 @@ const keys={};
 let mobileFireHeld=false,mobileHouseHeld=false;
 
 const playerSpeed=260;
-const jumpForce=480;
-const gravity=1100;
+const jumpForce=565;
+const gravity=1050;
 
 addEventListener('keydown',e=>{
 
@@ -2495,20 +2526,29 @@ for(let i=vans.length-1;i>=0;i--){
  }
 }
  shootCooldown=Math.max(0,shootCooldown-dt);
+ // Despeja a rajada de quatro flechas espaçadas no tempo.
+ for(let q=arrowVolleyQueue.length-1;q>=0;q--){
+  const shot=arrowVolleyQueue[q];shot.delay-=dt;
+  if(shot.delay<=0){
+   if(arrows.length<55)arrows.push(shot);
+   arrowVolleyQueue.splice(q,1);
+  }
+ }
+ if(arrowVolleyQueue.length>12)arrowVolleyQueue.splice(0,arrowVolleyQueue.length-12);
 
  // Enchentes periódicas.
  floodTimer-=dt;
  if(floodTimer<=0&&!floodActive){
   floodActive=true;
   floodStrength=0;
-  floodLevel=H*.78;
+  floodLevel=H*.89;
   floodTimer=13;
-  announce('ENCHENTE! A ÁGUA ESTÁ A SUBIR!');
+  announce('REBENTOU UM CANO NOS CANDEEIROS! ÁGUA POR TODO O LADO!');
   tone(110,.7,.08,'sawtooth',55);
  }
  if(floodActive){
   floodStrength=Math.min(1,floodStrength+dt*.22);
-  floodLevel=H*(.78-.22*floodStrength);
+  floodLevel=H*(.89-.075*floodStrength);
   floodTimer-=dt;
   if(floodTimer<=0){
    floodActive=false;
@@ -2516,7 +2556,7 @@ for(let i=vans.length-1;i>=0;i--){
   }
  }else{
   floodStrength=Math.max(0,floodStrength-dt*.12);
-  floodLevel=H*.78;
+  floodLevel=H*.89;
  }
 // Aparecimento periódico das formigas gigantes
 antSpawnTimer-=dt;
@@ -2617,6 +2657,7 @@ spawnTimer=Math.max(.20,1.05-level*.075)+rand(0,.20);
  // Flechas em voo ou presas aos personagens.
  for(let i=arrows.length-1;i>=0;i--){
   const a=arrows[i];
+  if(a.delay>0){a.delay-=dt;continue;}
   if(a.stuck){
    if(!zombies.includes(a.stuck)&&!ladies.includes(a.stuck)){
     arrows.splice(i,1);
@@ -2625,6 +2666,7 @@ spawnTimer=Math.max(.20,1.05-level*.075)+rand(0,.20);
   }
 
   a.x+=a.vx*dt;a.y+=a.vy*dt;
+  if(arrows.length>55)arrows.splice(0,arrows.length-55);
   a.vy+=170*dt;a.life-=dt;
 
   let hit=false;
@@ -2870,6 +2912,25 @@ function drawAbajours(){
  ctx.arc(0,25,5,0,TAU);
  ctx.stroke();
 
+ ctx.restore();
+}
+
+function drawBurstPipe(){
+ const x=W*.5+Math.min(W*.25,245);
+ const y=H*.105+25;
+ ctx.save();ctx.lineCap='round';
+ // Tubo de cobre preso ao suporte dos candeeiros.
+ segment(x-25,y,x+8,y,8,'#76552c');
+ segment(x-25,y-1,x+8,y-1,4,'#d7ad65');
+ segment(x+8,y,x+22,y,8,'#76552c');
+ segment(x+8,y-1,x+22,y-1,4,'#d7ad65');
+ // União rachada e pequena válvula vermelha.
+ segment(x+15,y-7,x+21,y+7,3,'#e2c17b');
+ circle(x+22,y,3,'#a52b25');
+ if(floodActive||floodStrength>.01){
+  ctx.strokeStyle='#c9fff4';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x+22,y+3);ctx.lineTo(x+28,y+12);ctx.stroke();
+ }
  ctx.restore();
 }
 
@@ -3161,10 +3222,13 @@ drawArcher();
 // ============================================
 
 function loop(ts){
- const dt=Math.min(.033,(ts-(last||ts))/1000);
- last=ts;update(dt);render();
+ // Delta limitado: evita saltos de física após bloqueios momentâneos do separador.
+ const dt=Math.min(.02,(ts-(last||ts))/1000);
+ last=ts;
+ if(!document.hidden){update(dt);render();}
  requestAnimationFrame(loop);
 }
+document.addEventListener('visibilitychange',()=>{last=0;});
 requestAnimationFrame(loop);
 
 // ============================================
@@ -3264,13 +3328,7 @@ function togglePause(){
 
 $('resumeBtn').onclick=togglePause;
 
-$('language').addEventListener('change',()=>{
- language=$('language').value;
 
- if('speechSynthesis' in window){
-  speechSynthesis.cancel();
- }
-});
 
 
 addEventListener('keydown',e=>{
