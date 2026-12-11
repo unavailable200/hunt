@@ -3616,11 +3616,31 @@ function hitZombieWithVan(v,z){
 // CICLO PRINCIPAL
 // ============================================
 
+let renderErrorShown=false;
 function loop(ts){
  // Delta limitado: evita saltos de física após bloqueios momentâneos do separador.
  const dt=Math.min(.02,(ts-(last||ts))/1000);
  last=ts;
- if(!document.hidden){update(dt);render();}
+ if(!document.hidden){
+  try{
+   update(dt);
+   render();
+  }catch(err){
+   console.error('Erro no jogo KIBOAS PÂNTANO:',err);
+   // Diagnóstico visível: impede que uma exceção deixe o canvas permanentemente preto.
+   ctx.setTransform(1,0,0,1,0,0);
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   ctx.fillStyle='#10231d';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.setTransform(D,0,0,D,0,0);
+   ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='top';
+   ctx.font='bold 17px Arial';ctx.fillText('ERRO NO JOGO',18,24);
+   ctx.font='13px monospace';
+   const message=String(err&&err.stack||err);
+   const lines=message.split('\\n').slice(0,12);
+   lines.forEach((line,i)=>ctx.fillText(line.slice(0,105),18,55+i*20));
+   if(!renderErrorShown){renderErrorShown=true;console.error('Diagnóstico apresentado no ecrã:',message);}
+  }
+ }
  requestAnimationFrame(loop);
 }
 document.addEventListener('visibilitychange',()=>{last=0;});
