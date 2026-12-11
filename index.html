@@ -2055,7 +2055,7 @@ if(player.jumpHeight>0 || player.jumpSpeed>0){
    if(m.sleepTimer<=0){m.phase='leaving';announce('O TÉCNICO ACORDOU E FOI-SE EMBORA!');}
   }else if(m.phase==='leaving'){
    m.x+=m.speed*dt;
-   if(m.x>W+140){lampRepairman=null;lampRepairQueued=false;lampRepairTimer=0;}
+   if(m.x>W+140){lampRepairman=null;lampRepairQueued=false;lampRepairTimer=0;if(brokenLamps.some(v=>v)){lampRepairQueued=true;lampRepairTimer=3;}}
   }
  }
 
