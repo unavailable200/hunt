@@ -117,6 +117,7 @@ let shake=0,flash=0,shootCooldown=0,language='pt-PT',ptVoice=null;
 let gasTimer=0,gasClouds=[],lastVoice=0;
 let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
 let lampWetTime=0,lampShorted=false,lampFlickerUntil=0,lampSparkTimer=0,lampFallen=false;
+let brokenLamps=Array(9).fill(false),paintingBroken=false;
 let toucanState='flying',toucanFall=0,toucanHitTime=0,toucanLampBroken=false;
 let ladySpawnTimer=18;
 
@@ -268,6 +269,7 @@ receptionistTimer=3;
  gasTimer=0;shake=0;flash=0;shootCooldown=0;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
  lampWetTime=0;lampShorted=false;lampFlickerUntil=0;lampSparkTimer=0;lampFallen=false;
+ brokenLamps=Array(9).fill(false);paintingBroken=false;
  ladySpawnTimer=rand(14,22);
  state='playing';language='pt-PT';
  mobileFireHeld=false;mobileHouseHeld=false;
@@ -1177,20 +1179,17 @@ ctx.translate(-x,-y);
  ctx.ellipse(x,player.y+3,28*Math.max(.55,1-player.jumpHeight/260),7,0,0,TAU);
  ctx.fill();
 
- // Pernas - calças azul-marinho
- ctx.fillStyle='#101d3b';
- ctx.fillRect(x-12,y-13,10,14);
- ctx.fillRect(x+3,y-13,10,14);
-
- // Botas
+ // Pernas articuladas: alternam passada, joelhos e botas quando o arqueiro anda.
+ const gait=player.walking?Math.sin(time*13)*11:0;
+ const liftA=player.walking?Math.max(0,Math.cos(time*13))*4:0;
+ const liftB=player.walking?Math.max(0,-Math.cos(time*13))*4:0;
+ limb([[x-7,y-17],[x-10+gait,y-8-liftA],[x-13+gait*1.35,y-1-liftA]],9,'#101d3b');
+ limb([[x+7,y-17],[x+10-gait,y-8-liftB],[x+13-gait*1.35,y-1-liftB]],9,'#101d3b');
  ctx.fillStyle='#30251f';
- ctx.beginPath();
- ctx.roundRect(x-15,y-5,13,7,3);
- ctx.fill();
-
- ctx.beginPath();
- ctx.roundRect(x+3,y-5,14,7,3);
- ctx.fill();
+ ctx.beginPath();ctx.roundRect(x-19+gait*1.35,y-5-liftA,15,7,3);ctx.fill();
+ ctx.beginPath();ctx.roundRect(x+5-gait*1.35,y-5-liftB,15,7,3);ctx.fill();
+ segment(x-12+gait,y-10-liftA,x-5+gait,y-8-liftA,2,'#405276');
+ segment(x+5-gait,y-10-liftB,x+12-gait,y-8-liftB,2,'#405276');
 
  // Casaco azul-marinho
  ctx.fillStyle='#101d3b';
@@ -1359,6 +1358,33 @@ function drawArrow(a){
  segment(-22,0,-29,5,2,'#e7e0ca');
  ctx.restore();
 }
+// Colisões dos projéteis com os elementos do cenário.
+function sceneBurst(x,y,color='#ffe7a0'){
+ for(let k=0;k<22;k++){const a=k*TAU/22;particles.push({x,y,vx:Math.cos(a)*rand(65,245),vy:Math.sin(a)*rand(65,245),gravity:210,life:rand(.35,.9),max:.9,r:rand(2,5),color,type:'spark'});}
+ shake=Math.max(shake,12);flash=Math.max(flash,.18);tone(105,.24,.18,'square',38);tone(620,.1,.08,'triangle',180);
+}
+function hitSceneProps(a,index){
+ // Os nove abajures do lustre podem ser destruídos individualmente.
+ const scale=Math.min(W*.84,760)/760,cx=W/2,top=H*.105;
+ const lamps=[[-180,48,.78],[0,48,.78],[180,48,.78],[-270,82,1],[-162,82,1],[-54,82,1],[54,82,1],[162,82,1],[270,82,1]];
+ for(let n=0;n<lamps.length;n++){
+  if(brokenLamps[n])continue;
+  const [lx,ly,ls]=lamps[n],px=cx+lx*scale,py=top+ly*scale;
+  if(Math.hypot(a.x-px,a.y-py)<24*scale*ls){
+   brokenLamps[n]=true;arrows.splice(index,1);score+=25;combo++;
+   sceneBurst(px,py,n%2?'#9cecff':'#ffe6a0');
+   addText(px,py-28,'CANDEEIRO '+(n+1)+' ESTOUROU! +25','#ffe6a0');updateHUD();return true;
+  }
+ }
+ // O quadro da ema também parte quando uma flecha lhe acerta.
+ const bx=treeWorldX+W*.42-cameraX,by=H*.42;
+ if(!paintingBroken&&Math.abs(a.x-bx)<66&&Math.abs(a.y-by)<77){
+  paintingBroken=true;arrows.splice(index,1);score+=40;combo++;
+  sceneBurst(bx,by,'#d7c09a');addText(bx,by-92,'O QUADRO PARTIU-SE! +40','#f3d9ae');updateHUD();return true;
+ }
+ return false;
+}
+
 function shoot(){
  if(state!=='playing'||shootCooldown>0)return;
  shootCooldown=.34;
@@ -1919,6 +1945,8 @@ if(moveLength>0){
 
 player.x+=moveX*playerSpeed*dt;
 player.y+=moveY*playerSpeed*dt;
+player.walking=moveLength>.08;
+player.facing=moveX<-.08?-1:moveX>.08?1:(player.facing||1);
 
 // O jogador pode avançar continuamente para a direita.
 player.x=Math.max(35,player.x);
@@ -2335,6 +2363,7 @@ spawnTimer=1.65+rand(0,.65);
   a.x+=a.vx*dt;a.y+=a.vy*dt;
   if(arrows.length>55)arrows.splice(0,arrows.length-55);
   a.vy+=170*dt;a.life-=dt;
+  if(hitSceneProps(a,i))continue;
 
   let hit=false;
 
@@ -2551,20 +2580,14 @@ function drawAbajours(){
   ctx.stroke();
  }
 
- // Três abajures superiores
+ // Três abajures superiores e seis inferiores, cada um com estado próprio.
  const superiores=[-180,0,180];
-
- for(const x of superiores){
-  segment(x,25,x,38,3,'#d7b36c');
-  desenharAbajur(x,48,0.78);
+ for(let i=0;i<superiores.length;i++){
+  const x=superiores[i];segment(x,25,x,38,3,'#d7b36c');desenharAbajur(x,48,.78,brokenLamps[i]);
  }
-
- // Seis abajures clássicos inferiores
  const inferiores=[-270,-162,-54,54,162,270];
-
- for(const x of inferiores){
-  segment(x,25,x,57,3,'#d7b36c');
-  desenharAbajur(x,82,1);
+ for(let i=0;i<inferiores.length;i++){
+  const x=inferiores[i],n=i+3;segment(x,25,x,57,3,'#d7b36c');desenharAbajur(x,82,1,brokenLamps[n]);
  }
 
  // Ornamento central
@@ -2601,7 +2624,7 @@ function drawBurstPipe(){
  ctx.restore();
 }
 
-function desenharAbajur(x,y,s=1){
+function desenharAbajur(x,y,s=1,broken=false){
  ctx.save();
  ctx.translate(x,y);
  ctx.scale(s,s);
@@ -2609,16 +2632,12 @@ function desenharAbajur(x,y,s=1){
  // Fio e suporte
  segment(0,-20,0,-8,2,'#d5b16b');
 
- // Luz
- const glow=ctx.createRadialGradient(0,5,2,0,5,55);
- glow.addColorStop(0,'#ffe9a1aa');
- glow.addColorStop(.35,'#ffd56b33');
- glow.addColorStop(1,'#ffd56b00');
-
- ctx.fillStyle=glow;
- ctx.beginPath();
- ctx.arc(0,5,55,0,TAU);
- ctx.fill();
+ // Luz individual: depois de partir, deixa de iluminar o cenário.
+ if(!broken){
+  const glow=ctx.createRadialGradient(0,5,2,0,5,55);
+  glow.addColorStop(0,'#ffe9a1aa');glow.addColorStop(.35,'#ffd56b33');glow.addColorStop(1,'#ffd56b00');
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,5,55,0,TAU);ctx.fill();
+ }
 
  // Cúpula clássica
  const tecido=ctx.createLinearGradient(-24,0,24,0);
@@ -2657,11 +2676,13 @@ function desenharAbajur(x,y,s=1){
  }
 
  // Parte superior
- ctx.fillStyle='#d6b36c';
- ctx.beginPath();
- ctx.ellipse(0,-12,13,3,0,0,TAU);
- ctx.fill();
-
+ ctx.fillStyle='#d6b36c';ctx.beginPath();ctx.ellipse(0,-12,13,3,0,0,TAU);ctx.fill();
+ if(broken){
+  ctx.globalAlpha=.95;ctx.strokeStyle='#c9f7ff';ctx.lineWidth=2;
+  for(let i=0;i<7;i++){const a=i*TAU/7+time*.15;ctx.beginPath();ctx.moveTo(Math.cos(a)*5,Math.sin(a)*5);ctx.lineTo(Math.cos(a)*22,Math.sin(a)*22);ctx.stroke();}
+  ctx.fillStyle='#716c60';ctx.beginPath();ctx.ellipse(0,12,17,4,0,0,TAU);ctx.fill();
+  for(let i=0;i<3;i++){ctx.fillStyle='#a9a69a';ctx.beginPath();ctx.arc(-13+i*13,18+(i%2)*3,2,0,TAU);ctx.fill();}
+ }
  ctx.restore();
 }
 function drawChristmasTree(){
@@ -2884,7 +2905,7 @@ function drawTucano(){
   y=lampY+54;
   const headX=x+8,headY=y-54;
   if(Math.abs(headX-lampX)<19 && Math.abs(headY-lampY)<19){
-   toucanState='falling';toucanFall=0;toucanHitTime=1.35;toucanLampBroken=true;
+   toucanState='falling';toucanFall=0;toucanHitTime=1.35;toucanLampBroken=true;paintingBroken=true;
    shake=Math.max(shake,30);flash=Math.max(flash,1);
    for(let i=0;i<24;i++){const a=i*TAU/24;particles.push({x:lampX,y:lampY,vx:Math.cos(a)*rand(70,230),vy:Math.sin(a)*rand(70,230),life:rand(.35,.9),max:1,size:rand(2,5),color:i%3?'#fff1a8':'#a9f5ff'});}
    tone(95,.28,.28,'square',-70);tone(48,.72,.24,'sawtooth',-45);tone(720,.09,.12,'triangle',-180);
@@ -2950,6 +2971,13 @@ function drawEmaWall(){
   for(let i=0;i<5;i++){ctx.globalAlpha=.2;ctx.fillStyle='#aeb8b7';ctx.beginPath();ctx.arc(Math.sin(time*2+i)*5,-14-((time*20+i*9)%25),3+i,0,TAU);ctx.fill();}
  }else{ctx.shadowColor='#ffe28a';ctx.shadowBlur=18;const glass=ctx.createRadialGradient(-3,-4,1,0,0,13);glass.addColorStop(0,'#fffde0');glass.addColorStop(.55,'#ffe99b');glass.addColorStop(1,'#d7a94c');ctx.fillStyle=glass;ctx.beginPath();ctx.ellipse(0,0,10,13,-.12,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#9b8052';ctx.fillRect(-5,8,10,6);ctx.strokeStyle='#f8e5b1';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(4,-2);ctx.stroke();}
  ctx.restore();
+ // Vidro rachado sobre a imagem: o tucano também parte o quadro ao embater na lâmpada.
+ if(paintingBroken){
+  ctx.strokeStyle='#e7f5e8';ctx.lineWidth=2;ctx.globalAlpha=.9;
+  const cracks=[[-48,-62,-8,-18],[48,-62,8,-18],[-8,-18,-31,39],[8,-18,34,40],[0,-78,0,-18],[-65,0,-8,-18],[65,0,8,-18]];
+  for(const c of cracks){ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(c[2],c[3]);ctx.stroke();}
+  for(let i=0;i<5;i++){ctx.fillStyle='#dffaff';ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(-44+i*20,42);ctx.lineTo(-38+i*20,48);ctx.lineTo(-48+i*20,52);ctx.closePath();ctx.fill();}
+ }
  // pernas finas
  segment(-11,13,-13,36,3,'#7a5b3b');segment(4,15,7,36,3,'#7a5b3b');segment(-13,36,-21,39,2,'#7a5b3b');segment(7,36,15,39,2,'#7a5b3b');
  ctx.restore();
@@ -2958,6 +2986,17 @@ function drawEmaWall(){
 // ============================================
 // DESENHO FINAL
 // ============================================
+
+function drawAmbientDarkness(){
+ const count=brokenLamps.filter(Boolean).length;
+ const darkness=count/9*.42+(paintingBroken?.035:0);
+ if(darkness<=0)return;
+ ctx.save();ctx.fillStyle='rgba(2,7,12,'+darkness+')';ctx.fillRect(0,0,W,H);
+ // Pequena zona de visibilidade à volta do arqueiro, como luz residual.
+ const glow=ctx.createRadialGradient(player.x,player.y-70,18,player.x,player.y-70,Math.max(W*.42,230));
+ glow.addColorStop(0,'rgba(2,7,12,0)');glow.addColorStop(.55,'rgba(2,7,12,.12)');glow.addColorStop(1,'rgba(2,7,12,.62)');
+ ctx.globalCompositeOperation='destination-out';ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);ctx.restore();
+}
 
 function render(){
  ctx.clearRect(0,0,W,H);ctx.save();
@@ -2983,6 +3022,7 @@ if(scooterMan){
  drawScooterMan();
 }
  drawFlood();
+ drawAmbientDarkness();
  drawBlood();
 
 // Desenhar zombies
