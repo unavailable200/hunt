@@ -62,7 +62,7 @@ button:active{transform:scale(.96)}
  </div>
 </header>
 <div id="banner">KIBOAS PÂNTANO</div>
-<div id="hint">PC: WASD/setas para andar · J salta perto de inimigos · SHIFT esquiva · rato/ESPAÇO dispara | Telemóvel: arrasta para andar/apontar; toca para disparar</div>
+<div id="hint">PC: WASD/setas para andar · W cria fogueira · J salta perto de inimigos · SHIFT esquiva · rato/ESPAÇO dispara | Telemóvel: arrasta para andar/apontar; toca para disparar</div>
 
 
 
@@ -102,7 +102,7 @@ let combo=0,spawned=0,waveTotal=8,spawnTimer=0;
 let sound=true,audio=null,master=null;
 let player,aim={x:0,y:0};
 let touchMoveX=0,touchMoveY=0,touchPointer=null,touchStart={x:0,y:0},touchMoved=false;
-let arrows=[],arrowVolleyQueue=[],houseShots=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloodPools=[];
+let arrows=[],arrowVolleyQueue=[],houseShots=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloodPools=[],campfires=[];
 let houseShotCooldown=0;
  let ants = [];
 let antSpawnTimer = 20;
@@ -262,7 +262,7 @@ function begin(){
  score=0;level=1;lives=5;kills=0;combo=0;
  cameraX=0;
 waveTotal=7;spawned=0;spawnTimer=.8;
-zombies=[];ghosts=[];ladies=[];ants=[];toucanState='flying';toucanFall=0;toucanHitTime=0;toucanLampBroken=false;arrows=[];arrowVolleyQueue=[];houseShots=[];houseShotCooldown=0;particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];drivingVan=null;
+zombies=[];ghosts=[];ladies=[];ants=[];campfires=[];toucanState='flying';toucanFall=0;toucanHitTime=0;toucanLampBroken=false;arrows=[];arrowVolleyQueue=[];houseShots=[];houseShotCooldown=0;particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];drivingVan=null;
 antSpawnTimer=20;
 vanTimer=12;
  scooterMan=null;
@@ -281,6 +281,40 @@ receptionistTimer=3;
 
  audioInit();if('speechSynthesis'in window){speechSynthesis.cancel();choosePtVoice();}
  announce('O PÂNTANO ESTÁ VIVO!');updateHUD();
+}
+
+function makeCampfire(){
+ if(state!=='playing'||drivingVan)return;
+ const nearby=campfires.find(f=>Math.abs(f.x-player.x)<90&&Math.abs(f.y-player.y)<55&&f.life>0);
+ if(nearby){announce('JÁ HÁ UMA FOGUEIRA A ARDER AQUI!');return;}
+ const fire={x:clamp(player.x+((player.facing||1)*95),35,W-35),y:clamp(player.y,H*.58,H*.86),life:18,max:18,phase:rand(0,TAU)};
+ campfires.push(fire);
+ if(campfires.length>5)campfires.shift();
+ burst(fire.x,fire.y-8,20,'#9b5730',.7);
+ fireBurst(fire.x,fire.y-22,28);
+ addText(fire.x,fire.y-78,'FOGUEIRA ACESA!','#ffd36b');
+ announce('FOGUEIRA ACESA!');tone(145,.22,.08,'sawtooth',65);
+}
+
+function drawCampfires(){
+ for(const f of campfires){
+  const flick=Math.sin(time*13+f.phase)*3;
+  const fade=Math.min(1,f.life/2);
+  ctx.save();ctx.globalAlpha=fade;
+  ctx.fillStyle='#080b08aa';ctx.beginPath();ctx.ellipse(f.x,f.y+5,43,9,0,0,TAU);ctx.fill();
+  // Lenha cruzada
+  segment(f.x-24,f.y,f.x+22,f.y-8,9,'#49301e');
+  segment(f.x-17,f.y-8,f.x+24,f.y+1,8,'#684126');
+  // Chamas em camadas
+  for(let i=0;i<5;i++){
+   const ox=(i-2)*10, h=24+(i%3)*9+Math.sin(time*17+i+f.phase)*7;
+   ctx.fillStyle=i%2?'#f05a1b':'#ffb52e';ctx.beginPath();
+   ctx.moveTo(f.x+ox-8,f.y-5);ctx.quadraticCurveTo(f.x+ox-13,f.y-h*.55,f.x+ox+flick,f.y-h);
+   ctx.quadraticCurveTo(f.x+ox+13,f.y-h*.55,f.x+ox+8,f.y-5);ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle='#fff0a0';ctx.beginPath();ctx.ellipse(f.x,f.y-13,8,17,0,0,TAU);ctx.fill();
+  ctx.restore();
+ }
 }
 
 function spawnZombie(){
@@ -1931,6 +1965,7 @@ function toggleVan(){
 
 addEventListener('keydown',e=>{
 
+ if(e.code==='KeyW'&&!e.repeat){makeCampfire();}
  if(e.code==='KeyE'&&!e.repeat){e.preventDefault();toggleVan();return;}
  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();if(!e.repeat)archerDash();}
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Enter','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){
@@ -2015,6 +2050,7 @@ if(player.x>W*.65){
 
  // Deslocar os elementos do mundo para a esquerda.
  for(const z of zombies)z.x-=dx;
+ for(const f of campfires)f.x-=dx;
  for(const g of ghosts)g.x-=dx;
  for(const l of ladies)l.x-=dx;
  for(const a of ants)a.x-=dx;
@@ -2523,6 +2559,8 @@ if(!hit){
   }
  }
 
+ // Fogueiras: ardem durante alguns segundos e incendeiam zombies que passam perto.
+ for(let i=campfires.length-1;i>=0;i--){campfires[i].life-=dt;if(campfires[i].life<=0)campfires.splice(i,1);}
  // Zombies: continuam a avançar e passam a boiar durante a enchente.
  for(let i=zombies.length-1;i>=0;i--){
   const z=zombies[i];
@@ -2535,6 +2573,22 @@ if(!hit){
   }
 
   z.x-=z.speed*dt;
+  if(z.burning){
+   z.burnTime-=dt;z.burnTick=(z.burnTick||0)-dt;
+   if(Math.random()<dt*12)fireBurst(z.x+rand(-14,14),z.y-rand(15,75),2);
+   if(z.burnTick<=0&&z.burnTime>0){z.burnTick=.65;z.hp--;}
+   if(z.burnTime<=0||z.hp<=0){
+    z.dead=true;z.fall=0;kills++;score+=85;combo++;
+    addText(z.x,z.y-120,'ZOMBIE QUEIMADO! +85','#ff9b35');
+    burst(z.x,z.y-45,35,'#f05a1b',1.3);fireBurst(z.x,z.y-55,35);addBlood(z.x,z.y,.8);
+    if(kills%8===0){level++;waveTotal+=6;score+=level*100;announce('NOVA FASE '+level);}
+    updateHUD();continue;
+   }
+  }
+  if(!z.burning){
+   const pit=campfires.find(f=>Math.abs(f.x-z.x)<48&&Math.abs(f.y-z.y)<38);
+   if(pit){z.burning=true;z.burnTime=3.4;z.burnTick=.1;z.hp=Math.max(z.hp,3);z.phase+=Math.PI;addText(z.x,z.y-120,'AAAH! ESTOU A ARDER!','#ff7835');fireBurst(z.x,z.y-48,24);tone(720,.22,.08,'sawtooth',180);speakRandom(pain['pt-PT'],'normal',true);}
+  }
 
   const floating=floodActive?Math.sin(time*4+z.phase)*9-22*floodStrength:0;
   z.y=z.baseY+Math.sin(time*3+z.phase)*3+floating;
@@ -3204,6 +3258,7 @@ if(scooterMan){
  drawBlood();
 
 // Desenhar zombies
+drawCampfires();
 for(const z of zombies){
  drawZombie(z);
 }
