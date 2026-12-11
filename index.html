@@ -62,7 +62,7 @@ button:active{transform:scale(.96)}
  </div>
 </header>
 <div id="banner">KIBOAS PÂNTANO</div>
-<div id="hint">PC: WASD/setas para andar · J salta apenas perto de um inimigo · rato/ESPAÇO dispara | Telemóvel: arrasta para andar e apontar; toca para disparar</div>
+<div id="hint">PC: WASD/setas para andar · J salta perto de inimigos · SHIFT esquiva · rato/ESPAÇO dispara | Telemóvel: arrasta para andar/apontar; toca para disparar</div>
 
 
 
@@ -3005,13 +3005,16 @@ function drawEmaWall(){
 
 function drawAmbientDarkness(){
  const count=brokenLamps.filter(Boolean).length;
- const darkness=count/9*.42+(paintingBroken?.035:0);
+ const darkness=count/9*.46+(paintingBroken?.035:0);
  if(darkness<=0)return;
- ctx.save();ctx.fillStyle='rgba(2,7,12,'+darkness+')';ctx.fillRect(0,0,W,H);
- // Pequena zona de visibilidade à volta do arqueiro, como luz residual.
- const glow=ctx.createRadialGradient(player.x,player.y-70,18,player.x,player.y-70,Math.max(W*.42,230));
- glow.addColorStop(0,'rgba(2,7,12,0)');glow.addColorStop(.55,'rgba(2,7,12,.12)');glow.addColorStop(1,'rgba(2,7,12,.62)');
- ctx.globalCompositeOperation='destination-out';ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);ctx.restore();
+ ctx.save();
+ // Cada candeeiro partido retira luz ao cenário; o efeito acumula-se.
+ ctx.fillStyle='rgba(2,7,12,'+darkness+')';ctx.fillRect(0,0,W,H);
+ // A luz residual da lua e do arqueiro mantém o cenário legível.
+ const moon=ctx.createRadialGradient(W*.78,H*.19,5,W*.78,H*.19,Math.max(W*.34,190));
+ moon.addColorStop(0,'rgba(185,205,190,.10)');moon.addColorStop(1,'rgba(185,205,190,0)');
+ ctx.fillStyle=moon;ctx.fillRect(0,0,W,H);
+ ctx.restore();
 }
 
 function render(){
