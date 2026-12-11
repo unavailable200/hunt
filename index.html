@@ -62,7 +62,7 @@ button:active{transform:scale(.96)}
  </div>
 </header>
 <div id="banner">KIBOAS PÂNTANO</div>
-<div id="hint">PC: WASD/setas para andar · W cria fogueira · R bomba nuclear · J salta perto de inimigos · SHIFT esquiva · rato/ESPAÇO dispara | Telemóvel: arrasta para andar/apontar; toca para disparar</div>
+<div id="hint">PC: WASD/setas para andar · W cria fogueira · V alterna 2D/3D · R bomba nuclear · J salta perto de inimigos · SHIFT esquiva · rato/ESPAÇO dispara | Telemóvel: arrasta para andar/apontar; toca para disparar</div>
 
 
 
@@ -117,7 +117,7 @@ let scooterManTimer = 12;
 let shake=0,flash=0,shootCooldown=0,language='pt-PT',ptVoice=null;
 let nuclearBlast=null,archerDirty=false;
 // Câmara pseudo-3D com transição suave e clima dinâmico.
-let view3D=0,view3DTarget=0,rainTimer=38,rainIntensity=0,lightningFlash=0,lightningTimer=11;
+let view3D=0,view3DTarget=0,rainTimer=38,rainIntensity=0,lightningFlash=0,lightningTimer=11,lightningX=0,lightningY=0;
 let gasTimer=0,gasClouds=[],lastVoice=0;
 let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
 let lampWetTime=0,lampShorted=false,lampFlickerUntil=0,lampSparkTimer=0,lampFallen=false;
@@ -1097,7 +1097,7 @@ function drawRainAndLightning(){
  for(let i=0;i<150;i++){const x=(i*83+time*470*(.7+(i%5)*.1))%(W+40)-20,y=(i*47+time*760*(.8+(i%4)*.1))%(H+80)-40;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y+22);ctx.stroke();}
  ctx.globalAlpha=rainIntensity*.2;ctx.strokeStyle='#bce8e7';
  for(let i=0;i<28;i++){const x=(i*149+time*38)%(W+20)-10,y=H*(.79+(i%7)*.027);ctx.beginPath();ctx.ellipse(x,y,5+(i%4)*3,1.4,0,0,TAU);ctx.stroke();}
- if(lightningFlash>0){ctx.globalAlpha=lightningFlash*.55;ctx.fillStyle='#d9edff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=lightningFlash;ctx.strokeStyle='#f0f7ff';ctx.lineWidth=3;const sx=W*(.18+(Math.sin(time*1.7)+1)*.27);ctx.beginPath();ctx.moveTo(sx,0);let x=sx,y=0;for(let i=0;i<7;i++){x+=rand(-35,35);y+=H*.075;ctx.lineTo(x,y);}ctx.stroke();}
+ if(lightningFlash>0){ctx.globalAlpha=lightningFlash*.55;ctx.fillStyle='#d9edff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=lightningFlash;ctx.strokeStyle='#f0f7ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(lightningX,0);let x=lightningX,y=0;for(let i=0;i<9;i++){x+=(i%2?1:-1)*(18+Math.sin(i*8+lightningY)*16);y=lightningY*(i+1)/9;ctx.lineTo(x,y);}ctx.stroke();ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28,y+32);ctx.stroke();}
  ctx.restore();
 }
 function drawGround(){
@@ -2214,7 +2214,7 @@ function update(dt){
  if(rainTimer<=0){rainIntensity=rainIntensity>.1?0:1;rainTimer=rainIntensity?rand(13,20):rand(34,52);if(rainIntensity){announce('TEMPESTADE NO PÂNTANO!');tone(95,.55,.055,'sawtooth',48);}}
  if(lightningFlash>0)lightningFlash=Math.max(0,lightningFlash-dt*2.8);
  lightningTimer-=dt;
- if(rainIntensity>.1&&lightningTimer<=0){lightningFlash=rand(.55,1);lightningTimer=rand(7,13);shake=Math.max(shake,5);tone(48,.75,.12,'sawtooth',25);}
+ if(rainIntensity>.1&&lightningTimer<=0){lightningFlash=rand(.55,1);lightningTimer=rand(7,13);lightningX=rand(W*.12,W*.88);lightningY=rand(H*.56,H*.84);shake=Math.max(shake,5);tone(48,.75,.12,'sawtooth',25);const victim=zombies.find(z=>!z.dead&&Math.abs(z.x-lightningX)<95&&Math.abs(z.y-lightningY)<90);if(victim){victim.dead=true;victim.fall=0;kills++;score+=125;burst(victim.x,victim.y-35,32,'#d9edff',1.2);addText(victim.x,victim.y-110,'ATINGIDO POR UM RAIO! +125','#d9edff');updateHUD();}}
  if(nuclearBlast){nuclearBlast.age+=dt;if(nuclearBlast.age>=nuclearBlast.duration)nuclearBlast=null;}
  dashTime=Math.max(0,dashTime-dt);dashCooldown=Math.max(0,dashCooldown-dt);
  houseShotCooldown=Math.max(0,houseShotCooldown-dt);
@@ -2803,7 +2803,7 @@ if(!hit){
  }
 
  // Fogueiras: ardem durante alguns segundos e incendeiam zombies que passam perto.
- for(let i=campfires.length-1;i>=0;i--){campfires[i].life-=dt;if(campfires[i].life<=0)campfires.splice(i,1);}
+ for(let i=campfires.length-1;i>=0;i--){const f=campfires[i];f.life-=dt*(rainIntensity>.5?1.55:1);if(rainIntensity>.5&&!f.rainWarned){f.rainWarned=true;addText(f.x,f.y-125,'A CHUVA ESTÁ A APAGAR A FOGUEIRA!','#bce8e7');}if(rainIntensity<.1)f.rainWarned=false;if(f.life<=0){if(f.rainWarned)addText(f.x,f.y-35,'FOGUEIRA APAGADA PELA CHUVA','#bce8e7');campfires.splice(i,1);}}
  // Zombies: continuam a avançar e passam a boiar durante a enchente.
  for(let i=zombies.length-1;i>=0;i--){
   const z=zombies[i];
