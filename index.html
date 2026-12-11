@@ -118,6 +118,7 @@ let gasTimer=0,gasClouds=[],lastVoice=0;
 let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
 let lampWetTime=0,lampShorted=false,lampFlickerUntil=0,lampSparkTimer=0,lampFallen=false;
 let brokenLamps=Array(9).fill(false),paintingBroken=false;
+let dashTime=0,dashCooldown=0,dashDir={x:1,y:0};
 let toucanState='flying',toucanFall=0,toucanHitTime=0,toucanLampBroken=false;
 let ladySpawnTimer=18;
 
@@ -269,7 +270,7 @@ receptionistTimer=3;
  gasTimer=0;shake=0;flash=0;shootCooldown=0;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
  lampWetTime=0;lampShorted=false;lampFlickerUntil=0;lampSparkTimer=0;lampFallen=false;
- brokenLamps=Array(9).fill(false);paintingBroken=false;
+ brokenLamps=Array(9).fill(false);paintingBroken=false;dashTime=0;dashCooldown=0;dashDir={x:1,y:0};
  ladySpawnTimer=rand(14,22);
  state='playing';language='pt-PT';
  mobileFireHeld=false;mobileHouseHeld=false;
@@ -1181,6 +1182,7 @@ ctx.translate(-x,-y);
 
  // Pernas articuladas: alternam passada, joelhos e botas quando o arqueiro anda.
  const gait=player.walking?Math.sin(time*13)*11:0;
+ if(dashTime>0){ctx.globalAlpha=.72;ctx.strokeStyle='#b8e9d8';ctx.lineWidth=3;for(let i=0;i<3;i++){segment(x-35-i*10,y-24-i*9,x-8-i*10,y-24-i*9,2,'#b8e9d8');}}
  const liftA=player.walking?Math.max(0,Math.cos(time*13))*4:0;
  const liftB=player.walking?Math.max(0,-Math.cos(time*13))*4:0;
  limb([[x-7,y-17],[x-10+gait,y-8-liftA],[x-13+gait*1.35,y-1-liftA]],9,'#101d3b');
@@ -1889,8 +1891,19 @@ const playerSpeed=260;
 const jumpForce=390;
 const gravity=1320;
 
+function archerDash(){
+ if(state!=='playing'||dashCooldown>0)return;
+ let dx=(keys['ArrowRight']||keys['KeyD']?1:0)-(keys['ArrowLeft']||keys['KeyA']?1:0)+touchMoveX;
+ let dy=(keys['ArrowDown']||keys['KeyS']?1:0)-(keys['ArrowUp']||keys['KeyW']?1:0)+touchMoveY;
+ const len=Math.hypot(dx,dy)||1;dashDir={x:dx/len,y:dy/len};
+ dashTime=.22;dashCooldown=2.8;
+ for(let i=0;i<10;i++)particles.push({x:player.x-rand(0,20),y:player.y-rand(8,55),vx:-dashDir.x*rand(50,150),vy:-rand(10,70),gravity:25,life:.32,max:.32,r:rand(2,5),color:i%2?'#e7d5a5':'#83c8b0',type:'spark'});
+ tone(240,.12,.045,'triangle',520);
+}
+
 addEventListener('keydown',e=>{
 
+ if(e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();if(!e.repeat)archerDash();}
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Enter','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){
   e.preventDefault();
  }
@@ -1923,6 +1936,7 @@ addEventListener('keyup',e=>{
 let gasVoiceTimer=0;
 function update(dt){
  time+=dt;
+ dashTime=Math.max(0,dashTime-dt);dashCooldown=Math.max(0,dashCooldown-dt);
  houseShotCooldown=Math.max(0,houseShotCooldown-dt);
  if(state!=='playing')return;
 // MOVIMENTO HORIZONTAL E PROFUNDIDADE
@@ -1943,8 +1957,10 @@ if(moveLength>0){
  moveY/=moveLength;
 }
 
-player.x+=moveX*playerSpeed*dt;
-player.y+=moveY*playerSpeed*dt;
+const dashBoost=dashTime>0?3.15:1;
+if(dashTime>0){moveX=dashDir.x;moveY=dashDir.y;}
+player.x+=moveX*playerSpeed*dashBoost*dt;
+player.y+=moveY*playerSpeed*dashBoost*dt;
 player.walking=moveLength>.08;
 player.facing=moveX<-.08?-1:moveX>.08?1:(player.facing||1);
 
@@ -2288,8 +2304,8 @@ for(let i=ants.length-1;i>=0;i--){
  a.x-=a.speed*dt;
  a.y=a.baseY+Math.sin(time*5+a.phase)*5;
 
- // Se a formiga chegar ao jogador, perde uma vida
- if(a.x<player.x+45){
+ // Uma esquiva rápida também permite atravessar a linha de ataque da formiga.
+ if(a.x<player.x+45&&dashTime<=0){
   ants.splice(i,1);
   lives--;
   combo=0;
@@ -2445,7 +2461,7 @@ if(!hit){
   const touchingZombie =
    Math.abs(distanceX) < 38 &&
    Math.abs(distanceY) < 32 + z.scale * 8 &&
-   player.jumpHeight < 28;
+   player.jumpHeight < 28 && dashTime<=0;
 
   if(touchingZombie){
    zombies.splice(i,1);
