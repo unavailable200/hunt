@@ -360,7 +360,16 @@ function drawCampfires(){
   const core=ctx.createRadialGradient(f.x,f.y-30,2,f.x,f.y-30,38*f.power);
   core.addColorStop(0,'#fffbd1');core.addColorStop(.3,'#ffcf45');core.addColorStop(1,'#ff4a0800');
   ctx.fillStyle=core;ctx.beginPath();ctx.arc(f.x,f.y-30,38*f.power,0,TAU);ctx.fill();
-  // Fumo escuro e faíscas a subir.
+  // Grande coluna de fumo escuro, em camadas e com deriva lateral.
+  for(let i=0;i<30;i++){
+   const age=(time*24+i*17)%290,drift=Math.sin(time*1.25+i*1.7+f.phase)*(12+age*.16);
+   const sx=f.x+drift,sy=f.y-105*f.power-age,r=(10+(i%6)*3+age*.035)*f.power;
+   ctx.globalAlpha=fade*(.22+(1-age/330)*.24);
+   const plume=ctx.createRadialGradient(sx-r*.2,sy-r*.2,1,sx,sy,r*1.8);
+   plume.addColorStop(0,'#555951aa');plume.addColorStop(.42,'#343a36a0');plume.addColorStop(1,'#20262200');
+   ctx.fillStyle=plume;ctx.beginPath();ctx.arc(sx,sy,r*1.8,0,TAU);ctx.fill();
+  }
+  ctx.globalAlpha=fade;
   for(let i=0;i<12;i++){
    const drift=Math.sin(time*1.7+i*2.4)*20;
    const sy=f.y-100*f.power-((time*38+i*29)%130);
@@ -664,7 +673,7 @@ function spawnReceptionists(){
    speed:85,
    phase:rand(0,TAU),
    cigarette:0,
-   smoke:0
+   smoke:0,jacketOff:false,burning:false,burnTime:0,burnTick:0
   },
   {
    x:-160,
@@ -672,7 +681,7 @@ function spawnReceptionists(){
    speed:95,
    phase:rand(0,TAU),
    cigarette:0,
-   smoke:0
+   smoke:0,jacketOff:true,burning:false,burnTime:0,burnTick:0
   }
  );
 
@@ -762,11 +771,13 @@ function drawReceptionist(r){
  segment(-18+walk,-2,-7+walk,-2,6,'#30251f');
  segment(9-walk,-2,19-walk,-2,6,'#30251f');
 
- // Casaco azul-marinho
+ // Um rececionista tira o casaco e fica de camisa branca e gravata.
+ if(!r.jacketOff){
  ctx.fillStyle='#101d3b';
  ctx.beginPath();
  ctx.roundRect(-15,-59,30,48,5);
  ctx.fill();
+ }
 
  // Camisa branca
  ctx.fillStyle='#ffffff';
@@ -792,7 +803,8 @@ function drawReceptionist(r){
  ctx.closePath();
  ctx.fill();
 
- // Lapelas
+ // Lapelas do casaco.
+ if(!r.jacketOff){
  ctx.fillStyle='#192b50';
  ctx.beginPath();
  ctx.moveTo(-15,-59);
@@ -811,6 +823,7 @@ function drawReceptionist(r){
  // Botões
  circle(9,-34,1.5,'#d7ad65');
  circle(9,-25,1.5,'#d7ad65');
+ }
 
  // Cabeça
  circle(0,-75,17,'#c7a77b');
@@ -869,14 +882,14 @@ function drawReceptionist(r){
 
  ctx.restore();
 
- // FUMO ANIMADO
- for(let i=0;i<4;i++){
+ // Fumo animado e mais denso do cigarro.
+ for(let i=0;i<7;i++){
 
   const sx=43+Math.sin(time*2+i+r.phase)*5;
   const sy=-75-i*11-(time*12%12);
 
-  ctx.globalAlpha=.35-i*.065;
-  ctx.strokeStyle='#d5ded2';
+  ctx.globalAlpha=.42-i*.045;
+  ctx.strokeStyle='#c9d0c8';
   ctx.lineWidth=2;
 
   ctx.beginPath();
@@ -2420,9 +2433,16 @@ for(let i=receptionists.length-1;i>=0;i--){
  // Movimento no sentido contrário aos zombies
  r.x+=r.speed*dt;
 
- // Animação do fumo
- r.smoke+=dt;
- r.cigarette+=dt;
+ // Animação do cigarro e deteção de fogueiras.
+ r.smoke+=dt;r.cigarette+=dt;
+ if(!r.burning){
+  const fire=campfires.find(f=>Math.abs(f.x-r.x)<125&&Math.abs(f.y-r.y)<105&&f.life>0);
+  if(fire){r.burning=true;r.burnTime=5.2;r.burnTick=.15;addText(r.x,r.y-150,'O RECEPCIONISTA PEGOU FOGO!','#ff7835');fireBurst(r.x,r.y-45,38);tone(180,.35,.08,'sawtooth',65);announce('O RECEPCIONISTA ESTÁ A ARDER!');speakRandom(['AAAAH! O MEU FATO!','SOCORRO! ESTOU A ARDER!','A RECEÇÃO ESTÁ FECHADA!'],'normal',true);}
+ }else{
+  r.burnTime-=dt;r.burnTick-=dt;
+  if(r.burnTick<=0){r.burnTick=.55;fireBurst(r.x+rand(-18,18),r.y-35,9);tone(210,.1,.025,'sawtooth',95);if(Math.random()<.35)speakRandom(['AI! AI! QUE CALOR!','APAGUEM-ME!','ISTO NÃO ESTAVA NO CONTRATO!'],'normal',false);}
+  if(r.burnTime<=0){burst(r.x,r.y-35,38,'#55504a',1.1);fireBurst(r.x,r.y-35,24);score+=125;kills++;combo++;addText(r.x,r.y-125,'RECEPCIONISTA CARBONIZADO! +125','#ffad55');receptionists.splice(i,1);updateHUD();continue;}
+ }
 
  // Remover quando saírem do ecrã
  if(r.x>W+100){
@@ -3436,6 +3456,7 @@ drawAbajours();
  for(const v of vans){drawVan(v);if(v.burning)drawBurningEffect(v.x,v.y-65,1.45,v.burnTime);}
  for(const r of receptionists){
  drawReceptionist(r);
+ if(r.burning)drawBurningEffect(r.x,r.y,1.18,r.burnTime);
 }
  // Senhor gordo de trotinete
 if(scooterMan){
