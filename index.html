@@ -3443,6 +3443,7 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('pointerup',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;}});
 canvas.addEventListener('pointercancel',()=>{mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;});
+addEventListener('pointerup',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;}});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
 // Botões direcionais: funcionam enquanto o dedo estiver pressionado.
