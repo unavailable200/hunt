@@ -563,7 +563,7 @@ receptionistTimer=3;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
  ladySpawnTimer=rand(14,22);
  state='playing';language='pt-PT';
- mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;
+ mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;pointerMoveActive=false;
  Object.keys(keys).forEach(k=>keys[k]=false);
  $('start').classList.add('hide');$('pause').classList.add('hide');$('end').classList.add('hide');
 
@@ -2365,6 +2365,7 @@ addEventListener('keydown',e=>{
   e.preventDefault();
  }
 
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'].includes(e.code))pointerMoveActive=false;
  keys[e.code]=true;
 
  // Saltar com a tecla J
@@ -2412,7 +2413,7 @@ if(keys['ArrowDown']||keys['KeyS']) moveY+=1;
 if(pointerMoveActive){
  const tx=pointerMoveX-player.x,ty=pointerMoveY-player.y;
  const distance=Math.hypot(tx,ty);
- if(distance>12){moveX+=tx/distance;moveY+=ty/distance;}
+ if(distance>12){moveX+=tx/distance;moveY+=ty/distance;}else{pointerMoveActive=false;}
 }
 
 // Movimento diagonal sem ganhar velocidade extra
@@ -3453,17 +3454,11 @@ canvas.addEventListener('pointerdown',e=>{
  }
 });
 canvas.addEventListener('pointerup',e=>{
- if(e.pointerType==='touch'||e.pointerType==='pen'||e.pointerType==='mouse'){
-  pointerMoveActive=false;
-  if(e.pointerType==='touch'||e.pointerType==='pen'){mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;}
- }
+ if(e.pointerType==='touch'||e.pointerType==='pen'){mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;}
 });
 canvas.addEventListener('pointercancel',()=>{pointerMoveActive=false;mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;});
 addEventListener('pointerup',e=>{
- if(e.pointerType==='touch'||e.pointerType==='pen'||e.pointerType==='mouse'){
-  pointerMoveActive=false;
-  if(e.pointerType==='touch'||e.pointerType==='pen'){mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;}
- }
+ if(e.pointerType==='touch'||e.pointerType==='pen'){mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;}
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
