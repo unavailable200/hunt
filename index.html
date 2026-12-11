@@ -3066,7 +3066,7 @@ function drawLampRepairman(){
  }
  // O técnico sobe, trabalha e acaba por dormir atravessado num degrau.
  const climbing=m.phase==='arriving'||m.phase==='repairing';
- const px=climbing?ladderX+(m.x-ladderX)*.12:ladderX+5;
+ const px=(m.phase==='arriving'||m.phase==='leaving')?m.x:ladderX+5;
  const py=m.phase==='sleeping'?H*.30:(m.phase==='repairing'?H*.32:H*.57);
  ctx.translate(px,py);
  if(m.phase==='sleeping'){
