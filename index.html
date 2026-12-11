@@ -424,6 +424,12 @@ function resize(){
 
  const mobile=W<=600;
 
+ // Instruções adequadas ao dispositivo; os controlos táteis visuais ficam ocultos.
+ const hint=$('hint');
+ if(hint) hint.textContent=mobile
+  ? 'Toque no cenário para caminhar e disparar · Mantenha o dedo pressionado para lançar bombas'
+  : 'WASD/setas: mover · J: saltar · Clique esquerdo: fogo · Clique direito: bomba';
+
  player={
   x:mobile?W*.13:W*.14,
   y:mobile?H*.78:H*.72,
@@ -3444,6 +3450,9 @@ canvas.addEventListener('pointermove',e=>{
 });
 canvas.addEventListener('pointerdown',e=>{
  if(state!=='playing')return;
+ // Captura o ponteiro para continuar a receber movimento e libertação
+ // mesmo quando o dedo/rato sai dos limites do canvas.
+ try{canvas.setPointerCapture(e.pointerId);}catch(_){}
  pointer(e);
  if(e.pointerType==='touch'||e.pointerType==='pen'){
   e.preventDefault();pointerMoveActive=true;pointerMoveX=aim.x;pointerMoveY=aim.y;
