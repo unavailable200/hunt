@@ -235,31 +235,6 @@ button:active{transform:scale(.96)}
 
 const canvas=document.getElementById('canvas');
 const ctx=canvas.getContext('2d');
-// Compatibilidade e protecção das primitivas Canvas 2D.
-if(ctx){
- const nativeEllipse=typeof ctx.ellipse==='function'?ctx.ellipse.bind(ctx):null;
- ctx.ellipse=function(x,y,rx,ry,rotation,start,end,anticlockwise){
-  x=Number(x);y=Number(y);rx=Math.abs(Number(rx));ry=Math.abs(Number(ry));
-  rotation=Number(rotation)||0;start=Number(start)||0;end=Number(end)||0;
-  if(![x,y,rx,ry,rotation,start,end].every(Number.isFinite))return;
-  if(nativeEllipse){nativeEllipse(x,y,rx,ry,rotation,start,end,!!anticlockwise);return;}
-  if(rx===0||ry===0)return;
-  this.save();this.translate(x,y);this.rotate(rotation);this.scale(rx,ry);
-  this.arc(0,0,1,start,end,!!anticlockwise);this.restore();
- };
- if(typeof ctx.roundRect!=='function'){
-  ctx.roundRect=function(x,y,w,h,r=0){
-   x=Number(x);y=Number(y);w=Number(w);h=Number(h);
-   if(![x,y,w,h].every(Number.isFinite))return;
-   if(w<0){x+=w;w=-w;}if(h<0){y+=h;h=-h;}
-   r=Array.isArray(r)?r[0]:r;r=Math.max(0,Math.min(Number(r)||0,w/2,h/2));
-   this.moveTo(x+r,y);this.lineTo(x+w-r,y);this.quadraticCurveTo(x+w,y,x+w,y+r);
-   this.lineTo(x+w,y+h-r);this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-   this.lineTo(x+r,y+h);this.quadraticCurveTo(x,y+h,x,y+h-r);
-   this.lineTo(x,y+r);this.quadraticCurveTo(x,y,x+r,y);this.closePath();
-  };
- }
-}
 const $=id=>document.getElementById(id);
 const TAU=Math.PI*2;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -3250,17 +3225,7 @@ function loop(ts){
  // Delta limitado: evita saltos de física após bloqueios momentâneos do separador.
  const dt=Math.min(.02,(ts-(last||ts))/1000);
  last=ts;
- if(!document.hidden){
-  try{update(dt);render();}
-  catch(err){
-   console.error('Erro no ciclo do KIBOAS PÂNTANO:',err);
-   try{
-    ctx.setTransform(D,0,0,D,0,0);ctx.fillStyle='#071713';ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 16px Arial';
-    ctx.fillText('O jogo encontrou um erro. Consulte a consola.',W/2,H/2);
-   }catch(drawErr){console.error(drawErr);}
-  }
- }
+ if(!document.hidden){update(dt);render();}
  requestAnimationFrame(loop);
 }
 document.addEventListener('visibilitychange',()=>{last=0;});
