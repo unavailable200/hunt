@@ -108,6 +108,7 @@ let houseShotCooldown=0;
 let antSpawnTimer = 20;
 let vans=[];
 let vanTimer=12;
+let drivingVan=null;
  let receptionists=[];
 let receptionistTimer=3;
  // SENHOR GORDO DE TROTINETE
@@ -261,7 +262,7 @@ function begin(){
  score=0;level=1;lives=5;kills=0;combo=0;
  cameraX=0;
 waveTotal=7;spawned=0;spawnTimer=.8;
-zombies=[];ghosts=[];ladies=[];ants=[];toucanState='flying';toucanFall=0;toucanHitTime=0;toucanLampBroken=false;arrows=[];arrowVolleyQueue=[];houseShots=[];houseShotCooldown=0;particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
+zombies=[];ghosts=[];ladies=[];ants=[];toucanState='flying';toucanFall=0;toucanHitTime=0;toucanLampBroken=false;arrows=[];arrowVolleyQueue=[];houseShots=[];houseShotCooldown=0;particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];drivingVan=null;
 antSpawnTimer=20;
 vanTimer=12;
  scooterMan=null;
@@ -876,6 +877,13 @@ function drawVan(v){
  ctx.fillStyle='#a7ada5';ctx.fillRect(105,-18,17,5);ctx.fillRect(-122,-18,12,5);
  ctx.fillStyle='#d52222';ctx.fillRect(-119,-91,7,26);ctx.fillStyle='#ffcf79';ctx.fillRect(-119,-61,7,7);
  ctx.fillStyle='#69736e';ctx.fillRect(-132,-12,12,5);ctx.fillStyle='#202725';ctx.fillRect(-135,-11,5,3);
+ // Archer visível ao volante quando está a conduzir.
+ if(v.driving){
+  ctx.fillStyle='#18221f';ctx.beginPath();ctx.arc(66,-88,10,0,TAU);ctx.fill();
+  ctx.fillStyle='#d5ad88';ctx.beginPath();ctx.arc(68,-91,7,0,TAU);ctx.fill();
+  ctx.fillStyle='#263b55';ctx.fillRect(61,-83,14,13);
+  ctx.strokeStyle='#a9b5ad';ctx.lineWidth=2;ctx.beginPath();ctx.arc(71,-59,13,Math.PI,TAU);ctx.stroke();
+ }
  // Identidade comercial: nome mantido e corrigido para WANDERLEY EXPRESS.
  ctx.fillStyle='#d9ded8';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.shadowColor='#ffffff';ctx.shadowBlur=3;
  ctx.fillText('WANDERLEY EXPRESS',-12,-39);ctx.shadowBlur=0;
@@ -1903,8 +1911,27 @@ function archerDash(){
  tone(240,.12,.045,'triangle',520);
 }
 
+function toggleVan(){
+ if(state!=='playing')return;
+ if(drivingVan){
+  const v=drivingVan;v.driving=false;v.phase='stop';v.timer=0;
+  drivingVan=null;
+  player.x=clamp(v.x-35,35,W-45);player.y=clamp(v.y+H*.10,H*.53,H*.86);
+  announce('SAÍSTE DA CARRINHA!');
+  tone(180,.12,.05,'triangle',110);
+  return;
+ }
+ const v=vans.find(v=>Math.abs(v.x-player.x)<190&&Math.abs(v.y-player.y)<H*.22&&v.phase!=='leave');
+ if(!v){announce('APROXIMA-TE DA CARRINHA PARA ENTRAR!');return;}
+ v.phase='drive';v.driving=true;v.door=0;v.timer=0;
+ drivingVan=v;player.x=v.x;player.y=v.y+H*.09;
+ announce('CARRINHA ROUBADA! USA WASD OU AS SETAS PARA CONDUZIR!');
+ tone(95,.25,.1,'sawtooth',150);
+}
+
 addEventListener('keydown',e=>{
 
+ if(e.code==='KeyE'&&!e.repeat){e.preventDefault();toggleVan();return;}
  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();if(!e.repeat)archerDash();}
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Enter','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){
   e.preventDefault();
@@ -1960,10 +1987,18 @@ if(moveLength>0){
 }
 
 const dashBoost=dashTime>0?3.15:1;
-if(dashTime>0){moveX=dashDir.x;moveY=dashDir.y;}
-player.x+=moveX*playerSpeed*dashBoost*dt;
-player.y+=moveY*playerSpeed*dashBoost*dt;
-player.walking=moveLength>.08;
+if(dashTime>0&&!drivingVan){moveX=dashDir.x;moveY=dashDir.y;}
+if(drivingVan){
+ drivingVan.x+=moveX*390*dt;
+ drivingVan.y=clamp(drivingVan.y+moveY*230*dt,H*.65,H*.77);
+ player.x=drivingVan.x;
+ player.y=drivingVan.y+H*.09;
+ player.walking=false;
+}else{
+ player.x+=moveX*playerSpeed*dashBoost*dt;
+ player.y+=moveY*playerSpeed*dashBoost*dt;
+ player.walking=moveLength>.08;
+}
 player.facing=moveX<-.08?-1:moveX>.08?1:(player.facing||1);
 
 // O jogador pode avançar continuamente para a direita.
@@ -2193,7 +2228,7 @@ for(let i=receptionists.length-1;i>=0;i--){
 // EVENTO DA CARRINHA PRETA
 vanTimer-=dt;
 
-if(vanTimer<=0&&vans.length===0){
+if(vanTimer<=0&&vans.length===0&&!drivingVan){
  spawnVan();
  vanTimer=Math.max(15,rand(25,38)-level*1.2);
 }
@@ -2203,7 +2238,10 @@ for(let i=vans.length-1;i>=0;i--){
 
  v.timer+=dt;
 
- if(v.phase==='enter'){
+ if(v.phase==='drive'){
+  v.driving=true;
+  v.door=0;
+ }else if(v.phase==='enter'){
   v.x-=v.speed*dt;
 
   if(v.x<=v.stopX){
@@ -2471,6 +2509,20 @@ if(!hit){
   }
  }
 
+ // A carrinha atropela os zombies enquanto o arqueiro conduz.
+ if(drivingVan){
+  for(let i=zombies.length-1;i>=0;i--){
+   const z=zombies[i];
+   if(!z.dead&&Math.abs(z.x-drivingVan.x)<142&&Math.abs(z.y-drivingVan.y)<105){
+    z.dead=true;z.fall=0;kills++;score+=50;combo++;
+    burst(z.x,z.y-30,24,'#9b2528',1.2);
+    addText(z.x,z.y-90,'ATROPELADO! +50','#ffe09a');
+    tone(115,.12,.07,'sawtooth',55);
+    updateHUD();
+   }
+  }
+ }
+
  // Zombies: continuam a avançar e passam a boiar durante a enchente.
  for(let i=zombies.length-1;i>=0;i--){
   const z=zombies[i];
@@ -2499,7 +2551,7 @@ if(!hit){
   const distanceX = z.x - player.x;
   const distanceY = z.y - player.y;
   const touchingZombie =
-   Math.abs(distanceX) < 38 &&
+   !drivingVan && Math.abs(distanceX) < 38 &&
    Math.abs(distanceY) < 32 + z.scale * 8 &&
    player.jumpHeight < 28 && dashTime<=0;
 
@@ -3172,7 +3224,7 @@ for(const a of ants){
 }
 
 // Desenhar arqueiro
-drawArcher();
+if(!drivingVan)drawArcher();
  for(const a of arrows)drawArrow(a);
  for(const p of houseShots)drawHouseShot(p);
  drawAim();
