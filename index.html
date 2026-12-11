@@ -343,7 +343,7 @@ button.primary:active{transform:translateY(1px) scale(.985)}
  </div>
 </header>
 <div id="banner">KIBOAS PÂNTANO</div>
-<div id="hint">Desktop: setas/WASD para andar · J para saltar · rato/ESPAÇO para disparar</div>
+<div id="hint">Desktop: WASD/setas · J salta · botão esquerdo/ENTER lança chamas · botão direito lança bombas</div>
 <div id="mobileControls" aria-label="Controlos táteis">
  <div class="movePad">
   <button class="moveBtn up" data-key="ArrowUp" aria-label="Andar para cima">▲</button>
@@ -353,8 +353,8 @@ button.primary:active{transform:translateY(1px) scale(.985)}
  </div>
  <div class="actionPad">
   <button id="jumpBtn" class="actionBtn jumpBtn">SALTAR</button>
-  <button id="fireBtn" class="actionBtn fireBtn">FLECHAS</button>
-  <button id="houseBtn" class="actionBtn houseBtn">CASINHA</button>
+  <button id="fireBtn" class="actionBtn fireBtn">LANÇA-CHAMAS</button>
+  <button id="houseBtn" class="actionBtn houseBtn">BOMBA</button>
  </div>
 </div>
 
@@ -408,6 +408,7 @@ let scooterMan = null;
 let scooterManTimer = 12;
 let shake=0,flash=0,shootCooldown=0,language='pt-PT',ptVoice=null;
 let gasTimer=0,gasClouds=[],lastVoice=0;
+let toucan=null,toucanTimer=9,flameTimer=0,bombs=[],craters=[],flameParticles=[];
 let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
 let ladySpawnTimer=18;
 
@@ -549,7 +550,7 @@ function begin(){
  score=0;level=1;lives=5;kills=0;combo=0;
  cameraX=0;
 waveTotal=12;spawned=0;spawnTimer=.4;
-zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];arrowVolleyQueue=[];houseShots=[];houseShotCooldown=0;particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
+zombies=[];ghosts=[];ladies=[];ants=[];arrows=[];arrowVolleyQueue=[];houseShots=[];bombs=[];craters=[];flameParticles=[];flameTimer=0;toucan=null;toucanTimer=7;houseShotCooldown=0;particles=[];texts=[];bloodPools=[];gasClouds=[];vans=[];
 antSpawnTimer=20;
 vanTimer=12;
  scooterMan=null;
@@ -1895,32 +1896,7 @@ function drawArrow(a){
  segment(-22,0,-29,5,2,'#e7e0ca');
  ctx.restore();
 }
-function shoot(){
- if(state!=='playing'||shootCooldown>0)return;
- shootCooldown=.34;
- audioInit();
- const sx=player.x+32;
- const sy=player.y-player.jumpHeight-45;
- const dx=aim.x-sx,dy=aim.y-sy;
- const len=Math.max(1,Math.hypot(dx,dy));
- const base=Math.atan2(dy,dx);
- const speed=1020;
- // Quatro flechas sucessivas, não simultâneas: mantém o jogo fluido.
- for(let i=0;i<4;i++){
-  const offset=(i-1.5)*.026;
-  const angle=base+offset;
-  arrowVolleyQueue.push({
-   delay:i*.095,
-   x:sx,y:sy,
-   vx:Math.cos(angle)*speed,
-   vy:Math.sin(angle)*speed,
-   life:4.2,stuck:null,angle
-  });
- }
- tone(620,.12,.055,'triangle',300);
- fireBurst(sx,sy,6);
-}
-
+function shoot(){if(state!=='playing')return;flameTimer=.22;audioInit();const sx=player.x+34,sy=player.y-player.jumpHeight-46,dx=aim.x-sx,dy=aim.y-sy,len=Math.max(1,Math.hypot(dx,dy)),angle=Math.atan2(dy,dx);for(let i=0;i<5;i++){const q=angle+rand(-.16,.16),d=rand(35,145);flameParticles.push({x:sx+Math.cos(q)*d,y:sy+Math.sin(q)*d,vx:Math.cos(q)*rand(80,210),vy:Math.sin(q)*rand(80,210),life:rand(.18,.42),max:.42,r:rand(5,13),color:Math.random()<.5?'#ff6a18':'#ffd34f'});}if(Math.random()<.35)tone(95,.09,.025,'sawtooth',65);}
 // ============================================
 // IMPACTOS E FLECHAS CRAVADAS
 // ============================================
@@ -1928,7 +1904,7 @@ function shoot(){
 // Dispara uma das casinhas vermelhas da árvore com o botão direito do rato.
 function shootHouse(){
  if(state!=='playing'||houseShotCooldown>0)return;
- houseShotCooldown=.42;
+ houseShotCooldown=1.15;
  audioInit();
 
  const sx=player.x+30;
@@ -1938,16 +1914,7 @@ function shootHouse(){
  const len=Math.max(1,Math.hypot(dx,dy));
  const speed=850;
 
- houseShots.push({
-  x:sx,y:sy,
-  vx:dx/len*speed,
-  vy:dy/len*speed,
-  life:3.2,
-  spin:0
- });
-
- tone(260,.16,.07,'square',130);
- burst(sx,sy,7,'#d92332',.45);
+ bombs.push({x:sx,y:sy,vx:dx/len*speed*.72,vy:dy/len*speed*.72,life:2.2,spin:0});tone(105,.22,.09,'square',45);burst(sx,sy,12,'#ff9b24',.7);
 }
 
 // Projétil visual: pequena casinha vermelha lançada pela árvore.
@@ -2479,6 +2446,10 @@ if(player.x>W*.65){
   if(!a.stuck)a.x-=dx;
  }
  for(const p of houseShots)p.x-=dx;
+ for(const b of bombs)b.x-=dx;
+ for(const c of craters)c.x-=dx;
+ for(const p of flameParticles)p.x-=dx;
+ if(toucan)toucan.x-=dx;
  for(const p of particles)p.x-=dx;
  for(const t of texts)t.x-=dx;
  for(const b of bloodPools)b.x-=dx;
@@ -2513,8 +2484,23 @@ if(player.jumpHeight>0 || player.jumpSpeed>0){
   tone(100,.08,.025,'triangle',60);
  }
 }
+ // Lança-chamas: incendeia zombies, senhora do FOGO e recepcionistas.
+ flameTimer=Math.max(0,flameTimer-dt);
+ if(flameTimer>0){const sx=player.x+35,sy=player.y-player.jumpHeight-46,dx=aim.x-sx,dy=aim.y-sy,len=Math.max(1,Math.hypot(dx,dy)),ux=dx/len,uy=dy/len;
+ for(const z of zombies){if(!z.dead){const vx=z.x-sx,vy=z.y-48-sy,along=vx*ux+vy*uy,side=Math.abs(vx*uy-vy*ux);if(along>0&&along<235&&side<35+along*.18){z.burn=(z.burn||0)+dt;if(z.burn>.65){z.hp--;z.burn=0;fireBurst(z.x,z.y-50,9);if(z.hp<=0){z.dead=true;z.fall=0;kills++;score+=45;addText(z.x,z.y-135,'CARBONIZADO!','#ffb34d');updateHUD();}}}}}
+ for(const l of ladies){if(!l.dead){const vx=l.x-sx,vy=l.y-55-sy,along=vx*ux+vy*uy,side=Math.abs(vx*uy-vy*ux);if(along>0&&along<235&&side<42+along*.18){l.burn=(l.burn||0)+dt;if(l.burn>.8){l.dead=true;l.fall=0;score+=180;fireBurst(l.x,l.y-50,28);addText(l.x,l.y-130,'A SENHORA ARDEU!','#ff9a38');updateHUD();}}}}
+ for(const r of receptionists){const vx=r.x-sx,vy=r.y-48-sy,along=vx*ux+vy*uy,side=Math.abs(vx*uy-vy*ux);if(along>0&&along<235&&side<38+along*.18){r.burn=(r.burn||0)+dt;if(r.burn>.9){r.burn=0;fireBurst(r.x,r.y-35,20);addText(r.x,r.y-115,'RECEPCIONISTA EM CHAMAS!','#ffb34d');r.x+=90;}}}
+ for(let i=0;i<7;i++){const d=rand(20,210),q=Math.atan2(uy,ux)+rand(-.17,.17);flameParticles.push({x:sx+Math.cos(q)*d,y:sy+Math.sin(q)*d,vx:Math.cos(q)*40,vy:Math.sin(q)*40,life:.2,max:.2,r:rand(5,12),color:'#ff6a18'});}}
+ for(let i=flameParticles.length-1;i>=0;i--){const p=flameParticles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)flameParticles.splice(i,1);}
+ // Bombas: explosão, crateras, tremor, fogo e fumo; zombies próximos ficam presos.
+ for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=380*dt;b.life-=dt;b.spin+=dt*9;if(b.life<=0||b.y>H*.79){const gy=H*.79;craters.push({x:b.x,y:gy,r:78,life:9,max:9,fire:5});shake=28;flash=.28;tone(48,.65,.14,'sawtooth',22);burst(b.x,gy,85,'#ff6b1b',2.4);burst(b.x,gy,65,'#65635b',2.8);fireBurst(b.x,gy-8,55);addText(b.x,gy-105,'CRATERA!','#ffb34d');for(const z of zombies){if(!z.dead&&Math.abs(z.x-b.x)<88&&Math.abs(z.y-gy)<115){z.trapped=true;z.pitX=b.x;}}bombs.splice(i,1);}}
+ for(let i=craters.length-1;i>=0;i--){const c=craters[i];c.life-=dt;c.fire=Math.max(0,c.fire-dt);if(c.life<=0)craters.splice(i,1);}
+ for(const z of zombies){if(z.trapped&&!z.dead){z.x+=(z.pitX-z.x)*Math.min(1,dt*5);z.y=H*.79-18;if(flameTimer>0&&Math.abs(z.x-player.x)<280)z.trappedFire=1.1;if(z.trappedFire){z.trappedFire-=dt;if(z.trappedFire<=0){z.dead=true;z.fall=0;kills++;score+=60;addText(z.x,z.y-90,'QUEIMADO NO BURACO!','#ff9a38');updateHUD();}}}}
+ // Tucano voador: come cabeças de zombies e embate no candeeiro.
+ toucanTimer-=dt;if(!toucan&&toucanTimer<=0){toucan={x:W+90,y:H*.30,phase:rand(0,TAU),speed:190,target:null,stun:0};announce('UM TUCANO FAMINTO SOBREVOA O PÂNTANO!');}
+ if(toucan){const t=toucan;t.phase+=dt*8;if(t.stun>0){t.stun-=dt;t.y+=Math.sin(time*16)*2;}else{if(!t.target||t.target.dead||t.target.x<t.x-80)t.target=zombies.find(z=>!z.dead&&z.x<t.x+260)||null;if(t.target){const tx=t.target.x,ty=t.target.y-105;t.x+=(tx-t.x)*dt*2.7;t.y+=(ty-t.y)*dt*2.7;if(Math.hypot(t.x-tx,t.y-ty)<38){t.target.hp=0;t.target.dead=true;t.target.fall=0;kills++;score+=90;addText(tx,ty-35,'O TUCANO COMEU-LHE A CABEÇA!','#ffe58c');burst(tx,ty,24,'#a51226',1.2);updateHUD();t.target=null;}}else{t.x-=t.speed*dt;t.y=H*.26+Math.sin(t.phase)*35;}}const lx=W/2,ly=H*.105+78;if(Math.abs(t.x-lx)<32&&Math.abs(t.y-ly)<48){t.stun=1.8;t.y=ly+42;shake=14;burst(t.x,t.y,18,'#ffe58c',.8);addText(t.x,t.y-35,'TUCANO! CABEÇADA NO CANDEEIRO!','#ffe58c');tone(180,.22,.07,'triangle',65);}if(t.x< -100){toucan=null;toucanTimer=rand(22,35);}}
  // ============================================
-// MOVIMENTO E SONO DO SENHOR DE TROTINETE
+ // MOVIMENTO E SONO DO SENHOR DE TROTINETE
 // ============================================
 
 if(!scooterMan){
@@ -3296,6 +3282,11 @@ const treeW=treeH*.68;
 
  ctx.restore();
 }
+
+function drawToucan(t){ctx.save();ctx.translate(t.x,t.y+Math.sin(t.phase)*3);ctx.rotate(t.stun>0?Math.sin(time*35)*.12:-.05);ctx.fillStyle='#182a26';ctx.beginPath();ctx.ellipse(-4,-5,35,12,Math.sin(time*18)*.45,0,TAU);ctx.fill();ctx.fillStyle='#171d1b';ctx.beginPath();ctx.ellipse(0,0,24,16,0,0,TAU);ctx.fill();ctx.fillStyle='#fff0d0';ctx.beginPath();ctx.ellipse(12,-5,13,11,0,0,TAU);ctx.fill();circle(17,-9,2.5,'#111');ctx.fillStyle='#f0c62f';ctx.beginPath();ctx.moveTo(20,-3);ctx.quadraticCurveTo(55,-16,48,3);ctx.quadraticCurveTo(39,17,20,7);ctx.closePath();ctx.fill();ctx.fillStyle='#e64b24';ctx.beginPath();ctx.moveTo(24,1);ctx.quadraticCurveTo(48,4,43,12);ctx.lineTo(22,9);ctx.closePath();ctx.fill();ctx.fillStyle='#f0d13d';ctx.beginPath();ctx.ellipse(-15,8,7,5,.3,0,TAU);ctx.fill();ctx.restore();}
+function drawBombs(){for(const b of bombs){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.spin);circle(0,0,10,'#252b28','#d6b36c');segment(-5,-5,5,5,2,'#ff9c35');ctx.restore();}}
+function drawCraters(){for(const c of craters){ctx.save();ctx.globalAlpha=Math.min(1,c.life/1.2);const g=ctx.createRadialGradient(c.x,c.y,8,c.x,c.y,c.r);g.addColorStop(0,'#050706');g.addColorStop(.65,'#17130e');g.addColorStop(1,'#59402b');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(c.x,c.y,c.r,c.r*.34,0,0,TAU);ctx.fill();ctx.strokeStyle='#8c5a2e';ctx.lineWidth=7;ctx.stroke();if(c.fire>0){for(let i=0;i<5;i++){ctx.globalAlpha=.6;circle(c.x+rand(-c.r*.55,c.r*.55),c.y-8-rand(0,26),rand(5,12),Math.random()<.5?'#ff5b16':'#ffc13b');}}ctx.restore();}}
+function drawFlame(){if(flameTimer<=0)return;const sx=player.x+35,sy=player.y-player.jumpHeight-46,angle=Math.atan2(aim.y-sy,aim.x-sx);ctx.save();ctx.translate(sx,sy);ctx.rotate(angle);const g=ctx.createLinearGradient(0,0,230,0);g.addColorStop(0,'#fff2a1');g.addColorStop(.25,'#ff9b24');g.addColorStop(.7,'#f04416aa');g.addColorStop(1,'#ff4a1000');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-7);ctx.quadraticCurveTo(100,-48,235,0);ctx.quadraticCurveTo(100,48,0,7);ctx.fill();ctx.restore();}
 // ============================================
 // DESENHO FINAL
 // ============================================
@@ -3345,8 +3336,10 @@ for(const a of ants){
 
 // Desenhar arqueiro
 drawArcher();
+ if(toucan)drawToucan(toucan);
  for(const a of arrows)drawArrow(a);
  for(const p of houseShots)drawHouseShot(p);
+ drawBombs();drawCraters();drawFlame();
  drawAim();
  drawGas();
  drawParticles();
@@ -3390,11 +3383,12 @@ function pointer(e){
 }
 canvas.addEventListener('pointermove',e=>{
  if(e.pointerType==='mouse'||e.pointerType==='pen'||e.pointerType==='touch') pointer(e);
+ if(e.pointerType==='mouse'&&e.buttons===1&&state==='playing')shoot();
 });
 canvas.addEventListener('pointerdown',e=>{
  if(state!=='playing')return;
  pointer(e);
- // No computador, mantém-se o rato: esquerdo = flecha; direito = casinha.
+ // No computador: esquerdo = lança-chamas; direito = bomba.
  // No telemóvel, a mira é feita ao tocar/arrastar no cenário e os botões disparam.
  if(e.pointerType==='mouse'){
   if(e.button===2){e.preventDefault();shootHouse();}
