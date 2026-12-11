@@ -118,6 +118,7 @@ let gasTimer=0,gasClouds=[],lastVoice=0;
 let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
 let lampWetTime=0,lampShorted=false,lampFlickerUntil=0,lampSparkTimer=0,lampFallen=false;
 let brokenLamps=Array(9).fill(false),paintingBroken=false;
+let lampRepairman=null,lampRepairTimer=0,lampRepairQueued=false;
 let dashTime=0,dashCooldown=0,dashDir={x:1,y:0};
 let toucanState='flying',toucanFall=0,toucanHitTime=0,toucanLampBroken=false;
 let ladySpawnTimer=18;
@@ -270,7 +271,7 @@ receptionistTimer=3;
  gasTimer=0;shake=0;flash=0;shootCooldown=0;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
  lampWetTime=0;lampShorted=false;lampFlickerUntil=0;lampSparkTimer=0;lampFallen=false;
- brokenLamps=Array(9).fill(false);paintingBroken=false;dashTime=0;dashCooldown=0;dashDir={x:1,y:0};
+ brokenLamps=Array(9).fill(false);paintingBroken=false;lampRepairman=null;lampRepairTimer=0;lampRepairQueued=false;dashTime=0;dashCooldown=0;dashDir={x:1,y:0};
  ladySpawnTimer=rand(14,22);
  state='playing';language='pt-PT';
  mobileFireHeld=false;mobileHouseHeld=false;
@@ -1374,6 +1375,7 @@ function hitSceneProps(a,index){
   const [lx,ly,ls]=lamps[n],px=cx+lx*scale,py=top+ly*scale;
   if(Math.hypot(a.x-px,a.y-py)<24*scale*ls){
    brokenLamps[n]=true;arrows.splice(index,1);score+=25;combo++;
+   if(!lampRepairQueued&&!lampRepairman){lampRepairQueued=true;lampRepairTimer=4;}
    sceneBurst(px,py,n%2?'#9cecff':'#ffe6a0');
    addText(px,py-28,'CANDEEIRO '+(n+1)+' ESTOUROU! +25','#ffe6a0');updateHUD();return true;
   }
@@ -2020,7 +2022,45 @@ if(player.jumpHeight>0 || player.jumpSpeed>0){
  }
 }
  // ============================================
-// MOVIMENTO E SONO DO SENHOR DE TROTINETE
+ // CHEGADA E TRABALHO DO TÉCNICO DAS LUZES
+ if(lampRepairQueued&&!lampRepairman){
+  lampRepairTimer-=dt;
+  if(lampRepairTimer<=0)spawnLampRepairman();
+ }
+ if(lampRepairman){
+  const m=lampRepairman;
+  if(m.phase==='arriving'){
+   m.x+=m.speed*dt;
+   if(m.x>=W*.5){m.x=W*.5;m.phase='repairing';m.repairTimer=1.15;announce('O TÉCNICO MONTOU A ESCADA!');}
+  }else if(m.phase==='repairing'){
+   m.repairTimer-=dt;
+   if(m.repairTimer<=0){
+    const next=brokenLamps.findIndex(v=>v);
+    if(next>=0){
+     brokenLamps[next]=false;m.repairIndex++;
+     const lamps=[[-180,48,.78],[0,48,.78],[180,48,.78],[-270,82,1],[-162,82,1],[-54,82,1],[54,82,1],[162,82,1],[270,82,1]];
+     const sc=Math.min(W*.84,760)/760;
+     const lx=W/2+lamps[next][0]*sc,ly=H*.105+lamps[next][1]*sc;
+     burst(lx,ly,12,'#ffe7a0',.7);tone(720,.09,.04,'triangle',980);
+     addText(lx,ly-24,'LUZ REPARADA!','#fff0ad');
+     m.repairTimer=.85;
+    }else{
+     m.phase='sleeping';m.sleepTimer=12;
+     announce('LUZES REPARADAS! O TÉCNICO ADORMECEU NA ESCADA!');
+     addText(W*.5,H*.24,'ZZZZ... PODEM VOLTAR A DISPARAR!','#f6e2a8');
+    }
+   }
+  }else if(m.phase==='sleeping'){
+   m.sleepTimer-=dt;
+   if(m.sleepTimer<=0){m.phase='leaving';announce('O TÉCNICO ACORDOU E FOI-SE EMBORA!');}
+  }else if(m.phase==='leaving'){
+   m.x+=m.speed*dt;
+   if(m.x>W+140){lampRepairman=null;lampRepairQueued=false;lampRepairTimer=0;}
+  }
+ }
+
+ // ============================================
+ // MOVIMENTO E SONO DO SENHOR DE TROTINETE
 // ============================================
 
 if(!scooterMan){
@@ -3000,6 +3040,72 @@ function drawEmaWall(){
 }
 
 // ============================================
+ // SENHOR DA MANUTENÇÃO DAS LUZES
+ // Chega com uma escada e uma ficha de avaria, repara os candeeiros
+ // um a um e acaba por adormecer na escada.
+ // ============================================
+function spawnLampRepairman(){
+ lampRepairman={x:-110,y:H*.79,phase:'arriving',speed:175,repairTimer:1.1,sleepTimer:12,repairIndex:0,phaseOffset:rand(0,TAU)};
+ announce('O TÉCNICO DAS LUZES CHEGOU!');
+ addText(W*.5,H*.28,'FICHA DE AVARIA DAS LUZES!','#fff0ad');
+ tone(260,.2,.06,'triangle',420);
+}
+function drawLampRepairman(){
+ const m=lampRepairman;if(!m)return;
+ const ladderX=W*.5,ground=H*.80,top=H*.13;
+ ctx.save();
+ // Escada de alumínio encostada ao lustre.
+ ctx.lineCap='round';
+ segment(ladderX-28,ground,ladderX-8,top,7,'#6d7777');
+ segment(ladderX+28,ground,ladderX+8,top,7,'#aab4ae');
+ segment(ladderX-28,ground,ladderX-8,top,2,'#d7e0d7');
+ segment(ladderX+28,ground,ladderX+8,top,2,'#e1e6dc');
+ for(let i=0;i<13;i++){
+  const t=i/12,y=ground+(top-ground)*t,x1=ladderX-28+20*t,x2=ladderX+28-20*t;
+  segment(x1,y,x2,y,3,'#b7c1b9');
+ }
+ // O técnico sobe, trabalha e acaba por dormir atravessado num degrau.
+ const climbing=m.phase==='arriving'||m.phase==='repairing';
+ const px=climbing?ladderX+(m.x-ladderX)*.12:ladderX+5;
+ const py=m.phase==='sleeping'?H*.30:(m.phase==='repairing'?H*.32:H*.57);
+ ctx.translate(px,py);
+ if(m.phase==='sleeping'){
+  ctx.rotate(-.08);
+  // corpo deitado sobre a escada
+  ctx.fillStyle='#344b57';ctx.beginPath();ctx.roundRect(-42,-13,82,25,10);ctx.fill();
+  circle(43,-5,15,'#d7ad89');
+  ctx.fillStyle='#77736b';ctx.beginPath();ctx.arc(43,-10,15,Math.PI,TAU);ctx.fill();
+  limb([[-27,5],[-40,17]],8,'#234d80');limb([[5,7],[20,18]],8,'#234d80');
+  segment(-35,17,-48,18,8,'#292929');segment(12,18,27,19,8,'#292929');
+  ctx.fillStyle='#f6e2a8';ctx.font='900 20px Arial';ctx.textAlign='center';
+  const z=(time*18)%24;ctx.fillText('Z',52,-32-z);ctx.font='900 14px Arial';ctx.fillText('Z',70,-49-z);
+ }else{
+  // corpo de trabalho, colete reflector e capacete
+  limb([[-9,-5],[-13,17]],9,'#234d80');limb([[9,-5],[13,17]],9,'#234d80');
+  ctx.fillStyle='#344b57';ctx.beginPath();ctx.roundRect(-17,-55,34,52,7);ctx.fill();
+  ctx.fillStyle='#e4c64e';ctx.fillRect(-17,-34,34,6);
+  circle(0,-70,15,'#d7ad89');
+  ctx.fillStyle='#d9b43f';ctx.beginPath();ctx.arc(0,-76,17,Math.PI,TAU);ctx.fill();ctx.fillRect(-17,-77,34,5);
+  limb([[-14,-43],[-29,-25]],7,'#d7ad89');
+  limb([[14,-43],[29,-28]],7,'#d7ad89');
+  // papel de avaria sempre visível na mão
+  ctx.save();ctx.translate(38,-30);ctx.rotate(-.12);
+  ctx.fillStyle='#fff9df';ctx.strokeStyle='#7b6747';ctx.lineWidth=1.5;
+  ctx.fillRect(-25,-20,50,39);ctx.strokeRect(-25,-20,50,39);
+  ctx.fillStyle='#8e2924';ctx.font='900 6px Arial';ctx.textAlign='center';
+  ctx.fillText('FICHA DE',0,-8);ctx.fillText('AVARIA',0,1);ctx.fillText('DAS LUZES',0,10);
+  ctx.restore();
+ }
+ ctx.restore();
+ // Legenda da tarefa enquanto repara.
+ if(m.phase==='repairing'){
+  ctx.fillStyle='#fff0ad';ctx.font='bold 11px Arial';ctx.textAlign='center';
+  ctx.fillText('A REPARAR AS LUZES...',ladderX,H*.23);
+ }
+ ctx.restore();
+}
+
+// ============================================
 // DESENHO FINAL
 // ============================================
 
@@ -3027,6 +3133,7 @@ function render(){
  drawSky();
  drawGround();
 drawAbajours();
+ if(lampRepairman)drawLampRepairman();
  drawSwampDecor();
  drawChristmasTree();
  drawTableLamp();
