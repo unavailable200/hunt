@@ -70,7 +70,7 @@ const planets=[
 {name:'Urano',en:'Urano',a:19.191,e:.0463,period:30688.5,diam:51118,grav:8.69,color:'#83d5d9',phase:3.3,desc:'Um gigante gelado que roda quase deitado relativamente ao plano da sua órbita.'},
 {name:'Neptuno',en:'Neptuno',a:30.07,e:.0095,period:60182,diam:49528,grav:11.15,color:'#4778df',phase:.35,desc:'O planeta mais distante. Tem ventos extremamente rápidos e uma atmosfera azul profunda.'}
 ];
-let w=0,h=0,dpr=1,stars=[],timeDays=0,last=0,paused=true,zoom=1,ship={x:0,y:0,vx:0,vy:0,angle:-Math.PI/2,fuel:100},keys={},touch=null,selected=2,visited=new Set(),toastTimer=0,frame=0;
+let w=0,h=0,dpr=1,stars=[],timeDays=0,last=0,paused=true,zoom=1,ship={x:0,y:0,vx:0,vy:0,angle:0,fuel:100},keys={},touch=null,selected=2,visited=new Set(),toastTimer=0,frame=0;
 const AUmap=a=>105+105*Math.log(1+a*1.65);
 function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.floor(w*h/4500)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.35,a:.2+Math.random()*.7}));}
 addEventListener('resize',resize);resize();
@@ -83,7 +83,7 @@ for(const s of stars){ctx.globalAlpha=s.a;ctx.fillStyle='#d9e8ff';ctx.fillRect(s
 const sun=worldToScreen(0,0);const glow=ctx.createRadialGradient(sun.x,sun.y,2,sun.x,sun.y,75*zoom);glow.addColorStop(0,'#fff6bd');glow.addColorStop(.15,'#ffcb55');glow.addColorStop(.45,'#f28a2b55');glow.addColorStop(1,'#f28a2b00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(sun.x,sun.y,75*zoom,0,TAU);ctx.fill();ctx.fillStyle='#ffd46c';ctx.beginPath();ctx.arc(sun.x,sun.y,Math.max(9,15*zoom),0,TAU);ctx.fill();ctx.fillStyle='#fff4c2';ctx.font='11px system-ui';ctx.fillText('SOL',sun.x+17,sun.y-15);
 for(let i=0;i<planets.length;i++){const p=planets[i],c=worldToScreen(0,0);ctx.beginPath();for(let k=0;k<=120;k++){const q=orbit(p,p.period*k/120),pt=worldToScreen(q.x,q.y);if(k===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y);}ctx.closePath();ctx.strokeStyle=i===selected?'#9bdce977':'#7f98bb38';ctx.lineWidth=i===selected?1.5:1;ctx.setLineDash([3,6]);ctx.stroke();ctx.setLineDash([]);
 const pos=orbit(p,timeDays),s=worldToScreen(pos.x,pos.y),pr=planetRadius(p)*Math.sqrt(zoom);ctx.save();if(p.name==='Saturno'){ctx.translate(s.x,s.y);ctx.rotate(-.25);ctx.strokeStyle='#e7d2a0';ctx.lineWidth=Math.max(2,pr*.38);ctx.beginPath();ctx.ellipse(0,0,pr*1.9,pr*.72,0,0,TAU);ctx.stroke();}ctx.restore();const grd=ctx.createRadialGradient(s.x-pr*.35,s.y-pr*.4,1,s.x,s.y,pr);grd.addColorStop(0,'#ffffff');grd.addColorStop(.2,p.color);grd.addColorStop(1,'#101729');ctx.fillStyle=grd;ctx.beginPath();ctx.arc(s.x,s.y,pr,0,TAU);ctx.fill();ctx.fillStyle='#eaf2ff';ctx.font='11px system-ui';ctx.fillText(p.name,s.x+pr+5,s.y-4);ctx.fillStyle='#8fa6c8';ctx.font='9px system-ui';ctx.fillText(p.a.toFixed(2)+' AU',s.x+pr+5,s.y+9);}
-const s=worldToScreen(ship.x,ship.y);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(ship.angle+Math.PI/2);ctx.shadowColor='#69d9ff';ctx.shadowBlur=18;ctx.fillStyle='#dcecff';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(9,11);ctx.lineTo(0,7);ctx.lineTo(-9,11);ctx.closePath();ctx.fill();ctx.fillStyle='#ffb45c';ctx.beginPath();ctx.moveTo(-4,10);ctx.lineTo(0,22+Math.random()*5);ctx.lineTo(4,10);ctx.closePath();ctx.fill();ctx.restore();
+const s=worldToScreen(ship.x,ship.y);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(ship.angle);ctx.shadowColor='#69d9ff';ctx.shadowBlur=18;ctx.fillStyle='#dcecff';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(9,11);ctx.lineTo(0,7);ctx.lineTo(-9,11);ctx.closePath();ctx.fill();ctx.fillStyle='#ffb45c';ctx.beginPath();ctx.moveTo(-4,10);ctx.lineTo(0,22+Math.random()*5);ctx.lineTo(4,10);ctx.closePath();ctx.fill();ctx.restore();
 ctx.fillStyle='#9bb2d1';ctx.font='10px system-ui';ctx.fillText('NAVE',s.x+14,s.y+20);
 const vel=Math.hypot(ship.vx,ship.vy);$('speed').textContent=(vel*2.2).toFixed(1)+' km/s';$('distance').textContent=((Math.exp(Math.max(0,(Math.hypot(ship.x,ship.y)-105)/105))-1)/1.65).toFixed(2)+' AU';$('fuel').textContent=Math.round(ship.fuel)+'%';$('missions').textContent=visited.size+'/8';
 }
@@ -93,7 +93,7 @@ function reset(){timeDays=0;ship={x:orbit(planets[2],0).x+14,y:orbit(planets[2],
 function update(dt){if(paused)return;timeDays+=dt*3.4;const turn=.0+2.6*dt,thrust=85*dt;
 if(keys.ArrowLeft||keys.KeyA)ship.angle-=turn;if(keys.ArrowRight||keys.KeyD)ship.angle+=turn;
 let power=0;if(keys.ArrowUp||keys.KeyW||keys.Space)power=1;if(keys.ArrowDown||keys.KeyS){ship.vx*=Math.pow(.93,dt*60);ship.vy*=Math.pow(.93,dt*60);}
-if(touch){const dx=touch.x-touch.sx,dy=touch.y-touch.sy,dist=Math.hypot(dx,dy);if(dist>7){ship.angle=Math.atan2(dy,dx)+Math.PI/2;power=Math.min(1,dist/95);}}
+if(touch){const dx=touch.x-touch.sx,dy=touch.y-touch.sy,dist=Math.hypot(dx,dy);if(dist>7){ship.angle=Math.atan2(dx,-dy);power=Math.min(1,dist/95);}}
 if(power&&ship.fuel>0){ship.vx+=Math.sin(ship.angle)*thrust*power;ship.vy-=Math.cos(ship.angle)*thrust*power;ship.fuel=Math.max(0,ship.fuel-dt*(.9+power));}
 ship.vx*=Math.pow(.997,dt*60);ship.vy*=Math.pow(.997,dt*60);ship.x+=ship.vx*dt;ship.y+=ship.vy*dt;
 if(ship.fuel<100&&Math.hypot(ship.vx,ship.vy)<.7)ship.fuel=Math.min(100,ship.fuel+dt*.35);
