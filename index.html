@@ -62,7 +62,7 @@ button:active{transform:scale(.96)}
  </div>
 </header>
 <div id="banner">KIBOAS PÂNTANO</div>
-<div id="hint">PC: WASD/setas para andar · W cria fogueira · J salta perto de inimigos · SHIFT esquiva · rato/ESPAÇO dispara | Telemóvel: arrasta para andar/apontar; toca para disparar</div>
+<div id="hint">PC: WASD/setas para andar · W cria fogueira · R bomba nuclear · J salta perto de inimigos · SHIFT esquiva · rato/ESPAÇO dispara | Telemóvel: arrasta para andar/apontar; toca para disparar</div>
 
 
 
@@ -115,6 +115,7 @@ let receptionistTimer=3;
 let scooterMan = null;
 let scooterManTimer = 12;
 let shake=0,flash=0,shootCooldown=0,language='pt-PT',ptVoice=null;
+let nuclearBlast=null,archerDirty=false;
 let gasTimer=0,gasClouds=[],lastVoice=0;
 let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
 let lampWetTime=0,lampShorted=false,lampFlickerUntil=0,lampSparkTimer=0,lampFallen=false;
@@ -269,7 +270,7 @@ vanTimer=12;
 scooterManTimer=12;
  receptionists=[];
 receptionistTimer=3;
- gasTimer=0;shake=0;flash=0;shootCooldown=0;
+ gasTimer=0;shake=0;flash=0;shootCooldown=0;nuclearBlast=null;archerDirty=false;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
  lampWetTime=0;lampShorted=false;lampFlickerUntil=0;lampSparkTimer=0;lampFallen=false;
  brokenLamps=Array(9).fill(false);paintingBroken=false;lampRepairman=null;lampRepairTimer=0;lampRepairQueued=false;dashTime=0;dashCooldown=0;dashDir={x:1,y:0};
@@ -281,6 +282,30 @@ receptionistTimer=3;
 
  audioInit();if('speechSynthesis'in window){speechSynthesis.cancel();choosePtVoice();}
  announce('O PÂNTANO ESTÁ VIVO!');updateHUD();
+}
+
+function launchNuclearBomb(){
+ if(state!=='playing'||nuclearBlast)return;
+ const targets=zombies.filter(z=>!z.dead&&z.x>=-35&&z.x<=W+35&&z.y>=H*.35&&z.y<=H+35);
+ for(const z of targets){z.dead=true;z.fall=0;kills++;score+=85;addBlood(z.x,z.y,1.1);}
+ brokenLamps=Array(9).fill(true);lampRepairQueued=false;lampRepairTimer=0;lampRepairman=null;
+ nuclearBlast={x:W*.56,y:H*.57,age:0,duration:4.8};archerDirty=true;shake=34;flash=1;combo=0;
+ burst(W*.56,H*.58,150,'#b7a18a',2.2,'debris');
+ for(let i=0;i<95;i++){const a=rand(0,TAU),v=rand(100,560);particles.push({x:player.x+rand(-18,18),y:player.y-rand(10,65),vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,gravity:420,life:rand(1.1,2.8),max:2.8,r:rand(3,9),color:['#51483e','#756b5b','#9b8c76','#c0b29b'][i%4],type:'debris'});}
+ addText(W*.56,H*.3,'BOOOOOM!','#fff0a8');addText(player.x,player.y-135,'FICASTE COBERTO DE DESTROÇOS!','#c6b49b');
+ announce('BOMBA NUCLEAR! TODOS OS ZOMBIES À VISTA FORAM ELIMINADOS!');
+ tone(72,.9,.22,'sawtooth',24);tone(48,1.35,.2,'square',18);setTimeout(()=>tone(110,.7,.13,'sawtooth',35),180);
+ if(targets.length)speakRandom(['AAAAH! A BOMBA!','SOCORRO! QUE EXPLOSÃO!','NÃO! O PÂNTANO INTEIRO!'],'normal',true);
+ updateHUD();
+}
+function drawNuclearBlast(){
+ if(!nuclearBlast)return;
+ const b=nuclearBlast,t=b.age,fade=clamp(1-t/b.duration,0,1),grow=clamp(t/.9,0,1),cloudW=(70+t*48)*grow,cloudH=(85+t*28)*grow;
+ ctx.save();if(t<.65){ctx.globalAlpha=(1-t/.65)*.78;ctx.fillStyle='#fff8d8';ctx.fillRect(0,0,W,H);}
+ ctx.globalAlpha=fade*.8;ctx.strokeStyle='#ffe9ad';ctx.lineWidth=7;ctx.beginPath();ctx.arc(b.x,b.y,40+t*330,0,TAU);ctx.stroke();
+ const grad=ctx.createRadialGradient(b.x,b.y-cloudH*.8,8,b.x,b.y-cloudH*.8,cloudW*1.35);grad.addColorStop(0,'#fff0c1');grad.addColorStop(.22,'#e7c18b');grad.addColorStop(.58,'#927b69');grad.addColorStop(1,'#403d3a00');ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(b.x,b.y-cloudH*.8,cloudW*1.35,cloudH*.78,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#8c7865';ctx.beginPath();ctx.moveTo(b.x-cloudW*.22,b.y-cloudH*.25);ctx.quadraticCurveTo(b.x-cloudW*.5,b.y-cloudH*.7,b.x-cloudW*.34,b.y-cloudH*1.1);ctx.lineTo(b.x+cloudW*.34,b.y-cloudH*1.1);ctx.quadraticCurveTo(b.x+cloudW*.5,b.y-cloudH*.7,b.x+cloudW*.22,b.y-cloudH*.25);ctx.closePath();ctx.fill();
+ for(let i=0;i<8;i++){const a=i*TAU/8+t*.3,rr=cloudW*.65;ctx.globalAlpha=fade*.48;ctx.fillStyle=i%2?'#b49a7c':'#594f48';ctx.beginPath();ctx.arc(b.x+Math.cos(a)*rr,b.y-cloudH*.8+Math.sin(a)*cloudH*.38,cloudW*.27,0,TAU);ctx.fill();}ctx.restore();
 }
 
 function makeCampfire(){
@@ -1348,6 +1373,8 @@ ctx.translate(-x,-y);
  segment(x+3,y-84,x+10,y-83,2,'#382b25');
  segment(x-5,y-66,x+5,y-66,1,'#d6b092');
 
+ // Sujidade e pequenos destroços agarrados ao fato após a explosão nuclear.
+ if(archerDirty){ctx.globalAlpha=.9;ctx.fillStyle='#6b6255';for(const d of [[-12,-48,5],[-5,-31,3],[11,-55,4],[4,-12,4],[-14,-7,3]]){ctx.beginPath();ctx.ellipse(x+d[0],y+d[1],d[2],d[2]*.65,d[0]*.08,0,TAU);ctx.fill();}ctx.strokeStyle='#887b68';segment(x-16,y-57,x-9,y-50,2,'#887b68');segment(x+7,y-29,x+15,y-21,2,'#887b68');}
  // Arco
  const angle=Math.atan2(aim.y-(y-45),aim.x-(x+29));
 
@@ -1629,7 +1656,8 @@ function drawAim(){
 function drawParticles(){
  for(const p of particles){
   ctx.save();ctx.globalAlpha=clamp(p.life/p.max,0,1);
-  if(p.type==='fire'){
+  if(p.type==='debris'){ctx.translate(p.x,p.y);ctx.rotate((p.vx+p.vy)*.006);ctx.fillStyle=p.color;ctx.fillRect(-p.r*.8,-p.r*.45,p.r*1.6,p.r*.9);
+  }else if(p.type==='fire'){
    ctx.globalCompositeOperation='lighter';
    ctx.fillStyle=p.color;
    ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.7,p.r*1.6,0,0,TAU);ctx.fill();
@@ -1966,6 +1994,7 @@ function toggleVan(){
 addEventListener('keydown',e=>{
 
  if(e.code==='KeyW'&&!e.repeat){makeCampfire();}
+ if(e.code==='KeyR'&&!e.repeat){e.preventDefault();launchNuclearBomb();return;}
  if(e.code==='KeyE'&&!e.repeat){e.preventDefault();toggleVan();return;}
  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();if(!e.repeat)archerDash();}
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Enter','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){
@@ -2000,6 +2029,7 @@ addEventListener('keyup',e=>{
 let gasVoiceTimer=0;
 function update(dt){
  time+=dt;
+ if(nuclearBlast){nuclearBlast.age+=dt;if(nuclearBlast.age>=nuclearBlast.duration)nuclearBlast=null;}
  dashTime=Math.max(0,dashTime-dt);dashCooldown=Math.max(0,dashCooldown-dt);
  houseShotCooldown=Math.max(0,houseShotCooldown-dt);
  if(state!=='playing')return;
@@ -3280,6 +3310,7 @@ for(const a of ants){
 
 // Desenhar arqueiro
 if(!drivingVan)drawArcher();
+ drawNuclearBlast();
  for(const a of arrows)drawArrow(a);
  for(const p of houseShots)drawHouseShot(p);
  drawAim();
