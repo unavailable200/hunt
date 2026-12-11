@@ -396,6 +396,7 @@ let combo=0,spawned=0,waveTotal=8,spawnTimer=0;
 let sound=true,audio=null,master=null;
 let player,aim={x:0,y:0};
 let arrows=[],arrowVolleyQueue=[],houseShots=[],zombies=[],ghosts=[],ladies=[],particles=[],texts=[],decor=[],bloodPools=[];
+let groundWeapons=[],weaponShots=[],treeFire=0,treeOrnaments=[];
 let houseShotCooldown=0;
  let ants = [];
 let antSpawnTimer = 20;
@@ -431,6 +432,7 @@ function resize(){
  };
 
  treeWorldX=player.x+Math.max(90,W*.10);
+ groundWeapons=[{x:player.x+W*.34,y:H*.79,type:'spear',taken:false},{x:player.x+W*.62,y:H*.79,type:'axe',taken:false},{x:player.x+W*.88,y:H*.79,type:'sword',taken:false}];treeOrnaments=Array.from({length:7},()=>({burst:false}));treeFire=0;
  aim.x=W*.72;
  aim.y=H*.48;
 
@@ -1073,7 +1075,7 @@ function drawReceptionist(r){
 function drawVan(v){
  ctx.save();
  ctx.translate(v.x, v.y+Math.sin(time*11+(v.phaseOffset||0))*1.8+(v.pitSink||0)*45);
- ctx.rotate(Math.sin(time*7+(v.phaseOffset||0))*.012);
+ ctx.rotate(v.phase==='pit'?-.30*(v.pitSink||0):Math.sin(time*7+(v.phaseOffset||0))*.012);
  const vanScale = W <= 600 ? 0.9 : 1.5;
 ctx.scale(vanScale, vanScale);
 
@@ -1881,7 +1883,7 @@ function drawArrow(a){
  segment(-22,0,-29,5,2,'#e7e0ca');
  ctx.restore();
 }
-function shoot(){if(state!=='playing')return;flameTimer=.48;audioInit();const sx=player.x+34,sy=player.y-player.jumpHeight-46,dx=aim.x-sx,dy=aim.y-sy,len=Math.max(1,Math.hypot(dx,dy)),angle=Math.atan2(dy,dx);for(let i=0;i<12;i++){const q=angle+rand(-.24,.24),d=rand(28,220);flameParticles.push({x:sx+Math.cos(q)*d,y:sy+Math.sin(q)*d,vx:Math.cos(q)*rand(80,240),vy:Math.sin(q)*rand(80,240)-rand(0,30),life:rand(.3,.72),max:.72,r:rand(8,21),color:Math.random()<.5?'#ff6a18':'#ffd34f'});}if(Math.random()<.45)tone(95,.09,.03,'sawtooth',65);}
+function shoot(){if(state!=='playing')return;const pickup=groundWeapons.find(w=>!w.taken&&Math.abs(w.x-player.x)<92&&Math.abs(w.y-player.y)<65);if(pickup){pickup.taken=true;const a=Math.atan2(aim.y-(player.y-48),aim.x-(player.x+35));weaponShots.push({x:player.x+35,y:player.y-48-player.jumpHeight,vx:Math.cos(a)*760,vy:Math.sin(a)*760,life:1.7,type:pickup.type,angle:a});addText(player.x,player.y-120,pickup.type==='spear'?'LANÇA APANHADA! UM LANÇAMENTO':'ARMA APANHADA! UM LANÇAMENTO','#ffe58c');tone(330,.16,.07,'triangle',180);return;}flameTimer=.48;audioInit();const sx=player.x+34,sy=player.y-player.jumpHeight-46,dx=aim.x-sx,dy=aim.y-sy,len=Math.max(1,Math.hypot(dx,dy)),angle=Math.atan2(dy,dx);for(let i=0;i<12;i++){const q=angle+rand(-.24,.24),d=rand(28,220);flameParticles.push({x:sx+Math.cos(q)*d,y:sy+Math.sin(q)*d,vx:Math.cos(q)*rand(80,240),vy:Math.sin(q)*rand(80,240)-rand(0,30),life:rand(.3,.72),max:.72,r:rand(8,21),color:Math.random()<.5?'#ff6a18':'#ffd34f'});}if(Math.random()<.45)tone(95,.09,.03,'sawtooth',65);}
 // ============================================
 // IMPACTOS E FLECHAS CRAVADAS
 // ============================================
@@ -2435,6 +2437,7 @@ if(player.x>W*.65){
  }
  for(const p of houseShots)p.x-=dx;
  for(const b of bombs)b.x-=dx;
+ for(const w of groundWeapons)w.x-=dx;for(const p of weaponShots)p.x-=dx;
  for(const c of craters)c.x-=dx;
  for(const p of flameParticles)p.x-=dx;
  if(toucan)toucan.x-=dx;
@@ -2486,12 +2489,13 @@ if(player.jumpHeight>0 || player.jumpSpeed>0){
  for(const v of vans){if(v.phase!=='wreck'){const vx=v.x-sx,vy=v.y-48-sy,along=vx*ux+vy*uy,side=Math.abs(vx*uy-vy*ux);if(along>0&&along<390&&side<78+along*.17){v.burn=(v.burn||0)+dt;v.onFire=2.6;if(Math.random()<dt*15){fireBurst(v.x+rand(-75,75),v.y-65+rand(-35,15),7);particles.push({x:v.x+rand(-65,65),y:v.y-85,vx:rand(-18,18),vy:-rand(25,65),life:1.2,max:1.2,r:rand(15,28),color:'#454b48',gravity:-8,type:'smoke'});}if(v.burn>2.1){v.phase='wreck';v.wreckTimer=2.8;v.onFire=0;shake=6;flash=.16;tone(48,.55,.13,'sawtooth',20);burst(v.x,v.y-45,95,'#ff6b1b',2.7);burst(v.x,v.y-50,100,'#555b55',3.2);fireBurst(v.x,v.y-50,65);addText(v.x,v.y-145,'A CARRINHA EXPLODIU!','#ff9a38');for(let k=0;k<34;k++)particles.push({x:v.x+rand(-75,75),y:v.y-rand(20,90),vx:rand(-100,100),vy:-rand(40,190),life:rand(1,2.4),max:2.4,r:rand(13,27),color:'#454b48',gravity:-12,type:'smoke'});}}}}
  for(let i=0;i<8;i++){const d=rand(20,340),q=Math.atan2(uy,ux)+rand(-.21,.21);flameParticles.push({x:sx+Math.cos(q)*d,y:sy+Math.sin(q)*d,vx:Math.cos(q)*rand(45,95),vy:Math.sin(q)*rand(45,95),life:rand(.22,.42),max:.42,r:rand(6,15),color:Math.random()<.45?'#ff6a18':'#ffd34f'});}
 }
+ const treeScreenX=treeWorldX-cameraX,treeScreenY=H*.79-H*.49*.30,tdx=treeScreenX-sx,tdy=treeScreenY-sy,tAlong=tdx*ux+tdy*uy,tSide=Math.abs(tdx*uy-tdy*ux);if(tAlong>0&&tAlong<390&&tSide<85+tAlong*.12){treeFire+=dt;if(treeFire>1.8){const live=treeOrnaments.find(o=>!o.burst);if(live){live.burst=true;burst(treeScreenX+rand(-38,38),treeScreenY+rand(-145,-45),36,'#ffb52e',1.5);fireBurst(treeScreenX,treeScreenY-90,24);tone(180,.18,.06,'square',65);addText(treeScreenX,treeScreenY-170,'ENFEITE EXPLODIU!','#ffcf69');}}}else treeFire=Math.max(0,treeFire-dt*.35);
  for(let i=flameParticles.length-1;i>=0;i--){const p=flameParticles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)flameParticles.splice(i,1);}
  // Bombas: explosão, crateras, tremor, fogo e fumo; zombies próximos ficam presos.
- for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=380*dt;b.life-=dt;b.spin+=dt*9;if(b.life<=0||b.y>H*.79){const gy=H*.79;craters.push({x:b.x,y:gy,r:178,life:15,max:15,fire:9});shake=9;flash=.24;tone(48,.65,.14,'sawtooth',22);burst(b.x,gy,145,'#ff6b1b',3.1);burst(b.x,gy,125,'#65635b',3.4);fireBurst(b.x,gy-8,95);for(let si=0;si<78;si++){const sa=rand(-Math.PI,0),sv=rand(35,190);particles.push({x:b.x+rand(-85,85),y:gy-rand(0,38),vx:Math.cos(sa)*sv,vy:Math.sin(sa)*sv-35,life:rand(1.3,3.2),max:3.2,r:rand(14,32),color:'#555b55',gravity:-18,type:'smoke'});}addText(b.x,gy-105,'CRATERA!','#ffb34d');for(const z of zombies){if(!z.dead&&Math.abs(z.x-b.x)<215&&Math.abs(z.y-gy)<175){z.trapped=true;z.pitX=b.x;z.pitSink=0;}}for(const v of vans){if(v.phase!=='wreck'&&Math.abs(v.x-b.x)<205&&Math.abs(v.y-gy)<115){v.trapped=true;v.pitX=b.x;v.phase='pit';v.pitSink=0;v.door=1;addText(v.x,v.y-135,'A CARRINHA CAIU NO BURACO!','#ffb34d');}}bombs.splice(i,1);}}
+ for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=380*dt;b.life-=dt;b.spin+=dt*9;if(b.life<=0||b.y>H*.79){const gy=H*.79;craters.push({x:b.x,y:gy,r:285,life:19,max:19,fire:12});shake=2.2;flash=.24;tone(48,.65,.14,'sawtooth',22);burst(b.x,gy,185,'#ff6b1b',3.1);burst(b.x,gy,165,'#65635b',3.4);fireBurst(b.x,gy-8,95);for(let si=0;si<78;si++){const sa=rand(-Math.PI,0),sv=rand(35,190);particles.push({x:b.x+rand(-85,85),y:gy-rand(0,38),vx:Math.cos(sa)*sv,vy:Math.sin(sa)*sv-35,life:rand(1.3,3.2),max:3.2,r:rand(14,32),color:'#555b55',gravity:-18,type:'smoke'});}addText(b.x,gy-105,'CRATERA!','#ffb34d');for(const z of zombies){if(!z.dead&&Math.abs(z.x-b.x)<315&&Math.abs(z.y-gy)<235){z.trapped=true;z.pitX=b.x;z.pitSink=0;}}for(const v of vans){if(v.phase!=='wreck'&&Math.abs(v.x-b.x)<315&&Math.abs(v.y-gy)<180){v.trapped=true;v.pitX=b.x;v.phase='pit';v.pitSink=0;v.door=1;addText(v.x,v.y-135,'A CARRINHA CAIU NO BURACO!','#ffb34d');}}bombs.splice(i,1);}}
  for(let i=craters.length-1;i>=0;i--){const c=craters[i];c.life-=dt;c.fire=Math.max(0,c.fire-dt);if(c.life<=0)craters.splice(i,1);}
- for(const z of zombies){if(z.trapped&&!z.dead){z.x+=(z.pitX-z.x)*Math.min(1,dt*5);z.pitSink=Math.min(1,(z.pitSink||0)+dt*.42);z.y=H*.79-18+(z.pitSink||0)*42;if(flameTimer>0&&Math.abs(z.x-player.x)<380){z.trappedFire=2.1;z.onFire=2.5;}if(z.trappedFire){z.trappedFire-=dt;if(Math.random()<dt*7)fireBurst(z.x+rand(-12,12),z.y-38,4);if(z.trappedFire<=0){z.dead=true;z.fall=0;kills++;score+=60;addBlood(z.x,z.y,1.2);fireBurst(z.x,z.y-45,35);addText(z.x,z.y-90,'QUEIMADO NO BURACO!','#ff9a38');updateHUD();}}}}
- for(let vi=vans.length-1;vi>=0;vi--){const v=vans[vi];if(v.phase==='pit'){v.pitSink=Math.min(1,(v.pitSink||0)+dt*.24);v.y=H*.72+(v.pitSink||0)*58;if(v.pitSink>=1){v.phase='wreck';v.wreckTimer=2.8;v.onFire=1.8;fireBurst(v.x,v.y-40,45);addText(v.x,v.y-125,'CARRINHA ENGOLIDA PELO PÂNTANO!','#ffb34d');}}else if(v.phase==='wreck'){v.wreckTimer=(v.wreckTimer||0)-dt;v.onFire=Math.max(0,(v.onFire||0)-dt);if(Math.random()<dt*8){particles.push({x:v.x+rand(-80,80),y:v.y-70,vx:rand(-18,18),vy:-rand(22,65),life:1.1,max:1.1,r:rand(16,30),color:'#454b48',gravity:-8,type:'smoke'});}if(v.wreckTimer<=0)vans.splice(vi,1);}}
+ for(const z of zombies){if(z.trapped&&!z.dead){z.x+=(z.pitX-z.x)*Math.min(1,dt*5);z.pitSink=Math.min(1,(z.pitSink||0)+dt*.30);z.y=H*.79-18+(z.pitSink||0)*94;if(flameTimer>0&&Math.abs(z.x-player.x)<380){z.trappedFire=2.1;z.onFire=2.5;}if(z.trappedFire){z.trappedFire-=dt;if(Math.random()<dt*7)fireBurst(z.x+rand(-12,12),z.y-38,4);if(z.trappedFire<=0){z.dead=true;z.fall=0;kills++;score+=60;addBlood(z.x,z.y,1.2);fireBurst(z.x,z.y-45,35);addText(z.x,z.y-90,'QUEIMADO NO BURACO!','#ff9a38');updateHUD();}}}}
+ for(let vi=vans.length-1;vi>=0;vi--){const v=vans[vi];if(v.phase==='pit'){v.pitSink=Math.min(1,(v.pitSink||0)+dt*.19);v.y=H*.70+(v.pitSink||0)*112;if(v.pitSink>=1){v.phase='wreck';v.wreckTimer=2.8;v.onFire=1.8;fireBurst(v.x,v.y-40,45);addText(v.x,v.y-125,'CARRINHA ENGOLIDA PELO PÂNTANO!','#ffb34d');}}else if(v.phase==='wreck'){v.wreckTimer=(v.wreckTimer||0)-dt;v.onFire=Math.max(0,(v.onFire||0)-dt);if(Math.random()<dt*8){particles.push({x:v.x+rand(-80,80),y:v.y-70,vx:rand(-18,18),vy:-rand(22,65),life:1.1,max:1.1,r:rand(16,30),color:'#454b48',gravity:-8,type:'smoke'});}if(v.wreckTimer<=0)vans.splice(vi,1);}}
  // Tucano voador: come cabeças de zombies e embate no candeeiro.
  toucanTimer-=dt;if(!toucan&&toucanTimer<=0){toucan={x:W+90,y:H*.30,phase:rand(0,TAU),speed:190,target:null,stun:0};announce('UM TUCANO FAMINTO SOBREVOA O PÂNTANO!');}
  if(toucan){const t=toucan;t.phase+=dt*8;if(t.stun>0){t.stun-=dt;t.y+=Math.sin(time*16)*2;}else{if(!t.target||t.target.dead||t.target.x<t.x-80)t.target=zombies.find(z=>!z.dead&&z.x<t.x+260)||null;if(t.target){const tx=t.target.x,ty=t.target.y-105;t.x+=(tx-t.x)*dt*2.7;t.y+=(ty-t.y)*dt*2.7;if(Math.hypot(t.x-tx,t.y-ty)<38){t.target.hp=0;t.target.dead=true;t.target.fall=0;kills++;score+=90;addText(tx,ty-35,'O TUCANO COMEU-LHE A CABEÇA!','#ffe58c');burst(tx,ty,24,'#a51226',1.2);updateHUD();t.target=null;}}else{t.x-=t.speed*dt;t.y=H*.26+Math.sin(t.phase)*35;}}const lx=W/2,ly=H*.105+78;if(Math.abs(t.x-lx)<32&&Math.abs(t.y-ly)<48){t.stun=1.8;t.y=ly+42;shake=14;burst(t.x,t.y,18,'#ffe58c',.8);addText(t.x,t.y-35,'TUCANO! CABEÇADA NO CANDEEIRO!','#ffe58c');tone(180,.22,.07,'triangle',65);}if(t.x< -100){toucan=null;toucanTimer=rand(22,35);}}
@@ -2935,6 +2939,8 @@ if(!hit){
   if(gasClouds[i].life<=0)gasClouds.splice(i,1);
  }
 
+ // Armas lançadas: um único disparo por recolha.
+ for(let i=weaponShots.length-1;i>=0;i--){const p=weaponShots[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt;p.life-=dt;let struck=false;for(const z of zombies){if(!z.dead&&Math.hypot(p.x-z.x,p.y-(z.y-65))<42*z.scale){z.hp=0;z.dead=true;z.fall=0;kills++;score+=110;addBlood(z.x,z.y,1.8);burst(p.x,p.y,25,'#a51226',1.3);addText(z.x,z.y-145,p.type==='spear'?'LANÇA CRAVADA NA CABEÇA!':'ARMA NA CABEÇA!','#ffe58c');updateHUD();struck=true;break;}}if(struck||p.life<=0||p.x< -80||p.x>W+80||p.y>H+80)weaponShots.splice(i,1);}
  // Partículas.
  for(let i=particles.length-1;i>=0;i--){
   const p=particles[i];
@@ -3217,7 +3223,8 @@ const treeW=treeH*.68;
   [.17,-.24,'#ffd044']
  ];
 
- for(const [x,y,color] of ornaments){
+ for(let oi=0;oi<ornaments.length;oi++){
+  const [x,y,color]=ornaments[oi];if(treeOrnaments[oi]?.burst)continue;
   const r=treeH*.035;
   ctx.fillStyle=color;
   ctx.strokeStyle='#fff0b0';
@@ -3276,6 +3283,7 @@ const treeW=treeH*.68;
  house(treeW*.48,0,.85);
  house(0,1,.72);
 
+ if(treeFire>0){ctx.globalCompositeOperation='lighter';for(let f=0;f<10;f++){const fx=rand(-treeW*.42,treeW*.42),fy=-treeH*rand(.25,.78),fh=rand(24,62),fg=ctx.createLinearGradient(fx,fy-fh,fx,fy+8);fg.addColorStop(0,'#fff2ad');fg.addColorStop(.35,'#ffb52e');fg.addColorStop(1,'#e9340800');ctx.fillStyle=fg;ctx.beginPath();ctx.moveTo(fx-8,fy+8);ctx.quadraticCurveTo(fx-14,fy-fh*.5,fx+Math.sin(time*14+f)*9,fy-fh);ctx.quadraticCurveTo(fx+14,fy-fh*.35,fx+8,fy+8);ctx.fill();}ctx.globalCompositeOperation='source-over';}
  ctx.restore();
 }
 
@@ -3328,6 +3336,7 @@ drawAbajours();
  drawSwampDecor();
  drawCraters();
  drawChristmasTree();
+ for(const w of groundWeapons){if(w.taken)continue;ctx.save();ctx.translate(w.x,w.y);if(w.type==='spear'){segment(-32,0,34,0,5,'#8a633c');ctx.fillStyle='#c9d2d0';ctx.beginPath();ctx.moveTo(43,0);ctx.lineTo(28,-7);ctx.lineTo(28,7);ctx.closePath();ctx.fill();}else if(w.type==='axe'){segment(-5,12,9,-18,5,'#80502d');ctx.fillStyle='#bac5c1';ctx.beginPath();ctx.moveTo(7,-20);ctx.lineTo(27,-25);ctx.lineTo(21,-3);ctx.lineTo(5,-8);ctx.closePath();ctx.fill();}else{segment(-25,0,26,0,5,'#8c633e');ctx.fillStyle='#cbd3d1';ctx.beginPath();ctx.moveTo(32,0);ctx.lineTo(17,-6);ctx.lineTo(17,6);ctx.closePath();ctx.fill();}ctx.restore();}
  for(const v of vans)drawVan(v);
  for(const r of receptionists){
  drawReceptionist(r);
@@ -3367,6 +3376,7 @@ for(const r of receptionists){if(r.onFire>0)drawActorFire(r.x,r.y-45,1);}
 drawArcher();
  if(toucan)drawToucan(toucan);
  for(const a of arrows)drawArrow(a);
+ for(const p of weaponShots){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);segment(-34,0,30,0,5,'#9b7041');ctx.fillStyle='#d5dfdc';ctx.beginPath();ctx.moveTo(43,0);ctx.lineTo(27,-8);ctx.lineTo(27,8);ctx.closePath();ctx.fill();ctx.restore();}
  for(const p of houseShots)drawHouseShot(p);
  drawBombs();drawFlame();
  drawAim();
