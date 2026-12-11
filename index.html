@@ -116,6 +116,8 @@ let scooterMan = null;
 let scooterManTimer = 12;
 let shake=0,flash=0,shootCooldown=0,language='pt-PT',ptVoice=null;
 let nuclearBlast=null,archerDirty=false;
+// Câmara pseudo-3D com transição suave e clima dinâmico.
+let view3D=0,view3DTarget=0,rainTimer=38,rainIntensity=0,lightningFlash=0,lightningTimer=11;
 let gasTimer=0,gasClouds=[],lastVoice=0;
 let floodTimer=0,floodActive=false,floodLevel=0,floodStrength=0;
 let lampWetTime=0,lampShorted=false,lampFlickerUntil=0,lampSparkTimer=0,lampFallen=false;
@@ -272,7 +274,7 @@ vanTimer=12;
 scooterManTimer=12;
  receptionists=[];
 receptionistTimer=3;
- gasTimer=0;shake=0;flash=0;shootCooldown=0;nuclearBlast=null;archerDirty=false;
+ gasTimer=0;shake=0;flash=0;shootCooldown=0;nuclearBlast=null;archerDirty=false;view3D=0;view3DTarget=0;rainTimer=38;rainIntensity=0;lightningFlash=0;lightningTimer=11;
  floodTimer=35;floodActive=false;floodLevel=0;floodStrength=0;
  lampWetTime=0;lampShorted=false;lampFlickerUntil=0;lampSparkTimer=0;lampFallen=false;
  brokenLamps=Array(9).fill(false);paintingBroken=false;lampRepairman=null;lampRepairTimer=0;lampRepairQueued=false;dashTime=0;dashCooldown=0;dashDir={x:1,y:0};
@@ -1072,6 +1074,32 @@ function drawBlood(){
 }
 
 // O pântano não tem edifícios, placas nem construções.
+function draw3DAtmosphere(){
+ const b=view3D;if(b<=.01)return;
+ ctx.save();ctx.globalAlpha=b;
+ const horizon=H*.49,vanishX=W*.49+Math.sin(cameraX*.00018)*W*.12;
+ // Linhas de profundidade convergem para o ponto de fuga.
+ ctx.strokeStyle='#b9d8c566';ctx.lineWidth=1;
+ for(let i=-8;i<=8;i++){ctx.beginPath();ctx.moveTo(vanishX+i*2,horizon+H*.025);ctx.lineTo(W/2+i*W*.105,H);ctx.stroke();}
+ for(let j=0;j<9;j++){const t=j/8,y=horizon+H*(.035+t*t*.49);ctx.globalAlpha=b*(.07+t*.12);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ // Névoa em planos para dar profundidade.
+ for(let i=0;i<5;i++){const y=horizon+H*(.07+i*.095)+Math.sin(time*.32+i)*7;const fog=ctx.createLinearGradient(0,y-24,0,y+35);fog.addColorStop(0,'#b4d2c000');fog.addColorStop(.5,'#c4d7c018');fog.addColorStop(1,'#b4d2c000');ctx.fillStyle=fog;ctx.fillRect(0,y-24,W,60);}
+ // Ramos escuros em primeiro plano.
+ ctx.globalAlpha=b*.42;ctx.strokeStyle='#07130f';ctx.lineWidth=7;ctx.lineCap='round';
+ for(let i=0;i<4;i++){const side=i%2,x=side?W+15:-15,y=H*(.72+(i>>1)*.12);ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(side?W*.88:W*.12,y-65,x+(side?-1:1)*W*.16,y-145-i*12);ctx.stroke();ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+(side?-1:1)*W*.09,y-95);ctx.lineTo(x+(side?-1:1)*W*.13,y-155);ctx.stroke();ctx.lineWidth=7;}
+ // Pirilampos em diferentes planos.
+ for(let i=0;i<34;i++){const x=((i*137+Math.sin(time*.7+i)*35-cameraX*.12)%(W+40)+W+40)%(W+40)-20,y=H*(.51+(i*29%43)/100)+Math.sin(time*1.5+i)*9,pulse=.35+.65*(.5+.5*Math.sin(time*3+i*2));ctx.globalAlpha=b*pulse*.7;circle(x,y,1+(i%3)*.45,'#d7f6a0');}
+ ctx.restore();
+}
+function drawRainAndLightning(){
+ if(rainIntensity<=.01)return;
+ ctx.save();ctx.globalAlpha=rainIntensity*.48;ctx.strokeStyle='#b9d9e8';ctx.lineWidth=1.1;
+ for(let i=0;i<150;i++){const x=(i*83+time*470*(.7+(i%5)*.1))%(W+40)-20,y=(i*47+time*760*(.8+(i%4)*.1))%(H+80)-40;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y+22);ctx.stroke();}
+ ctx.globalAlpha=rainIntensity*.2;ctx.strokeStyle='#bce8e7';
+ for(let i=0;i<28;i++){const x=(i*149+time*38)%(W+20)-10,y=H*(.79+(i%7)*.027);ctx.beginPath();ctx.ellipse(x,y,5+(i%4)*3,1.4,0,0,TAU);ctx.stroke();}
+ if(lightningFlash>0){ctx.globalAlpha=lightningFlash*.55;ctx.fillStyle='#d9edff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=lightningFlash;ctx.strokeStyle='#f0f7ff';ctx.lineWidth=3;const sx=W*(.18+(Math.sin(time*1.7)+1)*.27);ctx.beginPath();ctx.moveTo(sx,0);let x=sx,y=0;for(let i=0;i<7;i++){x+=rand(-35,35);y+=H*.075;ctx.lineTo(x,y);}ctx.stroke();}
+ ctx.restore();
+}
 function drawGround(){
  const horizon=H*.49;
  const world=cameraX;
@@ -2144,11 +2172,12 @@ function toggleVan(){
 
 addEventListener('keydown',e=>{
 
+ if(e.code==='KeyV'&&!e.repeat){view3DTarget=view3DTarget?0:1;announce(view3DTarget?'MODO 3D CINEMATOGRÁFICO ATIVADO!':'REGRESSASTE AO MODO 2D!');tone(view3DTarget?420:260,.2,.06,'triangle',view3DTarget?760:180);}
  if(e.code==='KeyW'&&!e.repeat){makeCampfire();}
  if(e.code==='KeyR'&&!e.repeat){e.preventDefault();launchNuclearBomb();return;}
  if(e.code==='KeyE'&&!e.repeat){e.preventDefault();toggleVan();return;}
  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();if(!e.repeat)archerDash();}
- if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Enter','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Enter','KeyW','KeyA','KeyS','KeyD','KeyV'].includes(e.code)){
   e.preventDefault();
  }
 
@@ -2180,6 +2209,12 @@ addEventListener('keyup',e=>{
 let gasVoiceTimer=0;
 function update(dt){
  time+=dt;
+ view3D+=(view3DTarget-view3D)*Math.min(1,dt*2.8);
+ rainTimer-=dt;
+ if(rainTimer<=0){rainIntensity=rainIntensity>.1?0:1;rainTimer=rainIntensity?rand(13,20):rand(34,52);if(rainIntensity){announce('TEMPESTADE NO PÂNTANO!');tone(95,.55,.055,'sawtooth',48);}}
+ if(lightningFlash>0)lightningFlash=Math.max(0,lightningFlash-dt*2.8);
+ lightningTimer-=dt;
+ if(rainIntensity>.1&&lightningTimer<=0){lightningFlash=rand(.55,1);lightningTimer=rand(7,13);shake=Math.max(shake,5);tone(48,.75,.12,'sawtooth',25);}
  if(nuclearBlast){nuclearBlast.age+=dt;if(nuclearBlast.age>=nuclearBlast.duration)nuclearBlast=null;}
  dashTime=Math.max(0,dashTime-dt);dashCooldown=Math.max(0,dashCooldown-dt);
  houseShotCooldown=Math.max(0,houseShotCooldown-dt);
@@ -3446,6 +3481,8 @@ function render(){
 
  drawSky();
  drawGround();
+ draw3DAtmosphere();
+ drawRainAndLightning();
 drawAbajours();
  if(lampRepairman)drawLampRepairman();
  drawSwampDecor();
