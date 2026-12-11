@@ -53,7 +53,7 @@ if(lady){lady.x-=lady.speed*dt;lady.y+=Math.sin(clock*4+lady.phase)*.22;if(lady.
 for(const f of fires){f.life-=dt;for(const z of enemies){if(!z.dead&&Math.hypot(z.x-f.x,z.y-f.y)<105){z.hp-=dt*1.5;z.hit=.08;if(z.hp<=0)kill(z);}}}fires=fires.filter(f=>f.life>0);
 for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;for(const z of enemies){if(!z.dead&&Math.hypot(z.x-s.x,z.y-30-s.y)<27){s.life=0;z.hp--;z.hit=.15;burst(s.x,s.y,5,'#d7c58c');if(z.hp<=0)kill(z);break;}}}
 shots=shots.filter(s=>s.life>0&&s.x>-30&&s.x<W+30&&s.y>-30&&s.y<H+30);
-for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.gravity*dt;p.life-=dt;}particles=particles.filter(p=>p.life>0);
+for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.gravity*dt;p.life-=dt;}particles=particles.filter(p=>p.life>0);enemies=enemies.filter(z=>!z.dead);
 if(shake>0)shake=Math.max(0,shake-dt*28);hud();}
 function kill(z){if(z.dead)return;z.dead=true;kills++;score+=100;burst(z.x,z.y-30,18,'#8e292c');hud();}
 function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fill();}
