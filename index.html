@@ -2352,6 +2352,8 @@ function drawScooterMan(){
 
 const keys={};
 let mobileFireHeld=false,mobileHouseHeld=false,mobileHoldTimer=0;
+// Movimento por arrasto/toque (teclado continua disponível no desktop).
+let pointerMoveActive=false,pointerMoveX=0,pointerMoveY=0;
 
 const playerSpeed=260;
 const jumpForce=565;
@@ -2405,6 +2407,13 @@ if(keys['ArrowLeft']||keys['KeyA']) moveX-=1;
 if(keys['ArrowRight']||keys['KeyD']) moveX+=1;
 if(keys['ArrowUp']||keys['KeyW']) moveY-=1;
 if(keys['ArrowDown']||keys['KeyS']) moveY+=1;
+
+// Ao arrastar o rato ou o dedo, o personagem acompanha o ponto indicado.
+if(pointerMoveActive){
+ const tx=pointerMoveX-player.x,ty=pointerMoveY-player.y;
+ const distance=Math.hypot(tx,ty);
+ if(distance>12){moveX+=tx/distance;moveY+=ty/distance;}
+}
 
 // Movimento diagonal sem ganhar velocidade extra
 const moveLength=Math.hypot(moveX,moveY);
@@ -3427,23 +3436,35 @@ function pointer(e){
 }
 canvas.addEventListener('pointermove',e=>{
  if(e.pointerType==='mouse'||e.pointerType==='pen'||e.pointerType==='touch') pointer(e);
- if(e.pointerType==='mouse'&&e.buttons===1&&state==='playing')shoot();
+ if(pointerMoveActive&&state==='playing'){
+  pointerMoveX=aim.x;pointerMoveY=aim.y;
+  if(e.pointerType==='mouse'&&e.buttons===1)shoot();
+ }
 });
 canvas.addEventListener('pointerdown',e=>{
  if(state!=='playing')return;
  pointer(e);
- // No computador: esquerdo = lança-chamas; direito = bomba.
- // No telemóvel, a mira é feita ao tocar/arrastar no cenário e os botões disparam.
  if(e.pointerType==='touch'||e.pointerType==='pen'){
-  e.preventDefault();mobileFireHeld=true;mobileHouseHeld=false;mobileHoldTimer=0;shoot();
+  e.preventDefault();pointerMoveActive=true;pointerMoveX=aim.x;pointerMoveY=aim.y;
+  mobileFireHeld=true;mobileHouseHeld=false;mobileHoldTimer=0;shoot();
  }else if(e.pointerType==='mouse'){
   if(e.button===2){e.preventDefault();shootHouse();}
-  else if(e.button===0)shoot();
+  else if(e.button===0){pointerMoveActive=true;pointerMoveX=aim.x;pointerMoveY=aim.y;shoot();}
  }
 });
-canvas.addEventListener('pointerup',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;}});
-canvas.addEventListener('pointercancel',()=>{mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;});
-addEventListener('pointerup',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;}});
+canvas.addEventListener('pointerup',e=>{
+ if(e.pointerType==='touch'||e.pointerType==='pen'||e.pointerType==='mouse'){
+  pointerMoveActive=false;
+  if(e.pointerType==='touch'||e.pointerType==='pen'){mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;}
+ }
+});
+canvas.addEventListener('pointercancel',()=>{pointerMoveActive=false;mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;});
+addEventListener('pointerup',e=>{
+ if(e.pointerType==='touch'||e.pointerType==='pen'||e.pointerType==='mouse'){
+  pointerMoveActive=false;
+  if(e.pointerType==='touch'||e.pointerType==='pen'){mobileFireHeld=false;mobileHouseHeld=false;mobileHoldTimer=0;}
+ }
+});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 
 // Botões direcionais: funcionam enquanto o dedo estiver pressionado.
@@ -3478,6 +3499,7 @@ addEventListener('blur',()=>{
  mobileFireHeld=false;
  mobileHouseHeld=false;
  mobileHoldTimer=0;
+ pointerMoveActive=false;
 });
 addEventListener('pointerup',e=>{
  if(e.pointerType==='touch'){
