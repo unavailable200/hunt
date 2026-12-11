@@ -1,113 +1,71 @@
 <!doctype html>
 <html lang="pt">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#050914">
-<title>ORBITA — Explorador do Sistema Solar</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050914"><title>ORBITA — Simulador Orbital</title>
 <style>
-:root{color-scheme:dark;--bg:#050914;--panel:rgba(9,17,34,.88);--line:#253451;--muted:#9aabc7;--gold:#ffd58a;--cyan:#76e3ef}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#edf4ff;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;touch-action:none}button{font:inherit;color:inherit;cursor:pointer;border:1px solid #344664;background:#111e35;border-radius:10px;padding:9px 12px}button:hover{border-color:var(--cyan);background:#172a47}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#app{position:relative;width:100%;height:100dvh;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.top{position:absolute;z-index:2;top:14px;left:16px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}.brand,.readout,.panel,.bottom{background:var(--panel);border:1px solid #ffffff20;backdrop-filter:blur(14px);box-shadow:0 12px 40px #0006}.brand{padding:10px 14px;border-radius:13px}.brand strong{display:block;font-size:15px;letter-spacing:3px;color:var(--gold)}.brand span{display:block;font-size:9px;color:var(--muted);letter-spacing:1.6px;margin-top:3px}.readout{display:flex;gap:14px;padding:9px 13px;border-radius:12px}.metric small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}.metric b{font-size:14px;font-variant-numeric:tabular-nums}
-.panel{position:absolute;z-index:2;right:16px;top:94px;width:min(290px,32vw);padding:14px 15px;border-radius:14px;max-height:calc(100% - 190px);overflow:auto}.eyebrow{font-size:9px;color:var(--cyan);letter-spacing:1.7px;font-weight:800}.panel h2{margin:5px 0 7px;font-size:20px}.panel p{font-size:12px;line-height:1.55;color:#bdc9dc;margin:7px 0}.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.fact{padding:8px;background:#ffffff08;border:1px solid #ffffff12;border-radius:9px}.fact small{display:block;color:var(--muted);font-size:9px}.fact b{font-size:12px}.panel .hint{border-top:1px solid #ffffff18;padding-top:10px;margin-top:12px}
-.bottom{position:absolute;z-index:3;left:16px;bottom:15px;display:flex;align-items:center;gap:7px;padding:8px;border-radius:13px}.bottom button{font-size:11px}.bottom .primary{background:linear-gradient(135deg,#ffe2a8,#c88e48);color:#1b2130;border:0;font-weight:900}.help{position:absolute;z-index:2;left:50%;bottom:18px;transform:translateX(-50%);font-size:10px;color:#b8c5d8;background:#07101dcc;border:1px solid #ffffff1a;border-radius:20px;padding:8px 13px;white-space:nowrap;pointer-events:none}
-#toast{position:absolute;z-index:5;top:86px;left:50%;transform:translateX(-50%);background:#10233aeF;border:1px solid #78dce788;border-radius:20px;padding:9px 15px;font-size:12px;opacity:0;transition:opacity .25s;pointer-events:none}
-#intro{position:absolute;z-index:10;inset:0;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at center,#132b48eF,#030711f5 75%);backdrop-filter:blur(9px)}#intro.hidden{display:none}.intro-card{width:min(590px,100%);padding:30px;border-radius:22px;border:1px solid #ffd58a66;background:linear-gradient(145deg,#132943,#08111f);box-shadow:0 25px 100px #000a}.intro-card h1{font-size:clamp(28px,6vw,48px);letter-spacing:5px;margin:8px 0;color:var(--gold)}.intro-card p{color:#c0cce0;line-height:1.65;font-size:14px}.intro-card .sub{color:var(--cyan);font-size:10px;letter-spacing:2px;font-weight:900}.intro-card ul{color:#c6d3e6;font-size:12px;line-height:1.8;padding-left:19px}.intro-card button{margin-top:8px;padding:13px 22px;border:0;background:linear-gradient(135deg,#ffe2a8,#c88e48);color:#172033;font-weight:900;border-radius:30px}
-#touchHint{display:none}
-@media(max-width:760px){.top{top:8px;left:8px;right:8px;flex-direction:column;gap:6px}.brand{padding:7px 10px}.brand strong{font-size:12px}.brand span{font-size:7px}.readout{gap:10px;padding:6px 9px;width:100%;justify-content:space-between}.metric small{font-size:7px}.metric b{font-size:11px}.panel{top:100px;right:8px;width:174px;padding:10px;max-height:42%;}.panel h2{font-size:16px}.panel p{font-size:10px}.facts{gap:5px}.fact{padding:6px}.fact b{font-size:10px}.bottom{left:8px;bottom:8px;padding:6px;gap:4px}.bottom button{font-size:9px;padding:8px}.help{display:none}#touchHint{display:block;position:absolute;z-index:2;bottom:66px;left:50%;transform:translateX(-50%);font-size:9px;color:#d4e4f6;background:#07101dcc;padding:7px 11px;border:1px solid #ffffff1a;border-radius:20px;white-space:nowrap;pointer-events:none}}
-@media(max-height:520px) and (max-width:760px){.panel{max-height:38%;top:88px}.bottom{bottom:5px}.top{gap:4px}.brand{padding:5px 8px}}
-</style>
-</head>
-<body><div id="app">
-<canvas id="space" aria-label="Sistema Solar interativo"></canvas>
-<header class="top">
- <div class="brand"><strong>ORBITA</strong><span>EXPLORADOR DO SISTEMA SOLAR</span></div>
- <div class="readout">
-  <div class="metric"><small>VELOCIDADE</small><b id="speed">0 km/s</b></div>
-  <div class="metric"><small>DISTÂNCIA DO SOL</small><b id="distance">1,00 AU</b></div>
-  <div class="metric"><small>COMBUSTÍVEL</small><b id="fuel">100%</b></div>
-  <div class="metric"><small>MISSÕES</small><b id="missions">0/8</b></div>
- </div>
-</header>
-<aside class="panel">
- <div class="eyebrow" id="kind">CENTRO DE COMANDO</div><h2 id="planetName">Terra</h2>
- <p id="description">Bem-vindo, comandante. A tua nave está na vizinhança da Terra. Explora os oito planetas e aproxima-te para completar os objetivos.</p>
- <div class="facts">
-  <div class="fact"><small>Distância média ao Sol</small><b id="factOrbit">1,000 AU</b></div>
-  <div class="fact"><small>Diâmetro equatorial</small><b id="factSize">12 756 km</b></div>
-  <div class="fact"><small>Período orbital</small><b id="factYear">365,2 dias</b></div>
-  <div class="fact"><small>Gravidade</small><b id="factGravity">9,8 m/s²</b></div>
- </div>
- <p class="hint" id="scienceNote">As órbitas movem-se segundo períodos e excentricidades reais. Seleciona um planeta para aprender mais.</p>
-</aside>
-<div class="bottom">
- <button id="zoomOut" aria-label="Afastar">−</button><button id="zoomIn" aria-label="Aproximar">+</button>
- <button id="center">CENTRAR SOL</button><button id="pause">PAUSA</button><button class="primary" id="restart">REINICIAR VIAGEM</button>
-</div>
-<div class="help">SETAS: ↑ acelerar · ↓ travar · ← → orientar · ESPAÇO: impulso</div>
-<div id="touchHint">No telemóvel: toca e arrasta para orientar e acelerar a nave</div>
-<div id="toast"></div>
-<div id="intro"><div class="intro-card">
- <div class="sub">SIMULADOR EDUCATIVO · MISSÃO INTERPLANETÁRIA</div><h1>ORBITA</h1>
- <p>Pilota uma nave pelo Sistema Solar. Visita Mercúrio, Vénus, Terra, Marte, Júpiter, Saturno, Urano e Neptuno. Aprende como os planetas se movem e compara os seus tamanhos.</p>
- <ul><li><b>Computador:</b> setas para orientar, acelerar e travar; espaço para impulso extra.</li><li><b>Telemóvel:</b> toca no ecrã e arrasta o dedo na direção em que queres pilotar. Quanto mais longe arrastares, maior o impulso.</li><li><b>Exploração:</b> aproxima-te de um planeta para o descobrir. Toca num planeta para ver os seus dados.</li></ul>
- <p><b>Nota científica:</b> os diâmetros, distâncias médias, períodos e excentricidades orbitais usam dados astronómicos publicados. Para caber no ecrã, as distâncias orbitais são comprimidas numa projeção visual; não são apresentadas à escala linear. Os tamanhos dos discos também são ampliados para serem visíveis.</p>
- <button id="launch">INICIAR MISSÃO</button>
-</div></div>
-</div>
+:root{color-scheme:dark;--panel:#091426eF;--line:#28415f;--cyan:#78e7f2;--gold:#ffd58a}*{box-sizing:border-box}html,body,#app{margin:0;width:100%;height:100%;overflow:hidden;background:#030711;color:#eef6ff;font-family:Inter,system-ui,Arial;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+header{position:absolute;z-index:2;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}.brand,.stats,.panel,.toolbar,.satbar{background:var(--panel);border:1px solid #ffffff24;backdrop-filter:blur(13px);box-shadow:0 10px 35px #0007;border-radius:12px}.brand{padding:9px 13px}.brand b{color:var(--gold);letter-spacing:3px}.brand small{display:block;color:#9eb1ce;font-size:9px;letter-spacing:1.5px}.stats{display:flex;gap:13px;padding:8px 11px}.stats small{display:block;color:#9eb1ce;font-size:8px}.stats b{font-size:12px;font-variant-numeric:tabular-nums}
+.panel{position:absolute;z-index:2;right:12px;top:84px;width:255px;padding:13px;max-height:calc(100% - 180px);overflow:auto}.tag{color:var(--cyan);font-size:9px;letter-spacing:1.6px;font-weight:800}.panel h2{margin:5px 0;font-size:19px}.panel p{font-size:11px;line-height:1.5;color:#c0cde0;margin:7px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cell{padding:7px;background:#ffffff09;border:1px solid #ffffff12;border-radius:8px}.cell small{display:block;color:#91a7c7;font-size:8px}.cell b{font-size:11px}.panel button,.toolbar button,.satbar button{background:#12233a;border:1px solid #355071;color:#eef6ff;border-radius:8px;padding:8px 10px;font-size:10px}.panel button.active{border-color:var(--cyan);color:var(--cyan)}.planetlist{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}.toolbar{position:absolute;z-index:3;left:12px;bottom:12px;padding:7px;display:flex;gap:5px;flex-wrap:wrap;max-width:calc(100% - 24px)}.toolbar button{font-weight:700}.toolbar button.primary{background:linear-gradient(135deg,#ffe4aa,#c88e48);color:#182033;border:0}.satbar{position:absolute;z-index:3;left:12px;top:84px;padding:9px 11px;max-width:calc(100% - 300px)}.satbar b{font-size:10px;color:var(--cyan)}.satbar small{display:block;color:#9eb1ce;font-size:9px;margin-top:3px}#toast{position:absolute;z-index:9;top:70px;left:50%;transform:translateX(-50%);background:#10233a;border:1px solid #78e7f288;padding:8px 13px;border-radius:20px;font-size:11px;opacity:0;pointer-events:none;transition:opacity .2s}
+#intro{position:absolute;z-index:10;inset:0;background:#030711eF;display:grid;place-items:center;padding:18px}#intro.hide{display:none}.intro{width:min(650px,100%);background:linear-gradient(145deg,#142c48,#07111f);border:1px solid #ffd58a66;border-radius:20px;padding:26px;box-shadow:0 25px 90px #000b}.intro h1{font-size:42px;letter-spacing:6px;color:var(--gold);margin:7px 0}.intro p,.intro li{color:#c6d3e6;font-size:12px;line-height:1.65}.intro button{background:linear-gradient(135deg,#ffe4aa,#c88e48);color:#192033;border:0;border-radius:30px;padding:12px 22px;font-weight:900}.muted{color:#9eb1ce;font-size:9px}
+@media(max-width:700px){header{left:7px;right:7px;top:7px;flex-direction:column;gap:5px}.brand{padding:6px 9px}.brand b{font-size:12px}.brand small{font-size:7px}.stats{width:100%;justify-content:space-between;padding:6px 8px;gap:4px}.stats small{font-size:7px}.stats b{font-size:10px}.panel{top:auto;bottom:72px;right:7px;width:174px;max-height:48%;padding:9px}.panel h2{font-size:15px}.panel p{font-size:9px}.cell{padding:5px}.cell b{font-size:9px}.satbar{top:73px;left:7px;max-width:calc(100% - 190px);padding:7px}.toolbar{left:7px;bottom:7px;max-width:calc(100% - 190px);gap:3px;padding:5px}.toolbar button{font-size:9px;padding:7px}.intro{padding:19px}.intro h1{font-size:32px}}
+</style></head>
+<body><div id="app"><canvas id="view"></canvas>
+<header><div class="brand"><b>ORBITA</b><small>SIMULADOR DE MECÂNICA ORBITAL</small></div><div class="stats">
+<div><small>VELOCIDADE</small><b id="spd">7,67 km/s</b></div><div><small>ALTITUDE</small><b id="alt">400 km</b></div><div><small>COMBUSTÍVEL</small><b id="fuel">100%</b></div><div><small>TEMPO SIMULADO</small><b id="clock">00:00</b></div></div></header>
+<div class="satbar"><b id="satStatus">SATÉLITES: A CARREGAR…</b><small id="satInfo">ISS + constelação Starlink · dados orbitais CelesTrak / propagação SGP4</small></div>
+<aside class="panel"><div class="tag" id="mode">MODO TERRA · ÓRBITA BAIXA</div><h2 id="target">Terra</h2><p id="desc">A nave começa numa órbita circular de 400 km. Usa os propulsores para alterar a velocidade e a trajetória. A gravidade não prende a nave a um círculo: a órbita resulta da velocidade e da aceleração gravitacional.</p>
+<div class="grid"><div class="cell"><small>RAIO DO CORPO</small><b id="radius">6 371 km</b></div><div class="cell"><small>MU GRAVITACIONAL</small><b id="mu">398 600 km³/s²</b></div><div class="cell"><small>PERÍODO DA NAVE</small><b id="period">~92 min</b></div><div class="cell"><small>VELOCIDADE CIRCULAR</small><b id="circ">7,67 km/s</b></div></div>
+<p><b>Alvos planetários</b></p><div class="planetlist" id="planetBtns"></div>
+<p id="science">Física: gravitação newtoniana com integração numérica leapfrog. Escala do desenho ajustável; valores e equações são independentes do zoom.</p>
+<p><b>Controlos:</b> ↑/W acelera · ↓/S retropropulsão · ← → roda a nave · Shift aumenta potência · arrasta o dedo para orientar e acelerar.</p></aside>
+<div class="toolbar"><button id="zin">ZOOM +</button><button id="zout">ZOOM −</button><button id="follow">SEGUIR NAVE</button><button id="map">VISTA SISTEMA</button><button id="pause">PAUSA</button><button id="reset" class="primary">REINICIAR</button></div><div id="toast"></div>
+<div id="intro"><div class="intro"><div class="tag">SIMULAÇÃO FÍSICA · TERRA, LUA E SISTEMA SOLAR</div><h1>ORBITA</h1><p>Agora a nave obedece à gravidade: não é colocada automaticamente numa órbita. A trajetória surge da posição, velocidade e gravidade dos corpos. Podes entrar numa órbita, alterá-la, escapar ou colidir se não corrigires a trajetória.</p><ul><li>Começas numa órbita circular baixa da Terra, a 400 km de altitude.</li><li>O modelo integra a gravidade do Sol e dos planetas; a aproximação local à Terra usa o parâmetro gravitacional da NASA/JPL.</li><li>Na vista Terra aparecem a ISS e uma amostra de satélites Starlink, propagados com SGP4 a partir de elementos orbitais públicos recentes.</li><li>Os corpos e distâncias são desenhados com escala visual adaptativa. Os números físicos não são alterados pela escala gráfica.</li></ul><p class="muted">Nota: é um simulador educativo, não um sistema de navegação de voo. A integração gravitacional e os elementos orbitais públicos têm limites de precisão; não usar para operações reais.</p><button id="start">INICIAR SIMULAÇÃO</button></div></div></div>
+<script src="https://unpkg.com/satellite.js@6.0.1/dist/satellite.min.js"></script>
 <script>
 (()=>{'use strict';
-const canvas=document.getElementById('space'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
-const TAU=Math.PI*2,AU=149597870.7;
-const planets=[
-{name:'Mercúrio',en:'Mercury',a:.3871,e:.2056,period:87.969,diam:4879,grav:3.7,color:'#aaa49a',phase:1.1,desc:'O planeta mais próximo do Sol. É pequeno, rochoso e quase não tem atmosfera para reter calor.'},
-{name:'Vénus',en:'Venus',a:.7233,e:.0068,period:224.701,diam:12104,grav:8.87,color:'#d8a66b',phase:2.7,desc:'Tem uma atmosfera muito densa, rica em dióxido de carbono. O efeito de estufa torna Vénus o planeta mais quente.'},
-{name:'Terra',en:'Earth',a:1,e:.0167,period:365.256,diam:12756,grav:9.81,color:'#4b9de5',phase:4.15,desc:'O nosso planeta: água líquida à superfície, uma atmosfera protetora e vida conhecida.'},
-{name:'Marte',en:'Mars',a:1.5237,e:.0934,period:686.98,diam:6792,grav:3.71,color:'#c66b4c',phase:5.2,desc:'O planeta vermelho tem vulcões gigantes, antigos vales fluviais e duas pequenas luas.'},
-{name:'Júpiter',en:'Jupiter',a:5.2028,e:.0489,period:4332.59,diam:142984,grav:24.79,color:'#d4ae88',phase:2.2,desc:'O maior planeta. É um gigante gasoso com bandas de nuvens e a Grande Mancha Vermelha.'},
-{name:'Saturno',en:'Saturn',a:9.5388,e:.0565,period:10759.2,diam:120536,grav:10.44,color:'#dfc58b',phase:5.8,desc:'Um gigante gasoso conhecido pelo seu sistema espetacular de anéis feitos sobretudo de gelo e rocha.'},
-{name:'Urano',en:'Urano',a:19.191,e:.0463,period:30688.5,diam:51118,grav:8.69,color:'#83d5d9',phase:3.3,desc:'Um gigante gelado que roda quase deitado relativamente ao plano da sua órbita.'},
-{name:'Neptuno',en:'Neptuno',a:30.07,e:.0095,period:60182,diam:49528,grav:11.15,color:'#4778df',phase:.35,desc:'O planeta mais distante. Tem ventos extremamente rápidos e uma atmosfera azul profunda.'}
-];
-let w=0,h=0,dpr=1,stars=[],timeDays=0,last=0,paused=true,zoom=1,ship={x:0,y:0,vx:0,vy:0,angle:0,fuel:100},keys={},touch=null,selected=2,visited=new Set(),toastTimer=0,frame=0;
-const AUmap=a=>105+105*Math.log(1+a*1.65);
-function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.floor(w*h/4500)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.35,a:.2+Math.random()*.7}));}
-addEventListener('resize',resize);resize();
-function orbit(p,days){const M=p.phase+TAU*(days/p.period),E0=M;let E=E0;for(let i=0;i<5;i++)E-=(E-p.e*Math.sin(E)-M)/(1-p.e*Math.cos(E));const x=p.a*(Math.cos(E)-p.e),y=p.a*Math.sqrt(1-p.e*p.e)*Math.sin(E);return{x:AUmap(Math.hypot(x,y))*x/Math.hypot(x,y),y:AUmap(Math.hypot(x,y))*y/Math.hypot(x,y)};}
-function planetRadius(p){return Math.max(5,Math.min(25,4.5+Math.sqrt(p.diam/12756)*5.3));}
-function worldToScreen(x,y){return{x:w*.47+(x-ship.x)*zoom,y:h*.53+(y-ship.y)*zoom};}
-function screenToWorld(x,y){return{x:ship.x+(x-w*.47)/zoom,y:ship.y+(y-h*.53)/zoom};}
-function draw(){ctx.clearRect(0,0,w,h);const bg=ctx.createRadialGradient(w*.48,h*.5,0,w*.48,h*.5,Math.max(w,h)*.8);bg.addColorStop(0,'#101e38');bg.addColorStop(1,'#030711');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-for(const s of stars){ctx.globalAlpha=s.a;ctx.fillStyle='#d9e8ff';ctx.fillRect(s.x,s.y,s.r,s.r);}ctx.globalAlpha=1;
-const sun=worldToScreen(0,0);const glow=ctx.createRadialGradient(sun.x,sun.y,2,sun.x,sun.y,75*zoom);glow.addColorStop(0,'#fff6bd');glow.addColorStop(.15,'#ffcb55');glow.addColorStop(.45,'#f28a2b55');glow.addColorStop(1,'#f28a2b00');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(sun.x,sun.y,75*zoom,0,TAU);ctx.fill();ctx.fillStyle='#ffd46c';ctx.beginPath();ctx.arc(sun.x,sun.y,Math.max(9,15*zoom),0,TAU);ctx.fill();ctx.fillStyle='#fff4c2';ctx.font='11px system-ui';ctx.fillText('SOL',sun.x+17,sun.y-15);
-for(let i=0;i<planets.length;i++){const p=planets[i],c=worldToScreen(0,0);ctx.beginPath();for(let k=0;k<=120;k++){const q=orbit(p,p.period*k/120),pt=worldToScreen(q.x,q.y);if(k===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y);}ctx.closePath();ctx.strokeStyle=i===selected?'#9bdce977':'#7f98bb38';ctx.lineWidth=i===selected?1.5:1;ctx.setLineDash([3,6]);ctx.stroke();ctx.setLineDash([]);
-const pos=orbit(p,timeDays),s=worldToScreen(pos.x,pos.y),pr=planetRadius(p)*Math.sqrt(zoom);ctx.save();if(p.name==='Saturno'){ctx.translate(s.x,s.y);ctx.rotate(-.25);ctx.strokeStyle='#e7d2a0';ctx.lineWidth=Math.max(2,pr*.38);ctx.beginPath();ctx.ellipse(0,0,pr*1.9,pr*.72,0,0,TAU);ctx.stroke();}ctx.restore();const grd=ctx.createRadialGradient(s.x-pr*.35,s.y-pr*.4,1,s.x,s.y,pr);grd.addColorStop(0,'#ffffff');grd.addColorStop(.2,p.color);grd.addColorStop(1,'#101729');ctx.fillStyle=grd;ctx.beginPath();ctx.arc(s.x,s.y,pr,0,TAU);ctx.fill();ctx.fillStyle='#eaf2ff';ctx.font='11px system-ui';ctx.fillText(p.name,s.x+pr+5,s.y-4);ctx.fillStyle='#8fa6c8';ctx.font='9px system-ui';ctx.fillText(p.a.toFixed(2)+' AU',s.x+pr+5,s.y+9);}
-const s=worldToScreen(ship.x,ship.y);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(ship.angle);ctx.shadowColor='#69d9ff';ctx.shadowBlur=18;ctx.fillStyle='#dcecff';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(9,11);ctx.lineTo(0,7);ctx.lineTo(-9,11);ctx.closePath();ctx.fill();ctx.fillStyle='#ffb45c';ctx.beginPath();ctx.moveTo(-4,10);ctx.lineTo(0,22+Math.random()*5);ctx.lineTo(4,10);ctx.closePath();ctx.fill();ctx.restore();
-ctx.fillStyle='#9bb2d1';ctx.font='10px system-ui';ctx.fillText('NAVE',s.x+14,s.y+20);
-const vel=Math.hypot(ship.vx,ship.vy);$('speed').textContent=(vel*2.2).toFixed(1)+' km/s';$('distance').textContent=((Math.exp(Math.max(0,(Math.hypot(ship.x,ship.y)-105)/105))-1)/1.65).toFixed(2)+' AU';$('fuel').textContent=Math.round(ship.fuel)+'%';$('missions').textContent=visited.size+'/8';
+const $=id=>document.getElementById(id),cv=$('view'),cx=cv.getContext('2d'),TAU=2*Math.PI,DAY=86400,AU=149597870.7,muSun=132712440041.9394;
+const bodies=[
+['Mercúrio',.387098, .20563,87.969,22031.868551,2439.7,'#aaa49a',0.2],
+['Vénus',.723332,.00677,224.701,324858.592,6051.8,'#d7a66b',1.8],
+['Terra',1,.01671,365.256,398600.435507,6371.0084,'#4b9de5',3.4],
+['Marte',1.523679,.0934,686.98,42828.375816,3389.5,'#c66b4c',5.0],
+['Júpiter',5.2026,.0485,4332.59,126712764.1,69911,'#d4ae88',2.2],
+['Saturno',9.5549,.0555,10759.2,37940584.8418,58232,'#dfc58b',5.7],
+['Urano',19.2184,.0463,30688.5,5794556.4,25362,'#83d5d9',3.1],
+['Neptuno',30.1104,.009,60182,6836527.1,24622,'#4778df',.7]
+].map((a,i)=>({name:a[0],a:a[1]*AU,e:a[2],period:a[3]*DAY,mu:a[4],r:a[5],color:a[6],phase:a[7],i}));
+let W=0,H=0,dpr=1,stars=[],ship,simTime=0,rate=120,paused=true,scale=0.006,follow=true,selected=2,drag=null,keys={},satellites=[],satLast=0,toastTimer=0,dead=false;
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.floor(W*H/3300)},()=>({x:Math.random()*W,y:Math.random()*H,a:.2+Math.random()*.7,r:Math.random()*1.3}));}addEventListener('resize',resize);resize();
+function kepler(body,t){const n=TAU/body.period,M=body.phase+n*t;let E=M;for(let j=0;j<8;j++)E-=(E-body.e*Math.sin(E)-M)/(1-body.e*Math.cos(E));const x=body.a*(Math.cos(E)-body.e),y=body.a*Math.sqrt(1-body.e*body.e)*Math.sin(E),c=Math.cos(.0),s=Math.sin(.0);return{x:x*c-y*s,y:x*s+y*c};}
+function planetState(b,t){const p=kepler(b,t),n=TAU/b.period,v=Math.sqrt(muSun*b.a)/(b.a)*1;return{x:p.x,y:p.y,vx:-Math.sin(b.phase+n*t)*v,vy:Math.cos(b.phase+n*t)*v};}
+function init(){const earth=planetState(bodies[2],simTime),r=bodies[2].r+400,vc=Math.sqrt(bodies[2].mu/r);ship={x:earth.x+r,y:earth.y,vx:earth.vx,vy:earth.vy+vc,fuel:100,angle:Math.PI/2,alive:true};ship.vx-=Math.sin(0)*vc;ship.vy+=Math.cos(0)*vc;dead=false;selected=2;follow=true;scale=.006;updatePanel(2);$('pause').textContent='PAUSA';paused=false;toast('Órbita inicial: 400 km. Ajusta a velocidade com pequenos impulsos.');}
+function accel(x,y,t){let ax=0,ay=0;const r0=Math.hypot(x,y),f0=-muSun/(r0*r0*r0);ax+=f0*x;ay+=f0*y;for(const b of bodies){const p=kepler(b,t),dx=p.x-x,dy=p.y-y,d2=dx*dx+dy*dy,rr=Math.sqrt(d2);if(rr>b.r) {const f=b.mu/(d2*rr);ax+=f*dx;ay+=f*dy;}}return{x:ax,y:ay};}
+function step(dt){const a=accel(ship.x,ship.y,simTime),h=dt;ship.vx+=a.x*h/2;ship.vy+=a.y*h/2;
+let thrust=0;if(keys.ArrowUp||keys.KeyW)thrust=1;if(keys.ArrowDown||keys.KeyS)thrust=-.65;if(keys.ShiftLeft||keys.ShiftRight)thrust*=2.5;
+if(drag){const dx=drag.x-drag.sx,dy=drag.y-drag.sy,d=Math.hypot(dx,dy);if(d>5){ship.angle=Math.atan2(dx,-dy);thrust=Math.min(1,d/80);}}
+if(thrust&&ship.fuel>0){const power=.000025*thrust;ship.vx+=Math.sin(ship.angle)*power*h;ship.vy-=Math.cos(ship.angle)*power*h;ship.fuel=Math.max(0,ship.fuel-Math.abs(thrust)*h*.00045);}
+ship.x+=ship.vx*h;ship.y+=ship.vy*h;simTime+=h;const b=accel(ship.x,ship.y,simTime);ship.vx+=b.x*h/2;ship.vy+=b.y*h/2;
+for(const body of bodies){const p=kepler(body,simTime);if(Math.hypot(ship.x-p.x,ship.y-p.y)<body.r){ship.alive=false;dead=true;paused=true;toast('IMPACTO em '+body.name+' — reinicia a missão.');}}
 }
-function showPlanet(i){selected=i;const p=planets[i];$('kind').textContent='REGISTO PLANETÁRIO';$('planetName').textContent=p.name;$('description').textContent=p.desc;$('factOrbit').textContent=p.a.toFixed(3)+' AU';$('factSize').textContent=p.diam.toLocaleString('pt-PT')+' km';$('factYear').textContent=p.period.toLocaleString('pt-PT',{maximumFractionDigits:1})+' dias';$('factGravity').textContent=p.grav.toFixed(2).replace('.',',')+' m/s²';$('scienceNote').textContent='Excentricidade orbital: '+p.e.toFixed(4)+'. A posição muda com o tempo da simulação.';}
-function notify(s){const el=$('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2300);}
-function reset(){timeDays=0;ship={x:orbit(planets[2],0).x+14,y:orbit(planets[2],0).y,vx:0,vy:0,angle:-Math.PI/2,fuel:100};visited.clear();selected=2;showPlanet(2);zoom=1;paused=false;$('pause').textContent='PAUSA';}
-function update(dt){if(paused)return;timeDays+=dt*3.4;const turn=.0+2.6*dt,thrust=85*dt;
-if(keys.ArrowLeft||keys.KeyA)ship.angle-=turn;if(keys.ArrowRight||keys.KeyD)ship.angle+=turn;
-let power=0;if(keys.ArrowUp||keys.KeyW||keys.Space)power=1;if(keys.ArrowDown||keys.KeyS){ship.vx*=Math.pow(.93,dt*60);ship.vy*=Math.pow(.93,dt*60);}
-if(touch){const dx=touch.x-touch.sx,dy=touch.y-touch.sy,dist=Math.hypot(dx,dy);if(dist>7){ship.angle=Math.atan2(dx,-dy);power=Math.min(1,dist/95);}}
-if(power&&ship.fuel>0){ship.vx+=Math.sin(ship.angle)*thrust*power;ship.vy-=Math.cos(ship.angle)*thrust*power;ship.fuel=Math.max(0,ship.fuel-dt*(.9+power));}
-ship.vx*=Math.pow(.997,dt*60);ship.vy*=Math.pow(.997,dt*60);ship.x+=ship.vx*dt;ship.y+=ship.vy*dt;
-if(ship.fuel<100&&Math.hypot(ship.vx,ship.vy)<.7)ship.fuel=Math.min(100,ship.fuel+dt*.35);
-for(let i=0;i<planets.length;i++){const pos=orbit(planets[i],timeDays),dist=Math.hypot(ship.x-pos.x,ship.y-pos.y);if(dist<planetRadius(planets[i])+19){if(!visited.has(i)){visited.add(i);notify('Descoberta: '+planets[i].name+'!');}showPlanet(i);}}
+function world(){return follow?{x:ship.x,y:ship.y}:kepler(bodies[selected],simTime);}
+function project(x,y){const c=world(),s=scale;return{x:W*.46+(x-c.x)*s,y:H*.53-(y-c.y)*s};}
+function unproject(x,y){const c=world();return{x:c.x+(x-W*.46)/scale,y:c.y-(y-H*.53)/scale};}
+function draw(){cx.clearRect(0,0,W,H);const g=cx.createRadialGradient(W*.45,H*.5,0,W*.45,H*.5,Math.max(W,H)*.8);g.addColorStop(0,'#122440');g.addColorStop(1,'#020611');cx.fillStyle=g;cx.fillRect(0,0,W,H);for(const s of stars){cx.globalAlpha=s.a;cx.fillStyle='#d9e8ff';cx.fillRect(s.x,s.y,s.r,s.r);}cx.globalAlpha=1;
+const sun=project(0,0);const sr=Math.max(5,Math.min(45,696340*scale));cx.fillStyle='#ffcb59';cx.shadowColor='#ffad35';cx.shadowBlur=30;cx.beginPath();cx.arc(sun.x,sun.y,sr,0,TAU);cx.fill();cx.shadowBlur=0;
+bodies.forEach((b,i)=>{const p=kepler(b,simTime),s=project(p.x,p.y),rad=Math.max(3,Math.min(48,b.r*scale));cx.strokeStyle=i===selected?'#9eeaf077':'#839bb333';cx.setLineDash([3,5]);cx.beginPath();for(let j=0;j<=140;j++){const q=kepler(b,b.period*j/140-b.phase*b.period/TAU),v=project(q.x,q.y);if(!j)cx.moveTo(v.x,v.y);else cx.lineTo(v.x,v.y);}cx.stroke();cx.setLineDash([]);cx.fillStyle=b.color;cx.beginPath();cx.arc(s.x,s.y,rad,0,TAU);cx.fill();if(i===5){cx.strokeStyle='#dfc58b';cx.lineWidth=Math.max(2,rad*.28);cx.beginPath();cx.ellipse(s.x,s.y,rad*1.7,rad*.65,-.25,0,TAU);cx.stroke();}if(rad>2){cx.fillStyle='#e7f0ff';cx.font='10px system-ui';cx.fillText(b.name,s.x+rad+4,s.y-4);}});
+drawSatellites();const p=project(ship.x,ship.y);cx.save();cx.translate(p.x,p.y);cx.rotate(ship.angle);cx.shadowColor='#72e7ff';cx.shadowBlur=16;cx.fillStyle='#eaf5ff';cx.beginPath();cx.moveTo(0,-12);cx.lineTo(7,8);cx.lineTo(0,5);cx.lineTo(-7,8);cx.closePath();cx.fill();cx.shadowBlur=0;cx.restore();
+const earth=kepler(bodies[2],simTime),r=Math.hypot(ship.x-earth.x,ship.y-earth.y),alt=r-bodies[2].r,v=Math.hypot(ship.vx-planetState(bodies[2],simTime).vx,ship.vy-planetState(bodies[2],simTime).vy);$('spd').textContent=v.toFixed(3)+' km/s';$('alt').textContent=alt.toFixed(0)+' km';$('fuel').textContent=ship.fuel.toFixed(0)+'%';$('clock').textContent=(simTime/3600).toFixed(1)+' h';
 }
-function loop(ts){const dt=Math.min(.04,(ts-(last||ts))/1000);last=ts;update(dt);draw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
-function pointerPos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
-canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){const p=pointerPos(e);touch={sx:p.x,sy:p.y,x:p.x,y:p.y};try{canvas.setPointerCapture(e.pointerId)}catch(_){}}else{const p=pointerPos(e);let found=-1;planets.forEach((pl,i)=>{const q=orbit(pl,timeDays),s=worldToScreen(q.x,q.y);if(Math.hypot(s.x-p.x,s.y-p.y)<Math.max(18,planetRadius(pl)*zoom+8))found=i;});if(found>=0)showPlanet(found);}});
-canvas.addEventListener('pointermove',e=>{if(touch){const p=pointerPos(e);touch.x=p.x;touch.y=p.y;}});
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>touch=null));
-addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{keys={};touch=null;});
-$('launch').onclick=()=>{$('intro').classList.add('hidden');reset();notify('Missão iniciada. Boa viagem, comandante!');};
-$('zoomIn').onclick=()=>zoom=Math.min(2.4,zoom*1.2);$('zoomOut').onclick=()=>zoom=Math.max(.45,zoom/1.2);$('center').onclick=()=>{ship.x=0;ship.y=0;ship.vx=ship.vy=0;notify('Nave reposicionada junto ao Sol.');};
-$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'CONTINUAR':'PAUSA';};$('restart').onclick=()=>{reset();notify('Viagem reiniciada.');};
-showPlanet(2);
+function drawSatellites(){if(!satellites.length)return;const earth=kepler(bodies[2],simTime),ep=planetState(bodies[2],simTime),now=new Date(Date.now()+(simTime-satEpoch)*1000);for(const sat of satellites){try{const pv=window.satellite.propagate(sat.rec,now);if(!pv.position)continue;const gmst=window.satellite.gstime(now),geo=window.satellite.eciToGeodetic(pv.position,gmst);const r=window.satellite.eciToGeodetic(pv.position,gmst);const lat=r.latitude,lon=r.longitude,rr=6378.137+pv.position?0:0;const radius=6378.137+sat.alt;const x=radius*Math.cos(lat)*Math.cos(lon),y=radius*Math.cos(lat)*Math.sin(lon);const q=project(earth.x+x,earth.y+y);cx.fillStyle=sat.kind==='ISS'?'#fff1a8':'#7ef4dc';cx.beginPath();cx.arc(q.x,q.y,sat.kind==='ISS'?3.5:1.8,0,TAU);cx.fill();}catch(e){}}}
+let satEpoch=Date.now()/1000;
+async function loadSatellites(){if(!window.satellite){$('satStatus').textContent='SGP4 INDISPONÍVEL';return;}try{const [iss,star]=await Promise.all([fetch('https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON').then(r=>{if(!r.ok)throw Error('ISS '+r.status);return r.json()}),fetch('https://celestrak.org/NORAD/elements/gp.php?GROUP=STARLINK&FORMAT=JSON').then(r=>{if(!r.ok)throw Error('Starlink '+r.status);return r.json()})]);const list=[...iss.map(o=>({...o,_kind:'ISS'})),...star.filter((o,i)=>i%Math.max(1,Math.floor(star.length/90))===0).slice(0,90).map(o=>({...o,_kind:'STARLINK'}))];satellites=list.map(o=>({rec:window.satellite.json2satrec(o),kind:o._kind,alt:550}));satEpoch=Date.now()/1000;$('satStatus').textContent='SATÉLITES: ISS + '+(satellites.length-1)+' STARLINK';$('satInfo').textContent='Elementos orbitais obtidos do CelesTrak · '+new Date().toLocaleTimeString('pt-PT')+' · amostra visual da constelação';}catch(e){$('satStatus').textContent='SATÉLITES: DADOS INDISPONÍVEIS';$('satInfo').textContent='Verifica a ligação ou as permissões CORS. As órbitas da nave continuam funcionais.';}}
+function updatePanel(i){selected=i;const b=bodies[i];$('target').textContent=b.name;$('mode').textContent=i===2?'MODO TERRA · REFERÊNCIA ORBITAL':'ALVO · '+b.name.toUpperCase();$('desc').textContent='Órbita heliocêntrica aproximada com elementos keplerianos. A nave é integrada sob a gravidade do Sol e dos planetas; aproximações planetárias dependem da massa gravitacional real.';$('radius').textContent=b.r.toLocaleString('pt-PT')+' km';$('mu').textContent=b.mu.toLocaleString('pt-PT')+' km³/s²';$('period').textContent=(b.period/86400).toFixed(2)+' dias';$('circ').textContent=Math.sqrt(b.mu/(b.r+400)).toFixed(2)+' km/s';document.querySelectorAll('[data-planet]').forEach(x=>x.classList.toggle('active',+x.dataset.planet===i));}
+function toast(s){const e=$('toast');e.textContent=s;e.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.opacity=0,2500);}
+bodies.forEach((b,i)=>{const btn=document.createElement('button');btn.textContent=b.name;btn.dataset.planet=i;btn.onclick=()=>{updatePanel(i);follow=false;scale=i===2?.006:Math.min(.0002,1000000/b.a);toast('Alvo selecionado: '+b.name+'. Usa VISTA SISTEMA para navegar.');};$('planetBtns').append(btn);});
+let last=0;function frame(ts){const real=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(!paused&&ship.alive){let remain=real*rate,sub=remain/Math.max(1,Math.ceil(remain/2));while(remain>1e-8){const h=Math.min(sub,remain);step(h);remain-=h;}}draw();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){drag={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);}else{const p=unproject(e.clientX,e.clientY);let best=-1,dist=Infinity;bodies.forEach((b,i)=>{const q=kepler(b,simTime),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<Math.max(b.r*3,50000)&&d<dist){best=i;dist=d;}});if(best>=0){updatePanel(best);follow=false;}}});cv.addEventListener('pointermove',e=>{if(drag){drag.x=e.clientX;drag.y=e.clientY;}});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>cv.addEventListener(ev,()=>drag=null));
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{keys={};drag=null;});
+$('start').onclick=()=>{$('intro').classList.add('hide');init();loadSatellites();};$('zin').onclick=()=>scale=Math.min(.12,scale*1.6);$('zout').onclick=()=>scale=Math.max(1e-8,scale/1.6);$('follow').onclick=()=>follow=true;$('map').onclick=()=>{follow=false;scale=2e-7;toast('Vista geral: escala do Sistema Solar comprimida para caber no ecrã.');};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'CONTINUAR':'PAUSA';};$('reset').onclick=()=>init();updatePanel(2);
 })();
 </script></body></html>
