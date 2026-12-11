@@ -314,36 +314,84 @@ function makeCampfire(){
  if(state!=='playing'||drivingVan)return;
  const nearby=campfires.find(f=>Math.abs(f.x-player.x)<90&&Math.abs(f.y-player.y)<55&&f.life>0);
  if(nearby){announce('JÁ HÁ UMA FOGUEIRA A ARDER AQUI!');return;}
- const fire={x:clamp(player.x+((player.facing||1)*95),35,W-35),y:clamp(player.y,H*.58,H*.86),life:18,max:18,phase:rand(0,TAU)};
+ const fire={x:clamp(player.x+((player.facing||1)*95),35,W-35),y:clamp(player.y,H*.58,H*.86),life:30,max:30,phase:rand(0,TAU),power:1.55};
  campfires.push(fire);
  if(campfires.length>5)campfires.shift();
  burst(fire.x,fire.y-8,20,'#9b5730',.7);
- fireBurst(fire.x,fire.y-22,28);
+ fireBurst(fire.x,fire.y-35,42);
  addText(fire.x,fire.y-78,'FOGUEIRA ACESA!','#ffd36b');
  announce('FOGUEIRA ACESA!');tone(145,.22,.08,'sawtooth',65);
 }
 
 function drawCampfires(){
  for(const f of campfires){
-  const flick=Math.sin(time*13+f.phase)*3;
-  const fade=Math.min(1,f.life/2);
+  const flick=Math.sin(time*13+f.phase)*7,fade=Math.min(1,f.life/2);
   ctx.save();ctx.globalAlpha=fade;
-  ctx.fillStyle='#080b08aa';ctx.beginPath();ctx.ellipse(f.x,f.y+5,43,9,0,0,TAU);ctx.fill();
-  // Lenha cruzada
-  segment(f.x-24,f.y,f.x+22,f.y-8,9,'#49301e');
-  segment(f.x-17,f.y-8,f.x+24,f.y+1,8,'#684126');
-  // Chamas em camadas
-  for(let i=0;i<5;i++){
-   const ox=(i-2)*10, h=24+(i%3)*9+Math.sin(time*17+i+f.phase)*7;
-   ctx.fillStyle=i%2?'#f05a1b':'#ffb52e';ctx.beginPath();
-   ctx.moveTo(f.x+ox-8,f.y-5);ctx.quadraticCurveTo(f.x+ox-13,f.y-h*.55,f.x+ox+flick,f.y-h);
-   ctx.quadraticCurveTo(f.x+ox+13,f.y-h*.55,f.x+ox+8,f.y-5);ctx.closePath();ctx.fill();
+  // Halo de calor e luz projectada no solo.
+  const halo=ctx.createRadialGradient(f.x,f.y-42,8,f.x,f.y-42,150*f.power);
+  halo.addColorStop(0,'#ffb02c55');halo.addColorStop(.42,'#ed4b1730');halo.addColorStop(1,'#ed4b1700');
+  ctx.fillStyle=halo;ctx.fillRect(f.x-155,f.y-205,310,210);
+  ctx.fillStyle='#080b08bb';ctx.beginPath();ctx.ellipse(f.x,f.y+5,57,12,0,0,TAU);ctx.fill();
+  // Troncos grossos, brasas e carvão.
+  segment(f.x-33,f.y+1,f.x+30,f.y-12,13,'#392318');
+  segment(f.x-27,f.y-11,f.x+32,f.y+3,11,'#694127');
+  segment(f.x-20,f.y-4,f.x+22,f.y-8,5,'#b36a31');
+  for(let i=0;i<9;i++){
+   const ex=f.x+Math.sin(time*3+i*8)*30,ey=f.y-4+Math.cos(i*4)*4;
+   circle(ex,ey,1.5+(i%3),'#ffb32e');
   }
-  ctx.fillStyle='#fff0a0';ctx.beginPath();ctx.ellipse(f.x,f.y-13,8,17,0,0,TAU);ctx.fill();
+  // Três camadas de labaredas altas, largas e recortadas.
+  for(let layer=0;layer<3;layer++){
+   for(let i=0;i<9;i++){
+    const ox=(i-4)*12+(layer-1)*3;
+    const h=(74+layer*31+(i%4)*13+Math.sin(time*15+i*2+f.phase)*15)*f.power;
+    const w=(13+layer*3)*f.power;
+    const grad=ctx.createLinearGradient(0,f.y-h,0,f.y);
+    grad.addColorStop(0,layer===2?'#fff5b0':'#ffb62e');
+    grad.addColorStop(.35,layer===1?'#ff7b18':'#f04a13');
+    grad.addColorStop(1,'#8e1e0c00');
+    ctx.fillStyle=grad;ctx.beginPath();
+    ctx.moveTo(f.x+ox-w,f.y);
+    ctx.bezierCurveTo(f.x+ox-w*1.7,f.y-h*.42,f.x+ox+flick,f.y-h*.72,f.x+ox+flick*.4,f.y-h);
+    ctx.bezierCurveTo(f.x+ox+w*1.8,f.y-h*.62,f.x+ox+w*1.3,f.y-h*.24,f.x+ox+w,f.y);
+    ctx.closePath();ctx.fill();
+   }
+  }
+  const core=ctx.createRadialGradient(f.x,f.y-30,2,f.x,f.y-30,38*f.power);
+  core.addColorStop(0,'#fffbd1');core.addColorStop(.3,'#ffcf45');core.addColorStop(1,'#ff4a0800');
+  ctx.fillStyle=core;ctx.beginPath();ctx.arc(f.x,f.y-30,38*f.power,0,TAU);ctx.fill();
+  // Fumo escuro e faíscas a subir.
+  for(let i=0;i<12;i++){
+   const drift=Math.sin(time*1.7+i*2.4)*20;
+   const sy=f.y-100*f.power-((time*38+i*29)%130);
+   const r=5+(i%4)*3;
+   const smoke=ctx.createRadialGradient(f.x+drift,sy,1,f.x+drift,sy,r*2);
+   smoke.addColorStop(0,'#30342e66');smoke.addColorStop(1,'#30342e00');
+   ctx.fillStyle=smoke;ctx.beginPath();ctx.arc(f.x+drift,sy,r*2,0,TAU);ctx.fill();
+  }
   ctx.restore();
  }
 }
-
+function drawBurningEffect(x,y,scale=1,life=3){
+ const flick=Math.sin(time*19+x)*5,alpha=clamp(life/1.2,0,1);
+ ctx.save();ctx.globalAlpha=alpha;
+ const glow=ctx.createRadialGradient(x,y-48*scale,5,x,y-48*scale,110*scale);
+ glow.addColorStop(0,'#ff9b2b66');glow.addColorStop(1,'#ff3d0800');
+ ctx.fillStyle=glow;ctx.fillRect(x-120*scale,y-150*scale,240*scale,170*scale);
+ for(let i=0;i<11;i++){
+  const ox=(i-5)*12*scale, h=(42+(i%4)*17+Math.sin(time*18+i+x)*9)*scale;
+  const g=ctx.createLinearGradient(0,y-h,0,y);
+  g.addColorStop(0,'#fff6b0');g.addColorStop(.3,'#ffb52e');g.addColorStop(.72,'#f0440d');g.addColorStop(1,'#9b1c0900');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x+ox-9*scale,y);
+  ctx.quadraticCurveTo(x+ox-20*scale,y-h*.55,x+ox+flick,y-h);
+  ctx.quadraticCurveTo(x+ox+22*scale,y-h*.48,x+ox+10*scale,y);ctx.closePath();ctx.fill();
+ }
+ for(let i=0;i<5;i++){
+  const sy=y-35*scale-((time*75+i*37)%95);
+  circle(x+Math.sin(time*4+i*3)*25*scale,sy,2+(i%3),i%2?'#ffcf45':'#f4e3b2');
+ }
+ ctx.restore();
+}
 function spawnZombie(){
  const roll=Math.random();
  const kind=roll<.15?'child':roll<.3?'elder':roll<.46?'woman':roll<.62?'traveller':'normal';
@@ -2392,6 +2440,17 @@ if(vanTimer<=0&&vans.length===0&&!drivingVan){
 for(let i=vans.length-1;i>=0;i--){
  const v=vans[i];
 
+ if(v.burning){
+  v.burnTime-=dt;v.burnTick=(v.burnTick||0)-dt;
+  if(v.burnTick<=0){v.burnTick=.7;fireBurst(v.x+rand(-75,75),v.y-50,7);tone(95,.08,.018,'sawtooth',55);}
+  if(v.burnTime<=0){
+   if(drivingVan===v){drivingVan=null;player.x=clamp(v.x,40,W-50);player.y=clamp(v.y+65,H*.53,H*.86);announce('A CARRINHA EXPLODIU! SALTASTE A TEMPO!');}
+   burst(v.x,v.y-45,65,'#ef5a1c',1.7);fireBurst(v.x,v.y-55,65);shake=22;flash=.35;score+=150;addText(v.x,v.y-150,'CARRINHA DESTRUÍDA! +150','#ff9b35');vans.splice(i,1);updateHUD();continue;
+  }
+ }else{
+  const pit=campfires.find(f=>Math.abs(f.x-v.x)<130&&Math.abs(f.y-v.y)<105);
+  if(pit){v.burning=true;v.burnTime=5.5;v.burnTick=.1;addText(v.x,v.y-155,'A CARRINHA PEGOU FOGO!','#ff7835');fireBurst(v.x,v.y-60,45);tone(70,.45,.1,'sawtooth',30);announce('A CARRINHA ESTÁ A ARDER!');}
+ }
  v.timer+=dt;
 
  if(v.phase==='drive'){
@@ -2537,6 +2596,15 @@ for(let i=ants.length-1;i>=0;i--){
 
  a.x-=a.speed*dt;
  a.y=a.baseY+Math.sin(time*5+a.phase)*5;
+ if(a.burning){
+  a.burnTime-=dt;a.burnTick=(a.burnTick||0)-dt;
+  if(a.burnTick<=0){a.burnTick=.55;a.hp--;}
+  if(Math.random()<dt*16)fireBurst(a.x,a.y-18,2);
+  if(a.burnTime<=0||a.hp<=0){a.dead=true;a.fall=0;kills++;score+=110;combo++;addText(a.x,a.y-95,'FORMIGA CARBONIZADA! +110','#ff9b35');burst(a.x,a.y,35,'#f05a1b',1.2);fireBurst(a.x,a.y-20,28);updateHUD();continue;}
+ }else{
+  const pit=campfires.find(f=>Math.abs(f.x-a.x)<105&&Math.abs(f.y-a.y)<72);
+  if(pit){a.burning=true;a.burnTime=3.5;a.burnTick=.1;a.hp=3;addText(a.x,a.y-90,'A FORMIGA ESTÁ A ARDER!','#ff7835');fireBurst(a.x,a.y-20,32);tone(620,.25,.08,'sawtooth',130);speakRandom(antLines['pt-PT'],'normal',true);}
+ }
 
  // Uma esquiva rápida também permite atravessar a linha de ataque da formiga.
  if(a.x<player.x+45&&dashTime<=0){
@@ -2707,7 +2775,7 @@ if(!hit){
   }
   if(!z.burning){
    const pit=campfires.find(f=>Math.abs(f.x-z.x)<48&&Math.abs(f.y-z.y)<38);
-   if(pit){z.burning=true;z.burnTime=3.4;z.burnTick=.1;z.hp=Math.max(z.hp,3);z.phase+=Math.PI;addText(z.x,z.y-120,'AAAH! ESTOU A ARDER!','#ff7835');fireBurst(z.x,z.y-48,24);tone(720,.22,.08,'sawtooth',180);speakRandom(pain['pt-PT'],'normal',true);}
+   if(pit){z.burning=true;z.burnTime=4.2;z.burnTick=.1;z.hp=Math.max(z.hp,3);z.phase+=Math.PI;addText(z.x,z.y-120,'AAAH! ESTOU A ARDER!','#ff7835');fireBurst(z.x,z.y-48,36);tone(720,.22,.08,'sawtooth',180);speakRandom(pain['pt-PT'],'normal',true);}
   }
 
   const floating=floodActive?Math.sin(time*4+z.phase)*9-22*floodStrength:0;
@@ -3365,7 +3433,7 @@ drawAbajours();
  drawTableLamp();
  drawEmaWall();
  drawTucano();
- for(const v of vans)drawVan(v);
+ for(const v of vans){drawVan(v);if(v.burning)drawBurningEffect(v.x,v.y-65,1.45,v.burnTime);}
  for(const r of receptionists){
  drawReceptionist(r);
 }
@@ -3395,7 +3463,7 @@ for(const l of ladies){
 
 // DESENHAR FORMIGAS GIGANTES
 for(const a of ants){
- drawAnt(a);
+ drawAnt(a);if(a.burning)drawBurningEffect(a.x,a.y-28,1.05,a.burnTime);
 }
 
 // Desenhar arqueiro
