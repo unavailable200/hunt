@@ -101,7 +101,7 @@ const rotor=new THREE.Group();rotor.position.y=2.25;heli.add(rotor);for(let i=0;
 const tailRotor=new THREE.Group();tailRotor.position.set(0,.35,-7.6);heli.add(tailRotor);for(let i=0;i<4;i++){let b=box(tailRotor,.22,1.8,.08,mats.dark,0,0,0,false);b.rotation.z=i*Math.PI/2}
 let heliPilot=false,heliAlt=0,heliForward=0,heliYaw=0,heliVertical=0,rotorSpeed=0;
 // Carros conduzí­veis.
-const cars=[];function makeCar(x,z,color){const g=new THREE.Group();scene.add(g);g.position.set(x,.65,z);box(g,2.5,.85,4.4,mat(color,.45,.25),0,0,0);box(g,2.0,.8,2.1,mats.glass,0,.72,-.15);for(const xx of [-1.15,1.15])for(const zz of [-1.35,1.35]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mats.dark);wh.rotation.z=Math.PI/2;wh.position.set(xx,-.32,zz);g.add(wh)}cars.push({group:g,speed:0,yaw:0,occupied:false});}
+const cars=[];function makeCar(x,z,color){const g=new THREE.Group();scene.add(g);g.position.set(x,.65,z);box(g,2.5,.85,4.4,mat(color,.45,.25),0,0,0);box(g,2.0,.8,2.1,mats.glass,0,.72,-.15);for(const xx of [-1.15,1.15])for(const zz of [-1.35,1.35]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mats.dark);wh.rotation.z=Math.PI/2;wh.position.set(xx,-.32,zz);g.add(wh)}const car={group:g,speed:0,yaw:0,occupied:false};cars.push(car);return car;}
 for(let i=0;i<14;i++){const lane=Math.floor(Math.random()*5)-2;makeCar(lane*90+(Math.random()-.5)*5,(Math.floor(Math.random()*6)-3)*90+rand(20,65),[0xd64e45,0x387eb4,0xd4ad4b,0xe5e7e2,0x388e6b][i%5])}
 function rand(a,b){return a+Math.random()*(b-a)}
 
