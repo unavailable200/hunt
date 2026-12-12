@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>VICE CITY — Open World 3D</title>
+<title>KIBOAS KIBOAS VICE CITY — Open World 3D</title>
 <style>
 :root{--lime:#c8ff58;--cyan:#69e5ff;--glass:rgba(7,15,23,.78);--line:rgba(255,255,255,.16)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b27;color:#fff;font-family:Inter,ui-sans-serif,system-ui,Arial}
@@ -26,7 +26,7 @@
 <body>
 <div id="game"></div>
 <div id="hud">
- <div class="brand panel"><strong>VICE CITY <span style="color:var(--lime)">/</span> 3D</strong><small>LIBERDADE • CIDADE ABERTA</small></div>
+ <div class="brand panel"><strong>KIBOAS VICE CITY <span style="color:var(--lime)">/</span> 3D</strong><small>LIBERDADE • CIDADE ABERTA</small></div>
  <div class="stats panel">
   <div class="row"><span>VIDA</span><b id="hpv">100</b></div><div class="bar"><div class="fill health" id="hp"></div></div>
   <div class="row"><span>COLETE</span><b id="armv">50</b></div><div class="bar"><div class="fill armor" id="arm" style="width:50%"></div></div>
@@ -39,7 +39,7 @@
  <div class="helpbar panel"><span class="key">WASD</span> mover / pilotar <span class="key">E</span> entrar/sair <span class="key">ESPAÇO</span> subir <span class="key">CTRL</span> descer <span class="key">SHIFT</span> correr <span class="key">F</span> socar <span class="key">R</span> reparar helicóptero <span class="key">RATO</span> câmara</div>
  <div class="prompt" id="prompt"></div><div class="toast" id="toast"></div><div id="flightGuide" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:38px;color:#c8ff58;text-shadow:0 2px 12px #000;display:none">⬆</div>
 </div>
-<div id="intro"><div class="modal"><div class="tag">UM MUNDO 3D PARA EXPLORAR</div><h1>VICE CITY<br><span>STORIES.</span></h1><p>Agora em 3D, com câmara na terceira pessoa, ruas, edifícios, carros e um helicóptero que podes pilotar. Entra no helicóptero, acelera os rotores e levanta voo do heliporto.</p><div class="chips"><div class="chip"><b>01 / EXPLORAR</b>Personagem 3D, socos e quedas</div><div class="chip"><b>02 / CONDUZIR</b>Carros com aceleração e direção</div><div class="chip"><b>03 / PILOTAR</b>Helicóptero com altitude real</div><div class="chip"><b>04 / CÂMARA</b>Roda o rato para olhar à volta</div><div class="chip"><b>05 / CIDADE</b>Edifícios, estradas e iluminação</div><div class="chip"><b>06 / MISSÃO</b>Descola e aterra no heliporto</div></div><button class="start" id="start">ENTRAR NA CIDADE →</button><p class="small">PC: WASD, Shift, E, F, Espaço, Ctrl e rato. Clica no jogo para capturar o rato. O helicóptero está no heliporto, junto ao ponto de início.</p></div></div>
+<div id="intro"><div class="modal"><div class="tag">UM MUNDO 3D PARA EXPLORAR</div><h1>KIBOAS VICE CITY<br><span>STORIES.</span></h1><p>Agora em 3D, com câmara na terceira pessoa, ruas, edifícios, carros e um helicóptero que podes pilotar. Entra no helicóptero, acelera os rotores e levanta voo do heliporto.</p><div class="chips"><div class="chip"><b>01 / EXPLORAR</b>Personagem 3D, socos e quedas</div><div class="chip"><b>02 / CONDUZIR</b>Carros com aceleração e direção</div><div class="chip"><b>03 / PILOTAR</b>Helicóptero com altitude real</div><div class="chip"><b>04 / CÂMARA</b>Roda o rato para olhar à volta</div><div class="chip"><b>05 / CIDADE</b>Edifícios, estradas e iluminação</div><div class="chip"><b>06 / MISSÃO</b>Descola e aterra no heliporto</div></div><button class="start" id="start">ENTRAR NA CIDADE →</button><p class="small">PC: WASD, Shift, E, F, Espaço, Ctrl e rato. Clica no jogo para capturar o rato. O helicóptero está no heliporto, junto ao ponto de início.</p></div></div>
 <script type="module">
 import * as THREE from 'three';
 const root=document.querySelector('#game');
@@ -110,7 +110,7 @@ const cars=[];function makeCar(x,z,color){const g=new THREE.Group();scene.add(g)
 for(let i=0;i<14;i++){const lane=Math.floor(Math.random()*5)-2;makeCar(lane*90+(Math.random()-.5)*5,(Math.floor(Math.random()*6)-3)*90+rand(20,65),[0xd64e45,0x387eb4,0xd4ad4b,0xe5e7e2,0x388e6b][i%5])}
 function rand(a,b){return a+Math.random()*(b-a)}
 
-// === VICE CITY RESCUE: hospital, emergencies, passengers and stretcher missions ===
+// === KIBOAS VICE CITY RESCUE: hospital, emergencies, passengers and stretcher missions ===
 const emergencyGroup=new THREE.Group();scene.add(emergencyGroup);
 const hospital=new THREE.Group();hospital.position.set(-270,0,270);emergencyGroup.add(hospital);
 const hospitalWall=mat(0xe4e8e7),hospitalBlue=mat(0x3984a2),hospitalGlass=mat(0x8bc4d1,.25,.15);
@@ -197,7 +197,7 @@ function updateCamera(dt){const target=heliPilot?heli.position:vehicle?vehicle.g
 function updatePrompt(){let text='';if(heliPilot&&activeRescue()){const m=activeRescue();const t=rescueState==='pickup'?m.pickup:new THREE.Vector3(-270,0,241);if(Math.hypot(heli.position.x-t.x,heli.position.z-t.z)<13)text=rescueState==='pickup'?'ATERRA E PRESSIONA E · EMBARCAR':'ATERRA E PRESSIONA E · ENTREGAR NO HOSPITAL';}if(!text&&heliPilot)text='E · SAIR DO HELICÓPTERO';else if(vehicle)text='E · SAIR DO CARRO';else if(player.position.distanceTo(heli.position)<12)text='E · PILOTAR HELICÓPTERO';else if(cars.some(c=>player.position.distanceTo(c.group.position)<7))text='E · ENTRAR NO CARRO';$('prompt').textContent=text;$('prompt').classList.toggle('show',!!text)}
 function drawMap(){const c=$('mapcanvas'),g=c.getContext('2d');g.clearRect(0,0,290,290);g.fillStyle='#182a30';g.fillRect(0,0,290,290);g.strokeStyle='#65747a';g.lineWidth=7;for(let i=0;i<7;i++){let p=25+i*40;g.beginPath();g.moveTo(p,0);g.lineTo(p,290);g.moveTo(0,p);g.lineTo(290,p);g.stroke()}g.fillStyle='#c8ff58';let p=heliPilot?heli.position:vehicle?vehicle.group.position:player.position;g.beginPath();g.arc(145+p.x*.34,145+p.z*.34,5,0,7);g.fill();g.fillStyle='#e7e9dd';g.beginPath();g.arc(145,137,5,0,7);g.fill();g.fillStyle='#ffcb55';g.beginPath();g.arc(145+225*.34,145-135*.34,4,0,7);g.fill();g.fillStyle='#ff5a4d';g.beginPath();g.arc(145+138*.34,145,4,0,7);g.fill();g.fillStyle='#65e5ff';g.beginPath();g.arc(145-270*.34,145+270*.34,4,0,7);g.fill()}
 function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused){if(crashed)updateEmergencyWorld(dt,clock.elapsedTime);else updatePlayer(dt)}if(started)updateCamera(dt);updatePrompt();drawMap();renderer.render(scene,camera)}
-$('start').addEventListener('click',()=>{started=true;paused=false;$('intro').classList.add('hidden');toast('Bem-vindo a Vice City! Entra no helicóptero.');renderer.domElement.focus()});
+$('start').addEventListener('click',()=>{started=true;paused=false;$('intro').classList.add('hidden');toast('Bem-vindo a Kiboas Vice City! Entra no helicóptero.');renderer.domElement.focus()});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 objective();updateRescueObjective();updateUI();camera.position.set(0,8,18);camera.lookAt(0,1,0);tick();
 </script>
