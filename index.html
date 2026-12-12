@@ -133,7 +133,7 @@ const roofRing=new THREE.Mesh(new THREE.TorusGeometry(6,.3,8,40),mat(0xe9e9df));
 box(roofSite,1,.15,7,mat(0xe9e9df),0,34.5,0,false);box(roofSite,7,.15,1,mat(0xe9e9df),0,34.5,0,false);
 const rooftopPassenger=makePatient(225,34.6,-135,false);
 const accidentVictim=makePatient(145,0,7,true);
-const secondVictim=makePatient(133,0,-8,true);
+const secondVictim=makePatient(133,0,-8,true);accidentVictim.visible=false;secondVictim.visible=false;
 const emergencyLights=[];
 for(let i=0;i<2;i++){const l=new THREE.PointLight(i?0x3a8fff:0xff3344,0,18);l.position.set(142,2,10);emergencyGroup.add(l);emergencyLights.push(l)}
 const rescueMissions=[
@@ -144,12 +144,12 @@ const rescueMissions=[
 let rescueIndex=0,rescueState='pickup',carryingPatient=null,patientAttached=false;
 const rescueMarker=new THREE.Mesh(new THREE.TorusGeometry(5,.35,8,40),mat(0xffdf62));rescueMarker.rotation.x=Math.PI/2;scene.add(rescueMarker);
 function activeRescue(){return rescueMissions[rescueIndex]||null}
-function updateRescueObjective(){const m=activeRescue();if(!m){$('mission').textContent='CENTRAL DE RESGATE';$('missionText').textContent='Todas as ocorrências foram resolvidas. Continua a patrulhar a cidade.';return}
+function updateRescueObjective(){const m=activeRescue();rooftopPassenger.visible=!!m&&m.patient===rooftopPassenger&&!m.loaded;accidentVictim.visible=!!m&&m.patient===accidentVictim&&!m.loaded;secondVictim.visible=!!m&&m.patient===secondVictim&&!m.loaded;if(!m){$('mission').textContent='CENTRAL DE RESGATE';$('missionText').textContent='Todas as ocorrências foram resolvidas. Continua a patrulhar a cidade.';return}
  $('mission').textContent=m.title;
  $('missionText').textContent=rescueState==='pickup'?m.description:(m.kind==='stretcher'?'Vítima a bordo em maca. Voa até ao hospital e aterra no heliporto.':'Passageiro a bordo. Transporta-o até ao hospital e aterra no heliporto.');
 }
 function rescueInteract(){if(!heliPilot)return false;const m=activeRescue();if(!m)return false;const target=rescueState==='pickup'?m.pickup:new THREE.Vector3(-270,0,241);const horizontal=Math.hypot(heli.position.x-target.x,heli.position.z-target.z);const vertical=Math.abs(heli.position.y-(rescueState==='pickup'?m.height+1.8:1.8));
- if(horizontal>13||vertical>(rescueState==='pickup'&&m.height>5?5:3)){toast('Aproxima-te e estabiliza o helicóptero junto ao ponto de recolha.');return true}
+ if(horizontal>13)return false;if(vertical>(rescueState==='pickup'&&m.height>5?5:3)){toast('Estabiliza o helicóptero à altura do ponto de recolha.');return true}
  if(rescueState==='pickup'){carryingPatient=m.patient;carryingPatient.visible=false;patientAttached=true;m.loaded=true;rescueState='hospital';toast(m.kind==='stretcher'?'VÍTIMA COLOCADA A BORDO NA MACA':'PASSAGEIRO A BORDO · TRANSPORTE PARA O HOSPITAL');updateRescueObjective();return true}
  carryingPatient=null;patientAttached=false;m.done=true;cash+=m.reward;rescueIndex++;rescueState='pickup';toast('DOENTE ENTREGUE NO HOSPITAL · +
 const keys={};let started=false,paused=true,vehicle=null,cash=2500,health=100,armor=50,wanted=0,missionStep=0,camYaw=0,camPitch=.22,mouseDown=false,lastX=0,lastY=0,toastTimer=0,clock=new THREE.Clock();
