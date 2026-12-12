@@ -85,7 +85,7 @@ function bridge(x,name,towerHeight=32){box(city,13,1.2,116,mat(0x68777c),x,13,22
 bridge(-165,'PONTE 25 DE ABRIL',38);bridge(175,'PONTE VASCO DA GAMA',29);
 box(city,820,.2,105,mat(0x8a9b79),0,-.02,323,false);
 for(let x=-380;x<=380;x+=24){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,4,7),mat(0x6a4930));tr.position.set(x,2,292);city.add(tr);const crown=new THREE.Mesh(new THREE.SphereGeometry(3.2,9,7),mat(0x47784e));crown.position.set(x,5,292);city.add(crown)}
-const christ=new THREE.Group();christ.position.set(-165,0,306);city.add(christ);box(christ,15,12,15,mat(0xc9c6b8),0,6,0);box(christ,7,20,7,mat(0xe2ded0),0,22,0);box(christ,2.4,17,2.4,mat(0xe9e5d8),0,40,0);box(christ,16,2.2,2.2,mat(0xe9e5d8),0,43,0);const head=new THREE.Mesh(new THREE.SphereGeometry(1.8,12,10),mat(0xe9e5d8));head.position.set(0,50,0);christ.add(head);sign('CRISTO REI',-165,57,295,1.05);
+const christ=new THREE.Group();christ.position.set(-165,0,306);city.add(christ);box(christ,15,12,15,mat(0xc9c6b8),0,6,0);box(christ,7,20,7,mat(0xe2ded0),0,22,0);box(christ,2.4,17,2.4,mat(0xe9e5d8),0,40,0);box(christ,16,2.2,2.2,mat(0xe9e5d8),0,43,0);const christHead=new THREE.Mesh(new THREE.SphereGeometry(1.8,12,10),mat(0xe9e5d8));christHead.position.set(0,50,0);christ.add(christHead);sign('CRISTO REI',-165,57,295,1.05);
 box(city,92,.18,112,mat(0x477b4c),-20,.03,65,false);
 for(let side of [-1,1])for(let z=15;z<115;z+=13){const tx=-20+side*34;const tr=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,4,7),mat(0x725039));tr.position.set(tx,2,z);city.add(tr);const crown=new THREE.Mesh(new THREE.SphereGeometry(3,9,7),mat(0x2f7045));crown.position.set(tx,5,z);city.add(crown)}
 road(-20,126,22,100);sign('PARQUE EDUARDO VII',-20,13,65,1.15);
