@@ -78,8 +78,8 @@ for(let gx=-3;gx<=3;gx++)for(let gz=-3;gz<=3;gz++){
 
 // LISBOA METROPOLITANA: rio Tejo, pontes, margem sul e marcos reconhecíveis.
 const waterMat=new THREE.MeshStandardMaterial({color:0x176b89,roughness:.24,metalness:.18});
-const tejo=new THREE.Mesh(new THREE.PlaneGeometry(820,112),waterMat);tejo.rotation.x=-Math.PI/2;tejo.position.set(0,-.08,220);city.add(tejo);
-for(let i=0;i<34;i++){const glint=new THREE.Mesh(new THREE.BoxGeometry(3,.015,.22),new THREE.MeshBasicMaterial({color:0x8ed8e8,transparent:true,opacity:.22}));glint.position.set(-390+Math.random()*780,.01,170+Math.random()*100);city.add(glint)}
+const tejo=new THREE.Mesh(new THREE.PlaneGeometry(820,112),waterMat);tejo.rotation.x=-Math.PI/2;tejo.position.set(0,.12,220);city.add(tejo);
+for(let i=0;i<34;i++){const glint=new THREE.Mesh(new THREE.BoxGeometry(3,.015,.22),new THREE.MeshBasicMaterial({color:0x8ed8e8,transparent:true,opacity:.22}));glint.position.set(-390+Math.random()*780,.15,170+Math.random()*100);city.add(glint)}
 function sign(text,x,y,z,scale=1){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#102b36dd';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#f4d36b';ctx.lineWidth=7;ctx.strokeRect(5,5,502,118);ctx.fillStyle='#fff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,66);const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));sp.position.set(x,y,z);sp.scale.set(25*scale,6.25*scale,1);city.add(sp);return sp}
 function bridge(x,name,towerHeight=32){box(city,13,1.2,116,mat(0x68777c),x,13,220);for(let z=165;z<=275;z+=18)box(city,15,.3,1,mat(0xe4d8bd),x,13.8,z,false);for(const side of [-1,1]){box(city,.7,towerHeight,.7,mat(0xc9d0ce),x+side*5,13+towerHeight/2,220);for(let z=170;z<=270;z+=10)box(city,.12,Math.abs(z-220)*.18+.8,.12,mat(0xbfc9c8),x+side*5,13+towerHeight*.55,z,false)}box(city,2,2,116,mat(0x4a5559),x,7,220);sign(name,x,38,151,.8)}
 bridge(-165,'PONTE 25 DE ABRIL',38);bridge(175,'PONTE VASCO DA GAMA',29);
@@ -91,7 +91,7 @@ for(let side of [-1,1])for(let z=15;z<115;z+=13){const tx=-20+side*34;const tr=n
 road(-20,126,22,100);sign('PARQUE EDUARDO VII',-20,13,65,1.15);
 const flagPole=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,42,10),mat(0xbec5c8));flagPole.position.set(-20,21,28);city.add(flagPole);box(city,7,5,.22,mat(0x087a43),-16.5,37,28,false);box(city,7,5,.24,mat(0xd52b1e),-9.5,37,28,false);box(city,1.8,1.8,.3,mat(0xffd447),-13,37,27.8,false);
 const hotel=new THREE.Group();hotel.position.set(82,0,42);city.add(hotel);box(hotel,34,27,24,mat(0xd6d0c2),0,13.5,0);for(let y=4;y<25;y+=4)for(let x=-14;x<=14;x+=4)box(hotel,2.4,2.2,.18,mat(0x416b78),x,y,12.15,false);box(hotel,36,1,26,mat(0x3f4547),0,27.5,0);sign('VIP EXECUTIVE LISBOA',82,32,28,1);
-sign('ALMADA',-250,12,335,.9);sign('BARREIRO',30,12,340,.9);sign('MONTIJO',260,12,340,.9);
+sign('ALMADA',-250,12,314,.9);sign('BARREIRO',30,12,314,.9);sign('MONTIJO',260,12,314,.9);
 // Núcleos suburbanos da margem sul: quarteirões baixos de Almada, Barreiro e Montijo.
 for(let zone=0;zone<3;zone++){const zx=-265+zone*260;for(let i=0;i<5;i++){const hx=zx+(i%3)*22,hz=288+Math.floor(i/3)*22;const hh=7+(i%3)*2;box(city,15,hh,14,mat([0xd4c7b1,0xc9d1c9,0xb7a69a][(i+zone)%3]),hx,hh/2,hz);for(let wx=-5;wx<=5;wx+=5)box(city,2,2,.12,mat(0x4e7783),hx+wx,hh*.62,hz+7.08,false)}}
 
