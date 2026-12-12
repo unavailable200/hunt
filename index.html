@@ -95,7 +95,8 @@ sign('ALMADA',-250,12,335,.9);sign('BARREIRO',30,12,340,.9);sign('MONTIJO',260,1
 // Núcleos suburbanos da margem sul: quarteirões baixos de Almada, Barreiro e Montijo.
 for(let zone=0;zone<3;zone++){const zx=-265+zone*260;for(let i=0;i<5;i++){const hx=zx+(i%3)*22,hz=288+Math.floor(i/3)*22;const hh=7+(i%3)*2;box(city,15,hh,14,mat([0xd4c7b1,0xc9d1c9,0xb7a69a][(i+zone)%3]),hx,hh/2,hz);for(let wx=-5;wx<=5;wx+=5)box(city,2,2,.12,mat(0x4e7783),hx+wx,hh*.62,hz+7.08,false)}}
 
-\n// Praça central e heliporto bem visível.
+
+// Praça central e heliporto bem visível.
 const helipad=new THREE.Group();helipad.position.set(0,.15,-24);scene.add(helipad);
 const pad= new THREE.Mesh(new THREE.CylinderGeometry(17,17,.35,64),mat(0x414c50));pad.position.y=.1;pad.receiveShadow=true;pad.castShadow=true;helipad.add(pad);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(13,.45,8,64),mat(0xe6e9e5));ring.rotation.x=Math.PI/2;ring.position.y=.32;helipad.add(ring);
